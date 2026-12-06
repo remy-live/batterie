@@ -735,6 +735,7 @@ $("sess").addEventListener("click",e=>{
 const GM={35:"KK",36:"KK",37:"RM",38:"SN",40:"SN",42:"HH",22:"HH",46:"HO",26:"HO",44:"HP",48:"T1",50:"T1",45:"T2",47:"T2",43:"FT",41:"FT",49:"CR",55:"CR",52:"CR",57:"C2",51:"RD",53:"RD",59:"RD"};
 $("midi").onclick=async()=>{
   const b=$("midi"),no="Le MIDI est bloqué dans cette page. Il faudra ouvrir le fichier dans Chrome ou passer par l'APK pour brancher la batterie.";
+  if(window.AndroidMidi){AndroidMidi.rescan();return}
   if(!navigator.requestMIDIAccess){$("verdict").textContent=no;return}
   try{
     const acc=await navigator.requestMIDIAccess();
@@ -743,6 +744,9 @@ $("midi").onclick=async()=>{
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
 };
+/* Dans l'APK, les coups arrivent par le code Android (voir android/). */
+window.nativeMidi=(note,vel,age)=>{if(GM[note])input(GM[note],performance.now()-age,false)};
+window.nativeMidiState=n=>{const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
 $("grid").addEventListener("click",e=>{
