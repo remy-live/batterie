@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batterie Pas à Pas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée : le kit vu du tabouret. Noir caoutchouc, peaux blanches, fûts rouge-orangé.
+   Le tempo en très gros chiffres est le seul élément spectaculaire ; le reste se tait. */
+:root{
+  color-scheme:dark;
+  --bg:#141211;
+  --panel:#1e1b19;
+  --line:#37312c;
+  --ink:#f2ede5;
+  --mute:#9d938a;
+  --shell:#ff4a1c;
+  --brass:#e6b54c;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px 48px;display:grid;gap:22px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+  #player{position:sticky;top:14px}}
+
+.brand{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.brand b{color:var(--shell)}
+
+#player{display:grid;gap:12px;min-width:0}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:600}
+h1{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;margin:2px 0 0;text-transform:uppercase;text-wrap:balance}
+#tip{margin:0;color:var(--mute);max-width:60ch}
+
+/* Kit */
+#kit{width:100%;height:auto;display:block;background:var(--panel);border-radius:14px;touch-action:manipulation;user-select:none}
+#kit [data-inst]{cursor:pointer}
+#kit .cym{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
+#kit .bell{fill:#141211}
+#kit .head{fill:var(--ink);stroke:var(--shell);stroke-width:5}
+#kit .ped{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
+#kit .glow{fill:var(--shell);opacity:0;pointer-events:none}
+#kit .cymglow{fill:var(--brass)}
+#kit text{font-family:var(--body);font-size:9.5px;font-weight:600;fill:var(--mute);text-anchor:middle;pointer-events:none}
+#kit text.on{fill:#141211}
+
+/* Grille */
+#grid{display:grid;gap:12px}
+.bar{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:58px repeat(var(--n),minmax(0,1fr));gap:2px;align-items:stretch}
+.lab{font-size:12px;font-weight:600;text-align:left;color:var(--ink);padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.muted .lab{color:var(--mute);text-decoration:line-through}
+.row.muted .c::after{opacity:.25}
+.c{height:24px;background:#221f1c;border-radius:3px;display:grid;place-items:center;position:relative}
+.c.beat{background:#2c2824}
+.c.now{background:#4a413a}
+.c::after{content:"";border-radius:50%}
+.c.x::after{width:10px;height:10px;background:var(--note)}
+.c.X::after{width:15px;height:15px;background:var(--note);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--note)}
+.c.o::after{width:7px;height:7px;border:1.5px solid var(--note)}
+.row.drum{--note:var(--shell)} .row.cymb{--note:var(--ink)} .row.foot{--note:var(--brass)}
+.cnt,.stk{font-size:11px;color:var(--mute);text-align:center;height:16px;line-height:16px;font-variant-numeric:tabular-nums}
+.cnt.beat{color:var(--ink);font-weight:600}
+.cnt.now{color:var(--shell)}
+.stk{color:var(--ink);font-weight:600;font-size:12px}
+.edit .c{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin:0}
+.legend i{display:inline-block;border-radius:50%;vertical-align:middle;margin-right:5px}
+
+/* Transport */
+.transport{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 14px}
+#play{width:74px;height:74px;border-radius:50%;background:var(--shell);color:#141211;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+#play[aria-pressed="true"]{background:var(--ink)}
+.tempo{display:grid;gap:4px;min-width:0}
+.tempoline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#bpm{font-family:var(--display);font-weight:800;font-size:64px;line-height:.85;font-variant-numeric:tabular-nums;min-width:2.2ch}
+.unit{font-size:13px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+#status{margin-left:auto;font-family:var(--display);font-weight:600;font-size:20px;color:var(--brass);text-transform:uppercase}
+.slide{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center}
+.step{height:40px;border-radius:8px;border:1px solid var(--line);font-size:20px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--shell);height:28px;margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;color:var(--mute)}
+.chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:#2c2824}
+.chip.gold{border-color:var(--brass);color:var(--brass)}
+.chip.gold.done{background:var(--brass);color:#141211}
+
+/* Bibliothèque */
+#library{display:grid;gap:14px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.03em;padding:8px 12px 10px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--shell)}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:10px 0 6px;display:flex;justify-content:space-between}
+.list{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;padding:11px 12px;border-radius:10px;background:var(--panel);border:1px solid transparent;width:100%}
+.item[aria-current="true"]{border-color:var(--shell)}
+.item .num{font-family:var(--display);font-weight:800;font-size:20px;color:var(--mute);font-variant-numeric:tabular-nums}
+.item .t{font-weight:600}
+.item .m{font-size:13px;color:var(--mute)}
+.item .ok{font-size:13px;font-weight:600;color:#141211;background:var(--brass);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.item .todo{font-size:13px;color:var(--mute);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--panel);border-radius:10px;padding:12px}
+.tile b{display:block;font-family:var(--display);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:130px;background:var(--panel);border-radius:10px;padding:12px}
+.day{display:grid;grid-template-rows:auto 1fr auto;gap:4px;height:100%;text-align:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.day .col{display:flex;align-items:flex-end}
+.day .col i{display:block;width:100%;background:var(--shell);border-radius:3px 3px 0 0;min-height:2px}
+.note{font-size:14px;color:var(--mute);margin:0;max-width:60ch}
+@media(max-width:420px){h1{font-size:30px}#bpm{font-size:54px}.row{grid-template-columns:50px repeat(var(--n),minmax(0,1fr))}.lab{font-size:11px;padding:0 2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="player" aria-label="Lecteur">
+    <div class="brand">Batterie <b>pas à pas</b></div>
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="title"></h1>
+    </div>
+    <p id="tip"></p>
+
+    <svg id="kit" viewBox="0 0 360 232" role="group" aria-label="Ton kit vu du tabouret. Touche un pad pour l'entendre.">
+      <g data-inst="CR"><circle class="cym" cx="112" cy="46" r="35"/><circle class="glow cymglow" cx="112" cy="46" r="35"/><circle class="bell" cx="112" cy="46" r="5"/><text x="112" y="66">Crash</text></g>
+      <g data-inst="C2"><circle class="cym" cx="262" cy="42" r="32"/><circle class="glow cymglow" cx="262" cy="42" r="32"/><circle class="bell" cx="262" cy="42" r="5"/><text x="262" y="62">Crash 2</text></g>
+      <g data-inst="RD"><circle class="cym" cx="312" cy="112" r="37"/><circle class="glow cymglow" cx="312" cy="112" r="37"/><circle class="bell" cx="312" cy="112" r="5"/><text x="312" y="132">Ride</text></g>
+      <g data-inst="HH"><circle class="cym" cx="50" cy="108" r="32"/><circle class="glow cymglow" cx="50" cy="108" r="32"/><circle class="bell" cx="50" cy="108" r="5"/><text x="50" y="128">Charley</text></g>
+      <g data-inst="T1"><circle class="head" cx="152" cy="104" r="25"/><circle class="glow" cx="152" cy="104" r="25"/><text x="152" y="107" class="on">Tom 1</text></g>
+      <g data-inst="T2"><circle class="head" cx="212" cy="104" r="25"/><circle class="glow" cx="212" cy="104" r="25"/><text x="212" y="107" class="on">Tom 2</text></g>
+      <g data-inst="SN"><circle class="head" cx="110" cy="166" r="30"/><circle class="glow" cx="110" cy="166" r="30"/><text x="110" y="164" class="on">Caisse</text><text x="110" y="175" class="on">claire</text></g>
+      <g data-inst="FT"><circle class="head" cx="264" cy="170" r="30"/><circle class="glow" cx="264" cy="170" r="30"/><text x="264" y="168" class="on">Tom</text><text x="264" y="179" class="on">basse</text></g>
+      <g data-inst="KK"><rect class="ped" x="160" y="158" width="54" height="64" rx="12"/><rect class="glow cymglow" x="160" y="158" width="54" height="64" rx="12"/><text x="187" y="188">Grosse</text><text x="187" y="199">caisse</text></g>
+      <g data-inst="HP"><rect class="ped" x="22" y="170" width="44" height="52" rx="10"/><rect class="glow cymglow" x="22" y="170" width="44" height="52" rx="10"/><text x="44" y="194">Pédale</text><text x="44" y="205">charley</text></g>
+    </svg>
+
+    <div id="grid"></div>
+    <p class="legend">
+      <span><i style="width:10px;height:10px;background:var(--shell)"></i>coup normal</span>
+      <span><i style="width:13px;height:13px;background:var(--shell)"></i>accent, plus fort</span>
+      <span><i style="width:7px;height:7px;border:1.5px solid var(--shell)"></i>note fantôme, très douce</span>
+      <span>D = main droite, G = main gauche</span>
+    </p>
+
+    <div class="transport">
+      <button id="play" aria-pressed="false">Jouer</button>
+      <div class="tempo">
+        <div class="tempoline"><span id="bpm">70</span><span class="unit">bpm · <span id="goal"></span></span><span id="status"></span></div>
+        <div class="slide">
+          <button class="step" id="minus" aria-label="Ralentir de 5">−</button>
+          <input type="range" id="tempo" min="40" max="200" step="1" value="70" aria-label="Tempo">
+          <button class="step" id="plus" aria-label="Accélérer de 5">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="opts">
+      <button class="chip" id="oClick" aria-pressed="true">Métronome</button>
+      <button class="chip" id="oCount" aria-pressed="true">Décompte</button>
+      <button class="chip" id="oRamp" aria-pressed="false">+5 bpm toutes les 4 boucles</button>
+      <button class="chip gold" id="master"></button>
+    </div>
+    <p class="note">Touche le nom d'une ligne pour la couper : l'appli se tait, c'est toi qui la joues.</p>
+  </section>
+
+  <section id="library" aria-label="Leçons">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="r" aria-selected="true">Rythmes</button>
+      <button class="tab" role="tab" data-tab="e" aria-selected="false">Exercices</button>
+      <button class="tab" role="tab" data-tab="p" aria-selected="false">Progrès</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ---------- Leçons ----------
+   Une case = une double croche (spb 4) ou une croche de triolet (spb 3).
+   x coup normal, X accent, o note fantôme, - silence. */
+const G_HH="x-x-x-x-x-x-x-x-", G_SN="----x-------x---", G_KK="x-------x-x-----";
+const LESSONS=[
+ // Rythmes
+ {id:"r1",c:"r",g:"Premiers pas",t:"La pulsation",bpm:60,goal:90,spb:4,
+  tip:"Quatre coups de charley par mesure, la grosse caisse sur 1 et 3, la caisse claire sur 2 et 4. Compte à voix haute : 1, 2, 3, 4.",
+  tr:{HH:"x---x---x---x---",SN:G_SN,KK:"x-------x-------"}},
+ {id:"r2",c:"r",g:"Premiers pas",t:"Le rock de base",bpm:60,goal:100,spb:4,
+  tip:"Le charley passe en croches : 1 et 2 et 3 et 4 et. C'est le rythme de la moitié des chansons que tu connais. Reste détendu, poignets souples.",
+  tr:{HH:G_HH,SN:G_SN,KK:"x-------x-------"}},
+ {id:"r3",c:"r",g:"Premiers pas",t:"Deux coups de pied",bpm:60,goal:100,spb:4,
+  tip:"Même rythme, mais la grosse caisse joue deux fois sur le 3e temps : 3 et. Le charley ne doit pas bouger d'un poil.",
+  tr:{HH:G_HH,SN:G_SN,KK:G_KK}},
+ {id:"r4",c:"r",g:"Premiers pas",t:"Le pied en avance",bpm:60,goal:100,spb:4,
+  tip:"La grosse caisse tombe sur le et du 2e temps, juste après la caisse claire. Travaille d'abord pied et charley seuls en coupant la caisse claire.",
+  tr:{HH:G_HH,SN:G_SN,KK:"x-----x-x-------"}},
+
+ {id:"r5",c:"r",g:"Élargir le jeu",t:"Quatre au sol",bpm:80,goal:115,spb:4,
+  tip:"Le rythme disco. Grosse caisse sur chaque temps, charley ouvert sur chaque et : lève le pied gauche, puis referme sur le temps.",
+  tr:{HH:"x---x---x---x---",HO:"--x---x---x---x-",SN:G_SN,KK:"x---x---x---x---"}},
+ {id:"r6",c:"r",g:"Élargir le jeu",t:"Rock à la ride",bpm:70,goal:105,spb:4,
+  tip:"La main droite part sur la ride. Le pied gauche ferme le charley sur 2 et 4, en même temps que la caisse claire.",
+  tr:{RD:G_HH,SN:G_SN,KK:G_KK,HP:"----x-------x---"}},
+ {id:"r7",c:"r",g:"Élargir le jeu",t:"Demi-tempo",bpm:70,goal:100,spb:4,
+  tip:"Une seule caisse claire par mesure, sur le 3. Le morceau paraît deux fois plus lent et beaucoup plus lourd.",
+  tr:{HH:G_HH,SN:"--------x-------",KK:"x---------x-----"}},
+ {id:"r8",c:"r",g:"Élargir le jeu",t:"Charley en doubles croches",bpm:50,goal:80,spb:4,
+  tip:"Les deux mains alternent sur le charley : D G D G. La main droite descend sur la caisse claire pour le 2 et le 4.",
+  tr:{HH:"xxxx-xxxxxxx-xxx",SN:G_SN,KK:G_KK},st:"DGDGDGDGDGDGDGDG"},
+ {id:"r9",c:"r",g:"Élargir le jeu",t:"Charley ouvert en fin de mesure",bpm:65,goal:100,spb:4,
+  tip:"Ouvre le charley sur le et du 4, referme-le sur le 1 suivant. Ce petit souffle relance la mesure.",
+  tr:{HH:"x-x-x-x-x-x-x---",HO:"--------------x-",SN:G_SN,KK:"x-----x-x-------"}},
+ {id:"r10",c:"r",g:"Élargir le jeu",t:"Crash, rythme et break",bpm:65,goal:95,spb:4,
+  tip:"Deux mesures. Crash avec la grosse caisse sur le 1, puis un petit break caisse claire, tom 1, tom basse qui ramène au crash.",
+  tr:{CR:"x---------------|----------------",HH:"--x-x-x-x-x-x-x-|x-x-x-x---------",
+      T1:"----------------|------------xx--",SN:"----x-------x---|----x---xxxx----",
+      FT:"----------------|--------------xx",KK:"x-------x-x-----|x-------x---x---"}},
+
+ {id:"r11",c:"r",g:"Ternaire et couleurs",t:"Shuffle",bpm:70,goal:100,spb:3,
+  tip:"Chaque temps est coupé en trois. Le charley joue la 1re et la 3e note : taa-ta, taa-ta. Ça doit balancer, pas marcher au pas.",
+  tr:{HH:"x-xx-xx-xx-x",SN:"---x-----x--",KK:"x-----x-----"}},
+ {id:"r12",c:"r",g:"Ternaire et couleurs",t:"Blues lent",bpm:50,goal:70,spb:3,
+  tip:"Le 12/8 des ballades blues. Trois coups de charley par temps, tout en douceur, avec un pied juste avant le 1.",
+  tr:{HH:"xxxxxxxxxxxx",SN:"---x-----x--",KK:"x-----x----x"}},
+ {id:"r13",c:"r",g:"Ternaire et couleurs",t:"Reggae one drop",bpm:65,goal:85,spb:4,
+  tip:"Rien sur le 1 : grosse caisse et caisse claire tombent ensemble sur le 3. Le silence du premier temps fait tout le style.",
+  tr:{HH:"x-X-x-X-x-X-x-X-",SN:"--------x-------",KK:"--------x-------"}},
+ {id:"r14",c:"r",g:"Ternaire et couleurs",t:"Bossa nova",bpm:65,goal:95,spb:4,
+  tip:"La main gauche frappe le cercle de la caisse claire, baguette posée à plat. Le pied fait pom, po-pom, po-pom sans jamais forcer.",
+  tr:{HH:G_HH,RM:"x--x--x---x--x--",KK:"x-----x-x-----x-"}},
+
+ {id:"r15",c:"r",g:"Groove",t:"Pied syncopé",bpm:60,goal:90,spb:4,
+  tip:"La grosse caisse quitte les croches et se glisse entre deux coups de charley. Compte 1 e et a, lentement.",
+  tr:{HH:G_HH,SN:G_SN,KK:"x--x--x---x-----"}},
+ {id:"r16",c:"r",g:"Groove",t:"Funk aux notes fantômes",bpm:55,goal:85,spb:4,
+  tip:"Les petites notes creuses se jouent à 2 cm de la peau, presque inaudibles. Les accents du 2 et du 4 claquent. C'est le contraste qui fait groover.",
+  tr:{HH:G_HH,SN:"----X--o-o--X--o",KK:"x-----x---x--x--"}},
+ {id:"libre",c:"r",g:"À toi",t:"Mon rythme",bpm:80,goal:0,spb:4,edit:true,
+  tip:"Touche les cases pour écrire ton propre rythme. Un appui pose un coup, un deuxième l'accentue, un troisième en fait une note fantôme, un quatrième l'efface.",
+  tr:{CR:"----------------",HH:G_HH,HO:"----------------",RD:"----------------",T1:"----------------",T2:"----------------",SN:G_SN,FT:"----------------",KK:G_KK}},
+
+ // Exercices
+ {id:"e1",c:"e",g:"Rudiments à la caisse claire",t:"Frisé",bpm:60,goal:100,spb:4,
+  tip:"Coups simples alternés. Les deux baguettes montent à la même hauteur et sonnent pareil. Si la gauche est plus faible, c'est normal : ralentis.",
+  tr:{SN:"xxxxxxxxxxxxxxxx"},st:"DGDGDGDGDGDGDGDG"},
+ {id:"e2",c:"e",g:"Rudiments à la caisse claire",t:"Papa-maman",bpm:55,goal:90,spb:4,
+  tip:"Deux coups par main. Laisse la baguette rebondir pour le second coup au lieu de le pousser.",
+  tr:{SN:"xxxxxxxxxxxxxxxx"},st:"DDGGDDGGDDGGDDGG"},
+ {id:"e3",c:"e",g:"Rudiments à la caisse claire",t:"Moulin",bpm:55,goal:90,spb:4,
+  tip:"Le paradiddle : D G D D, G D G G. L'accent change de main à chaque temps. Dis-le à voix haute en jouant.",
+  tr:{SN:"XxxxXxxxXxxxXxxx"},st:"DGDDGDGGDGDDGDGG"},
+ {id:"e4",c:"e",g:"Rudiments à la caisse claire",t:"Triolets alternés",bpm:60,goal:95,spb:3,
+  tip:"Trois notes par temps, en alternant. L'accent tombe une fois à droite, une fois à gauche.",
+  tr:{SN:"XxxXxxXxxXxx"},st:"DGDGDGDGDGDG"},
+ {id:"e5",c:"e",g:"Rudiments à la caisse claire",t:"L'accent qui voyage",bpm:55,goal:85,spb:4,
+  tip:"Un frisé où l'accent recule d'une note à chaque temps. Les notes non accentuées restent basses et régulières.",
+  tr:{SN:"XxxxxXxxxxXxxxxX"},st:"DGDGDGDGDGDGDGDG"},
+ {id:"e6",c:"e",g:"Rudiments à la caisse claire",t:"Croches puis doubles",bpm:60,goal:95,spb:4,
+  tip:"Une mesure de croches, une mesure de doubles croches. Le tempo ne change pas, seule la vitesse des mains double.",
+  tr:{SN:"x-x-x-x-x-x-x-x-|xxxxxxxxxxxxxxxx"},st:"D-G-D-G-D-G-D-G-|DGDGDGDGDGDGDGDG"},
+
+ {id:"e7",c:"e",g:"Coordination",t:"Frisé sur pied régulier",bpm:55,goal:90,spb:4,
+  tip:"Les mains roulent, la grosse caisse marque chaque temps. Le pied tombe toujours avec la main droite.",
+  tr:{SN:"xxxxxxxxxxxxxxxx",KK:"x---x---x---x---"},st:"DGDGDGDGDGDGDGDG"},
+ {id:"e8",c:"e",g:"Coordination",t:"Les quatre membres",bpm:55,goal:85,spb:4,
+  tip:"Ride à droite, caisse claire à gauche, grosse caisse au pied droit, charley au pied gauche. Lent, très lent, jusqu'à ce que ce soit confortable.",
+  tr:{RD:"x---x---x---x---",SN:G_SN,KK:"x-------x-------",HP:"----x-------x---"}},
+ {id:"e9",c:"e",g:"Coordination",t:"Le pied voyage",bpm:55,goal:90,spb:4,
+  tip:"Quatre mesures, quatre figures de grosse caisse sous le même rythme de mains. Les mains ne doivent rien remarquer.",
+  tr:{HH:[G_HH,G_HH,G_HH,G_HH].join("|"),SN:[G_SN,G_SN,G_SN,G_SN].join("|"),
+      KK:"x-------x-------|x-x-----x-x-----|x-----x-x-----x-|x-x---x-x-x---x-"}},
+ {id:"e10",c:"e",g:"Coordination",t:"Caisse claire syncopée",bpm:55,goal:85,spb:4,
+  tip:"Charley et pied restent simples, la main gauche ajoute des coups entre les temps. Coupe la ligne caisse claire pour l'écouter d'abord.",
+  tr:{HH:G_HH,SN:"----x--x-x--x---",KK:"x-------x-------"}},
+
+ {id:"e11",c:"e",g:"Breaks",t:"Break en croches",bpm:65,goal:100,spb:4,
+  tip:"Deux coups par fût, de la caisse claire au tom basse, puis crash sur le 1 et le rythme repart. Le crash se joue toujours avec la grosse caisse.",
+  tr:{CR:"----------------|x---------------",HH:"----------------|--x-x-x-x-x-x-x-",
+      T1:"----x-x---------|----------------",T2:"--------x-x-----|----------------",
+      SN:"x-x-------------|----x-------x---",FT:"------------x-x-|----------------",
+      KK:"----------------|x-------x-x-----"},st:"D-G-D-G-D-G-D-G-|----------------"},
+ {id:"e12",c:"e",g:"Breaks",t:"Descente de toms",bpm:55,goal:90,spb:4,
+  tip:"Quatre coups par fût en frisé. Déplace les bras, pas les épaules, et garde le même volume sur chaque tom.",
+  tr:{CR:"----------------|x---------------",HH:"----------------|--x-x-x-x-x-x-x-",
+      T1:"----xxxx--------|----------------",T2:"--------xxxx----|----------------",
+      SN:"xxxx------------|----x-------x---",FT:"------------xxxx|----------------",
+      KK:"----------------|x-------x-x-----"},st:"DGDGDGDGDGDGDGDG|----------------"},
+ {id:"e13",c:"e",g:"Breaks",t:"Break de deux temps",bpm:60,goal:95,spb:4,
+  tip:"Le break le plus utile : le rythme continue sur 1 et 2, le break ne prend que 3 et 4. Compte pour ne pas le lancer trop tôt.",
+  tr:{CR:"x---------------|----------------",HH:"--x-x-x-x-x-x-x-|x-x-x-x---------",
+      SN:"----x-------x---|----x---xxxx----",FT:"----------------|------------xxxx",
+      KK:"x-------x-x-----|x---------------"}},
+ {id:"e14",c:"e",g:"Breaks",t:"Break en triolets",bpm:60,goal:90,spb:3,
+  tip:"Trois coups par fût. La main qui commence change à chaque tom : droite, gauche, droite, gauche.",
+  tr:{T1:"---xxx------",T2:"------xxx---",SN:"xxx---------",FT:"---------xxx",KK:"x--x--x--x--"},st:"DGDGDGDGDGDG"},
+];
+for(const L of LESSONS){
+  for(const k in L.tr) L.tr[k]=L.tr[k].replace(/[| ]/g,"");
+  if(L.st) L.st=L.st.replace(/[| ]/g,"");
+  L.len=Object.values(L.tr)[0].length;
+}
+const ORDER=["CR","RD","HO","HH","T1","T2","SN","RM","FT","KK","HP"];
+const NAMES={CR:"Crash",RD:"Ride",HO:"Ch. ouv.",HH:"Charley",T1:"Tom 1",T2:"Tom 2",SN:"C. claire",RM:"Cercle",FT:"T. basse",KK:"G. caisse",HP:"Pédale"};
+const FAMILY={CR:"cymb",RD:"cymb",HO:"cymb",HH:"cymb",T1:"drum",T2:"drum",SN:"drum",RM:"drum",FT:"drum",KK:"foot",HP:"foot"};
+const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
+
+/* ---------- Mémoire locale ---------- */
+const KEY="batterie-pas-a-pas";
+let store={done:{},bpm:{},days:{},libre:null};
+try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+const libre=LESSONS.find(l=>l.id==="libre");
+if(store.libre) for(const k in libre.tr) if(typeof store.libre[k]==="string"&&store.libre[k].length===16) libre.tr[k]=store.libre[k];
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+/* ---------- Son (synthèse, aucun fichier) ---------- */
+let ac=null,out=null,noiseBuf=null,openHat=null;
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=4;
+    const g=ac.createGain();g.gain.value=.85;out.connect(g).connect(ac.destination);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(ac.state==="suspended")ac.resume().catch(()=>{});
+  return ac;
+}
+function env(g,t,peak,dec){g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.001,t+dec)}
+function noise(t,dec,peak,type,freq,q){
+  const s=ac.createBufferSource();s.buffer=noiseBuf;
+  const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;
+  const g=ac.createGain();env(g,t,peak,dec);
+  s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.4);s.stop(t+dec+.05);return g;
+}
+function tone(t,f0,f1,dec,peak,type){
+  const o=ac.createOscillator();o.type=type||"sine";
+  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec*.6);
+  const g=ac.createGain();env(g,t,peak,dec);o.connect(g).connect(out);o.start(t);o.stop(t+dec+.05);
+}
+function choke(t){if(openHat){try{openHat.gain.cancelScheduledValues(t);openHat.gain.setTargetAtTime(.0001,t,.012)}catch(e){}openHat=null}}
+function hit(inst,t,v){
+  switch(inst){
+    case "KK":tone(t,150,42,.32,1*v);tone(t,900,200,.03,.25*v,"triangle");break;
+    case "SN":noise(t,.19,.75*v,"highpass",1400);tone(t,210,150,.11,.5*v,"triangle");break;
+    case "RM":tone(t,1750,1600,.035,.5*v,"triangle");noise(t,.03,.3*v,"bandpass",2500,2);break;
+    case "HH":choke(t);noise(t,.055,.42*v,"highpass",7500);break;
+    case "HP":choke(t);noise(t,.04,.28*v,"highpass",6500);break;
+    case "HO":choke(t);openHat=noise(t,.42,.4*v,"highpass",7000);break;
+    case "CR":noise(t,1.3,.5*v,"highpass",4200);noise(t,.5,.25*v,"bandpass",6000,.8);break;
+    case "C2":noise(t,1.1,.5*v,"highpass",3200);noise(t,.5,.25*v,"bandpass",4800,.8);break;
+    case "RD":noise(t,.5,.22*v,"bandpass",8500,1.2);tone(t,3400,3300,.3,.07*v,"triangle");tone(t,5100,5000,.2,.04*v);break;
+    case "T1":tone(t,205,135,.3,.85*v);noise(t,.04,.15*v,"highpass",2000);break;
+    case "T2":tone(t,160,105,.34,.85*v);noise(t,.04,.15*v,"highpass",2000);break;
+    case "FT":tone(t,112,72,.42,.95*v);noise(t,.04,.15*v,"highpass",1500);break;
+    case "CL":tone(t,v>1?2000:1400,v>1?2000:1400,.03,.3);break;
+  }
+}
+const VEL={x:1,X:1.3,o:.28};
+
+/* ---------- Affichage ---------- */
+const $=id=>document.getElementById(id);
+let cur=null,bpm=70,tab="r",muted={},cols=[];
+function flash(inst){
+  const g=document.querySelector('#kit [data-inst="'+(PAD[inst]||inst)+'"] .glow');
+  if(g&&g.animate)g.animate([{opacity:.95},{opacity:0}],{duration:240,easing:"ease-out"});
+}
+function renderGrid(){
+  const L=cur,n=L.spb*4,bars=L.len/n;let h="";
+  const count=L.spb===4?["","e","+","a"]:["","·","·"];
+  for(let b=0;b<bars;b++){
+    h+='<div class="bar" style="--n:'+n+'"><div class="row"><span></span>';
+    for(let s=0;s<n;s++){const i=b*n+s,bt=s%L.spb===0;
+      h+='<span class="cnt'+(bt?" beat":"")+'" data-i="'+i+'">'+(bt?(s/L.spb+1):count[s%L.spb])+'</span>'}
+    h+='</div>';
+    for(const k of ORDER){ if(!L.tr[k])continue;
+      h+='<div class="row '+FAMILY[k]+(muted[k]?" muted":"")+'"><button class="lab" data-mute="'+k+'" aria-pressed="'+!!muted[k]+'" title="Couper ou remettre cette ligne">'+NAMES[k]+'</button>';
+      for(let s=0;s<n;s++){const i=b*n+s,ch=L.tr[k][i];
+        h+='<span class="c'+(s%L.spb===0?" beat":"")+(ch!=="-"?" "+ch:"")+'" data-i="'+i+'" data-k="'+k+'"></span>'}
+      h+='</div>';
+    }
+    if(L.st){h+='<div class="row"><span class="lab" style="color:var(--mute)">Main</span>';
+      for(let s=0;s<n;s++){const ch=L.st[b*n+s];h+='<span class="stk" data-i="'+(b*n+s)+'">'+(ch==="-"?"":ch)+'</span>'}
+      h+='</div>'}
+    h+='</div>';
+  }
+  const g=$("grid");g.innerHTML=h;g.classList.toggle("edit",!!L.edit);
+  cols=[];g.querySelectorAll("[data-i]").forEach(el=>{(cols[el.dataset.i]=cols[el.dataset.i]||[]).push(el)});
+}
+let lit=-1;
+function light(i){
+  if(lit>=0&&cols[lit])cols[lit].forEach(e=>e.classList.remove("now"));
+  lit=i;if(i>=0&&cols[i])cols[i].forEach(e=>e.classList.add("now"));
+}
+function setBpm(v,keep){
+  bpm=Math.max(40,Math.min(200,Math.round(v)));
+  $("bpm").textContent=bpm;$("tempo").value=bpm;
+  if(cur&&!keep){store.bpm[cur.id]=bpm;save()}
+  renderMaster();
+}
+function renderMaster(){
+  const b=$("master");if(!cur)return;
+  if(cur.edit){b.hidden=true;return}
+  b.hidden=false;const d=store.done[cur.id];
+  b.classList.toggle("done",!!d&&d>=bpm);
+  b.textContent=d&&d>=bpm?"Maîtrisé à "+d+" bpm":"Je le tiens à "+bpm+" bpm";
+}
+function load(id,scroll){
+  stop();
+  cur=LESSONS.find(l=>l.id===id)||LESSONS[0];muted={};
+  $("eyebrow").textContent=(cur.c==="r"?"Rythme":"Exercice")+" · "+cur.g;
+  $("title").textContent=cur.t;$("tip").textContent=cur.tip;
+  $("goal").textContent=cur.goal?"objectif "+cur.goal:"tempo libre";
+  setBpm(store.bpm[cur.id]||cur.bpm,true);
+  renderGrid();renderPanel();
+  if(scroll)$("player").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderPanel(){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab));
+  const p=$("panel");
+  if(tab==="p"){p.innerHTML=progressHTML();return}
+  let h="",grp="",n=0;
+  const items=LESSONS.filter(l=>l.c===tab);
+  for(const l of items){
+    if(l.g!==grp){ if(grp)h+="</div>";grp=l.g;
+      const inG=items.filter(x=>x.g===grp&&!x.edit),dn=inG.filter(x=>store.done[x.id]).length;
+      h+="<h2><span>"+grp+"</span>"+(inG.length?"<span>"+dn+" / "+inG.length+"</span>":"")+'</h2><div class="list">'}
+    n++;const d=store.done[l.id];
+    h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+l.t+'</span><br><span class="m">'
+      +(l.edit?"Ta grille, enregistrée sur cet appareil":(l.spb===3?"Ternaire · ":"")+"départ "+l.bpm+" · objectif "+l.goal+" bpm")+'</span></span>'
+      +(d?'<span class="ok">'+d+' bpm</span>':(l.edit?"":'<span class="todo">à travailler</span>'))+'</button>';
+  }
+  p.innerHTML=h+"</div>";
+}
+function progressHTML(){
+  const real=LESSONS.filter(l=>!l.edit),r=real.filter(l=>l.c==="r"),e=real.filter(l=>l.c==="e");
+  const dn=a=>a.filter(l=>store.done[l.id]).length;
+  const days=[];let week=0,max=1;
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const m=Math.round((store.days[k]||0)/60);week+=m;max=Math.max(max,m);
+    days.push({m,l:"DLMMJVS"[d.getDay()]})}
+  let h='<div class="tiles" style="margin-top:14px"><div class="tile"><b>'+dn(r)+"/"+r.length+'</b><span>rythmes maîtrisés</span></div><div class="tile"><b>'+dn(e)+"/"+e.length+'</b><span>exercices maîtrisés</span></div><div class="tile"><b>'+week+'</b><span>minutes sur 7 jours</span></div></div>';
+  h+='<h2><span>Minutes jouées par jour</span></h2><div class="week">'+days.map(d=>'<div class="day"><span>'+(d.m||"")+'</span><span class="col"><i style="height:'+Math.round(d.m/max*100)+'%"></i></span><span>'+d.l+'</span></div>').join("")+'</div>';
+  const next=real.find(l=>!store.done[l.id]);
+  h+='<h2><span>La suite</span></h2>';
+  h+=next?'<div class="list"><button class="item" data-id="'+next.id+'" aria-current="false"><span class="num">→</span><span><span class="t">'+next.t+'</span><br><span class="m">'+next.g+'</span></span><span class="todo">ouvrir</span></button></div>'
+         :'<p class="note">Tout est validé. Reprends chaque leçon 10 bpm plus vite, ou écris tes propres rythmes.</p>';
+  h+='<p class="note" style="margin-top:14px">Dix minutes par jour valent mieux qu\'une heure le dimanche. Valide une leçon quand tu la tiens quatre boucles de suite sans accroc. Ta progression reste sur cet appareil.</p>';
+  h+='<div style="margin-top:12px"><button class="chip" id="reset">Effacer ma progression</button></div>';
+  return h;
+}
+
+/* ---------- Lecture ---------- */
+let playing=false,step=0,nextT=0,loops=0,timer=null,queue=[],raf=0,t0=0;
+const opt={click:true,count:true,ramp:false};
+function schedule(){
+  const L=cur,n=L.spb*4;
+  while(nextT<ac.currentTime+.12){
+    const beat=((step%L.spb)+L.spb)%L.spb===0, ev={t:nextT,i:step,ins:[],loop:loops};
+    if(step<0){ if(beat){hit("CL",nextT,step===-n?1.3:1);ev.count=(step+n)/L.spb+1} }
+    else{
+      if(opt.click&&beat)hit("CL",nextT,step%n===0?1.3:1);
+      for(const k in L.tr){const ch=L.tr[k][step];if(ch!=="-"){ if(!muted[k])hit(k,nextT,VEL[ch]);ev.ins.push(k)}}
+    }
+    queue.push(ev);
+    nextT+=60/bpm/L.spb;step++;
+    if(step>=L.len){step=0;loops++;
+      if(opt.ramp&&loops%4===0&&bpm<200){bpm=Math.min(200,bpm+5);queue.push({t:nextT,bpm})}}
+  }
+}
+function draw(){
+  if(!playing)return;
+  while(queue.length&&queue[0].t<=ac.currentTime){
+    const ev=queue.shift();
+    if(ev.bpm){setBpm(ev.bpm);continue}
+    if(ev.count){$("status").textContent=ev.count;light(-1)}
+    else if(ev.i>=0){light(ev.i);ev.ins.forEach(flash);if(ev.i===0)$("status").textContent="Boucle "+(ev.loop+1)}
+  }
+  raf=requestAnimationFrame(draw);
+}
+function start(){
+  audio();playing=true;loops=0;queue=[];
+  step=opt.count?-cur.spb*4:0;nextT=ac.currentTime+.08;t0=Date.now();
+  $("play").textContent="Stop";$("play").setAttribute("aria-pressed","true");$("status").textContent="";
+  schedule();timer=setInterval(schedule,25);raf=requestAnimationFrame(draw);
+}
+function stop(){
+  if(!playing)return;playing=false;clearInterval(timer);cancelAnimationFrame(raf);queue=[];
+  // coupe net ce qui était déjà programmé
+  if(ac){const old=out;out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=4;
+    const g=ac.createGain();g.gain.value=.85;out.connect(g).connect(ac.destination);
+    setTimeout(()=>{try{old.disconnect()}catch(e){}},60)}
+  light(-1);$("play").textContent="Jouer";$("play").setAttribute("aria-pressed","false");$("status").textContent="";
+  const k=today();store.days[k]=(store.days[k]||0)+Math.round((Date.now()-t0)/1000);store.bpm[cur.id]=bpm;save();
+  if(tab==="p")renderPanel();
+}
+
+/* ---------- Commandes ---------- */
+$("play").onclick=()=>playing?stop():start();
+$("tempo").oninput=e=>setBpm(+e.target.value);
+$("minus").onclick=()=>setBpm(bpm-5);
+$("plus").onclick=()=>setBpm(bpm+5);
+for(const [id,k] of [["oClick","click"],["oCount","count"],["oRamp","ramp"]])
+  $(id).onclick=e=>{opt[k]=!opt[k];e.currentTarget.setAttribute("aria-pressed",opt[k])};
+$("master").onclick=()=>{
+  if(store.done[cur.id]>=bpm)delete store.done[cur.id];else store.done[cur.id]=bpm;
+  save();renderMaster();renderPanel();
+};
+$("kit").addEventListener("pointerdown",e=>{
+  const g=e.target.closest("[data-inst]");if(!g)return;e.preventDefault();
+  audio();hit(g.dataset.inst,ac.currentTime,1);flash(g.dataset.inst);
+});
+$("grid").addEventListener("click",e=>{
+  const m=e.target.closest("[data-mute]");
+  if(m){const k=m.dataset.mute;muted[k]=!muted[k];renderGrid();return}
+  const c=e.target.closest(".c");
+  if(c&&cur.edit){
+    const k=c.dataset.k,i=+c.dataset.i,nx={"-":"x",x:"X",X:"o",o:"-"}[cur.tr[k][i]];
+    cur.tr[k]=cur.tr[k].slice(0,i)+nx+cur.tr[k].slice(i+1);
+    c.className="c"+(i%cur.spb===0?" beat":"")+(nx!=="-"?" "+nx:"");
+    store.libre=cur.tr;save();
+    if(nx!=="-"&&!playing){audio();hit(k,ac.currentTime,VEL[nx]);flash(k)}
+  }
+});
+document.querySelector(".tabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab");if(t){tab=t.dataset.tab;renderPanel()}
+});
+let armed=false;
+$("panel").addEventListener("click",e=>{
+  const it=e.target.closest(".item");
+  if(it){const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id,true);return}
+  if(e.target.id==="reset"){
+    if(!armed){armed=true;e.target.textContent="Confirmer : tout effacer";return}
+    armed=false;store.done={};store.days={};store.bpm={};save();renderPanel();renderMaster();
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+
+/* ---------- Démarrage ---------- */
+function boot(s){
+  const first=LESSONS.find(l=>!l.edit&&!store.done[l.id])||LESSONS[0];
+  const l=LESSONS.find(x=>x.id===(s&&s.id))||first;tab=(s&&s.tab)||l.c;load(l.id,false);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({id:cur.id,tab}));
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+</script>
+</body>
+</html>
