@@ -32,6 +32,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 
 .brand{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .brand b{color:var(--shell)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#lang{padding:5px 12px;font-size:13px;color:var(--ink)}
+#lang b{color:var(--shell)}
 
 #player{display:grid;gap:12px;min-width:0}
 .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:600}
@@ -44,6 +47,7 @@ h1{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;margi
 #kit .cym{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
 #kit .bell{fill:#141211}
 #kit .head{fill:var(--ink);stroke:var(--shell);stroke-width:5}
+#kit .head.kick{stroke-width:4}
 #kit .ped{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
 #kit .glow{fill:var(--shell);opacity:0;pointer-events:none}
 #kit .cymglow{fill:var(--brass)}
@@ -120,24 +124,25 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <body>
 <div class="wrap">
   <section id="player" aria-label="Lecteur">
-    <div class="brand">Batterie <b>pas à pas</b></div>
+    <div class="top"><div class="brand">Batterie <b>pas à pas</b></div><button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button></div>
     <div>
       <div class="eyebrow" id="eyebrow"></div>
       <h1 id="title"></h1>
     </div>
     <p id="tip"></p>
 
-    <svg id="kit" viewBox="0 0 360 232" role="group" aria-label="Ton kit vu du tabouret. Touche un pad pour l'entendre.">
-      <g data-inst="CR"><circle class="cym" cx="112" cy="46" r="35"/><circle class="glow cymglow" cx="112" cy="46" r="35"/><circle class="bell" cx="112" cy="46" r="5"/><text x="112" y="66">Crash</text></g>
-      <g data-inst="C2"><circle class="cym" cx="262" cy="42" r="32"/><circle class="glow cymglow" cx="262" cy="42" r="32"/><circle class="bell" cx="262" cy="42" r="5"/><text x="262" y="62">Crash 2</text></g>
-      <g data-inst="RD"><circle class="cym" cx="312" cy="112" r="37"/><circle class="glow cymglow" cx="312" cy="112" r="37"/><circle class="bell" cx="312" cy="112" r="5"/><text x="312" y="132">Ride</text></g>
-      <g data-inst="HH"><circle class="cym" cx="50" cy="108" r="32"/><circle class="glow cymglow" cx="50" cy="108" r="32"/><circle class="bell" cx="50" cy="108" r="5"/><text x="50" y="128">Charley</text></g>
-      <g data-inst="T1"><circle class="head" cx="152" cy="104" r="25"/><circle class="glow" cx="152" cy="104" r="25"/><text x="152" y="107" class="on">Tom 1</text></g>
-      <g data-inst="T2"><circle class="head" cx="212" cy="104" r="25"/><circle class="glow" cx="212" cy="104" r="25"/><text x="212" y="107" class="on">Tom 2</text></g>
-      <g data-inst="SN"><circle class="head" cx="110" cy="166" r="30"/><circle class="glow" cx="110" cy="166" r="30"/><text x="110" y="164" class="on">Caisse</text><text x="110" y="175" class="on">claire</text></g>
-      <g data-inst="FT"><circle class="head" cx="264" cy="170" r="30"/><circle class="glow" cx="264" cy="170" r="30"/><text x="264" y="168" class="on">Tom</text><text x="264" y="179" class="on">basse</text></g>
-      <g data-inst="KK"><rect class="ped" x="160" y="158" width="54" height="64" rx="12"/><rect class="glow cymglow" x="160" y="158" width="54" height="64" rx="12"/><text x="187" y="188">Grosse</text><text x="187" y="199">caisse</text></g>
-      <g data-inst="HP"><rect class="ped" x="22" y="170" width="44" height="52" rx="10"/><rect class="glow cymglow" x="22" y="170" width="44" height="52" rx="10"/><text x="44" y="194">Pédale</text><text x="44" y="205">charley</text></g>
+    <svg id="kit" viewBox="0 0 360 262" role="group" aria-label="Ton kit vu du dessus. Touche un pad pour l'entendre.">
+      <g data-inst="CR"><circle class="cym" cx="112" cy="46" r="35"/><circle class="glow cymglow" cx="112" cy="46" r="35"/><circle class="bell" cx="112" cy="46" r="5"/><text x="112" y="66" data-w="cr"></text></g>
+      <g data-inst="C2"><circle class="cym" cx="262" cy="42" r="32"/><circle class="glow cymglow" cx="262" cy="42" r="32"/><circle class="bell" cx="262" cy="42" r="5"/><text x="262" y="62" data-w="c2"></text></g>
+      <g data-inst="RD"><circle class="cym" cx="312" cy="112" r="37"/><circle class="glow cymglow" cx="312" cy="112" r="37"/><circle class="bell" cx="312" cy="112" r="5"/><text x="312" y="132" data-w="rd"></text></g>
+      <g data-inst="HP"><path class="ped" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><path class="glow cymglow" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><text x="50" y="218" data-w="hp1"></text><text x="50" y="229" data-w="hp2"></text></g>
+      <g data-inst="HH"><circle class="cym" cx="50" cy="104" r="32"/><circle class="glow cymglow" cx="50" cy="104" r="32"/><circle class="bell" cx="50" cy="104" r="5"/><text x="50" y="124" data-w="hh"></text></g>
+      <g data-inst="T1"><circle class="head" cx="152" cy="96" r="25"/><circle class="glow" cx="152" cy="96" r="25"/><text x="152" y="99" class="on" data-w="t1"></text></g>
+      <g data-inst="T2"><circle class="head" cx="212" cy="96" r="25"/><circle class="glow" cx="212" cy="96" r="25"/><text x="212" y="99" class="on" data-w="t2"></text></g>
+      <g data-inst="SN"><circle class="head" cx="112" cy="166" r="30"/><circle class="glow" cx="112" cy="166" r="30"/><text x="112" y="164" class="on" data-w="sn1"></text><text x="112" y="175" class="on" data-w="sn2"></text></g>
+      <g data-inst="FT"><circle class="head" cx="270" cy="166" r="30"/><circle class="glow" cx="270" cy="166" r="30"/><text x="270" y="164" class="on" data-w="ft1"></text><text x="270" y="175" class="on" data-w="ft2"></text></g>
+      <g data-inst="KK"><path class="ped" d="M179 160h18l5 60a4 4 0 0 1-4 4h-20a4 4 0 0 1-4-4z"/><circle class="head kick" cx="188" cy="148" r="17"/><path class="glow" d="M179 160h18l5 60a4 4 0 0 1-4 4h-20a4 4 0 0 1-4-4z"/><circle class="glow" cx="188" cy="148" r="17"/><text x="188" y="238" data-w="kk1"></text><text x="188" y="249" data-w="kk2"></text></g>
+      <g><path d="M96 262a30 30 0 0 1 60 0z" fill="none" stroke="#5a514a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="126" y="256" data-w="st"></text></g>
     </svg>
 
     <div id="grid"></div>
@@ -145,7 +150,7 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <span><i style="width:10px;height:10px;background:var(--shell)"></i>coup normal</span>
       <span><i style="width:13px;height:13px;background:var(--shell)"></i>accent, plus fort</span>
       <span><i style="width:7px;height:7px;border:1.5px solid var(--shell)"></i>note fantôme, très douce</span>
-      <span>D = main droite, G = main gauche</span>
+      <span id="legHands"></span>
     </p>
 
     <div class="transport">
@@ -170,9 +175,9 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 
   <section id="library" aria-label="Leçons">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="r" aria-selected="true">Rythmes</button>
-      <button class="tab" role="tab" data-tab="e" aria-selected="false">Exercices</button>
-      <button class="tab" role="tab" data-tab="p" aria-selected="false">Progrès</button>
+      <button class="tab" role="tab" data-tab="r" aria-selected="true"></button>
+      <button class="tab" role="tab" data-tab="e" aria-selected="false"></button>
+      <button class="tab" role="tab" data-tab="p" aria-selected="false"></button>
     </div>
     <div id="panel"></div>
   </section>
@@ -304,13 +309,32 @@ for(const L of LESSONS){
   L.len=Object.values(L.tr)[0].length;
 }
 const ORDER=["CR","RD","HO","HH","T1","T2","SN","RM","FT","KK","HP"];
-const NAMES={CR:"Crash",RD:"Ride",HO:"Ch. ouv.",HH:"Charley",T1:"Tom 1",T2:"Tom 2",SN:"C. claire",RM:"Cercle",FT:"T. basse",KK:"G. caisse",HP:"Pédale"};
+const NAMES_ALL={
+ fr:{CR:"Crash",RD:"Ride",HO:"Ch. ouv.",HH:"Charley",T1:"Tom 1",T2:"Tom 2",SN:"C. claire",RM:"Cercle",FT:"T. basse",KK:"G. caisse",HP:"Pédale"},
+ en:{CR:"Crash",RD:"Ride",HO:"Open HH",HH:"Hi-hat",T1:"Tom 1",T2:"Tom 2",SN:"Snare",RM:"Rim",FT:"Floor tom",KK:"Kick",HP:"HH foot"}};
+const WORDS={
+ fr:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Charley",t1:"Tom 1",t2:"Tom 2",sn1:"Caisse",sn2:"claire",ft1:"Tom",ft2:"basse",kk1:"Grosse caisse",kk2:"pad + pédale",hp1:"Pédale",hp2:"de charley",st:"Toi",
+     r:"Rythmes",e:"Exercices",p:"Progrès",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
+ en:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Hi-hat",t1:"Tom 1",t2:"Tom 2",sn1:"Snare",sn2:"drum",ft1:"Floor",ft2:"tom",kk1:"Kick / bass drum",kk2:"pad + pedal",hp1:"Hi-hat",hp2:"pedal",st:"You",
+     r:"Beats",e:"Exercises",p:"Progress",beat:"Beat",ex:"Exercise",hands:"R = right hand (droite), L = left hand (gauche)",main:"Hand"}};
+const EN_T={r1:"The pulse",r2:"Basic rock beat",r3:"Double kick",r4:"Pushed kick",r5:"Four on the floor",r6:"Rock on the ride",r7:"Half-time",r8:"Sixteenth-note hi-hat",r9:"Open hi-hat at the end of the bar",r10:"Crash, groove and fill",r11:"Shuffle",r12:"Slow blues",r13:"Reggae one drop",r14:"Bossa nova",r15:"Syncopated kick",r16:"Funk with ghost notes",libre:"My beat",
+ e1:"Single stroke roll",e2:"Double stroke roll",e3:"Paradiddle",e4:"Alternating triplets",e5:"Moving accent",e6:"Eighths then sixteenths",e7:"Singles over a steady kick",e8:"Four-limb coordination",e9:"Travelling kick",e10:"Syncopated snare",e11:"Eighth-note fill",e12:"Tom run",e13:"Two-beat fill",e14:"Triplet fill"};
+const EN_G={"Premiers pas":"First steps","Élargir le jeu":"Opening up","Ternaire et couleurs":"Triplet feel and styles","Groove":"Groove","À toi":"Your turn","Rudiments à la caisse claire":"Snare rudiments","Coordination":"Coordination","Breaks":"Fills"};
+let lang="fr",NAMES=NAMES_ALL.fr;
+const W=k=>WORDS[lang][k], TT=l=>lang==="en"?EN_T[l.id]:l.t, GG=g=>lang==="en"?EN_G[g]:g;
+function applyLang(){
+  NAMES=NAMES_ALL[lang];
+  document.querySelectorAll("#kit [data-w]").forEach(t=>t.textContent=W(t.dataset.w));
+  document.querySelectorAll(".tab").forEach(t=>t.textContent=W(t.dataset.tab));
+  document.getElementById("legHands").textContent=W("hands");
+  document.getElementById("lang").innerHTML=lang==="fr"?"Mots : <b>FR</b> / EN":"Mots : FR / <b>EN</b>";
+}
 const FAMILY={CR:"cymb",RD:"cymb",HO:"cymb",HH:"cymb",T1:"drum",T2:"drum",SN:"drum",RM:"drum",FT:"drum",KK:"foot",HP:"foot"};
 const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
 
 /* ---------- Mémoire locale ---------- */
 const KEY="batterie-pas-a-pas";
-let store={done:{},bpm:{},days:{},libre:null};
+let store={done:{},bpm:{},days:{},libre:null,lang:"fr"};
 try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 const libre=LESSONS.find(l=>l.id==="libre");
@@ -383,8 +407,8 @@ function renderGrid(){
         h+='<span class="c'+(s%L.spb===0?" beat":"")+(ch!=="-"?" "+ch:"")+'" data-i="'+i+'" data-k="'+k+'"></span>'}
       h+='</div>';
     }
-    if(L.st){h+='<div class="row"><span class="lab" style="color:var(--mute)">Main</span>';
-      for(let s=0;s<n;s++){const ch=L.st[b*n+s];h+='<span class="stk" data-i="'+(b*n+s)+'">'+(ch==="-"?"":ch)+'</span>'}
+    if(L.st){h+='<div class="row"><span class="lab" style="color:var(--mute)">'+W("main")+'</span>';
+      for(let s=0;s<n;s++){const ch=L.st[b*n+s];h+='<span class="stk" data-i="'+(b*n+s)+'">'+(ch==="-"?"":lang==="en"?{D:"R",G:"L"}[ch]:ch)+'</span>'}
       h+='</div>'}
     h+='</div>';
   }
@@ -412,8 +436,8 @@ function renderMaster(){
 function load(id,scroll){
   stop();
   cur=LESSONS.find(l=>l.id===id)||LESSONS[0];muted={};
-  $("eyebrow").textContent=(cur.c==="r"?"Rythme":"Exercice")+" · "+cur.g;
-  $("title").textContent=cur.t;$("tip").textContent=cur.tip;
+  $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g);
+  $("title").textContent=TT(cur);$("tip").textContent=cur.tip;
   $("goal").textContent=cur.goal?"objectif "+cur.goal:"tempo libre";
   setBpm(store.bpm[cur.id]||cur.bpm,true);
   renderGrid();renderPanel();
@@ -428,9 +452,9 @@ function renderPanel(){
   for(const l of items){
     if(l.g!==grp){ if(grp)h+="</div>";grp=l.g;
       const inG=items.filter(x=>x.g===grp&&!x.edit),dn=inG.filter(x=>store.done[x.id]).length;
-      h+="<h2><span>"+grp+"</span>"+(inG.length?"<span>"+dn+" / "+inG.length+"</span>":"")+'</h2><div class="list">'}
+      h+="<h2><span>"+GG(grp)+"</span>"+(inG.length?"<span>"+dn+" / "+inG.length+"</span>":"")+'</h2><div class="list">'}
     n++;const d=store.done[l.id];
-    h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+l.t+'</span><br><span class="m">'
+    h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'
       +(l.edit?"Ta grille, enregistrée sur cet appareil":(l.spb===3?"Ternaire · ":"")+"départ "+l.bpm+" · objectif "+l.goal+" bpm")+'</span></span>'
       +(d?'<span class="ok">'+d+' bpm</span>':(l.edit?"":'<span class="todo">à travailler</span>'))+'</button>';
   }
@@ -448,7 +472,7 @@ function progressHTML(){
   h+='<h2><span>Minutes jouées par jour</span></h2><div class="week">'+days.map(d=>'<div class="day"><span>'+(d.m||"")+'</span><span class="col"><i style="height:'+Math.round(d.m/max*100)+'%"></i></span><span>'+d.l+'</span></div>').join("")+'</div>';
   const next=real.find(l=>!store.done[l.id]);
   h+='<h2><span>La suite</span></h2>';
-  h+=next?'<div class="list"><button class="item" data-id="'+next.id+'" aria-current="false"><span class="num">→</span><span><span class="t">'+next.t+'</span><br><span class="m">'+next.g+'</span></span><span class="todo">ouvrir</span></button></div>'
+  h+=next?'<div class="list"><button class="item" data-id="'+next.id+'" aria-current="false"><span class="num">→</span><span><span class="t">'+TT(next)+'</span><br><span class="m">'+GG(next.g)+'</span></span><span class="todo">ouvrir</span></button></div>'
          :'<p class="note">Tout est validé. Reprends chaque leçon 10 bpm plus vite, ou écris tes propres rythmes.</p>';
   h+='<p class="note" style="margin-top:14px">Dix minutes par jour valent mieux qu\'une heure le dimanche. Valide une leçon quand tu la tiens quatre boucles de suite sans accroc. Ta progression reste sur cet appareil.</p>';
   h+='<div style="margin-top:12px"><button class="chip" id="reset">Effacer ma progression</button></div>';
@@ -527,6 +551,8 @@ $("grid").addEventListener("click",e=>{
     if(nx!=="-"&&!playing){audio();hit(k,ac.currentTime,VEL[nx]);flash(k)}
   }
 });
+$("lang").onclick=()=>{lang=lang==="fr"?"en":"fr";store.lang=lang;save();applyLang();
+  $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g);$("title").textContent=TT(cur);renderGrid();renderPanel()};
 document.querySelector(".tabs").addEventListener("click",e=>{
   const t=e.target.closest(".tab");if(t){tab=t.dataset.tab;renderPanel()}
 });
@@ -546,6 +572,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 
 /* ---------- Démarrage ---------- */
 function boot(s){
+  lang=store.lang==="en"?"en":"fr";applyLang();
   const first=LESSONS.find(l=>!l.edit&&!store.done[l.id])||LESSONS[0];
   const l=LESSONS.find(x=>x.id===(s&&s.id))||first;tab=(s&&s.tab)||l.c;load(l.id,false);
 }
