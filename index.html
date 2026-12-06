@@ -125,6 +125,21 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}
 td{padding:6px 4px;border-bottom:1px solid var(--line)}
 td:last-child{color:var(--brass);font-weight:500}
 
+/* Profils */
+.topr{display:flex;gap:6px}
+#who{padding:5px 12px;font-size:13px;color:var(--ink);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who b{color:var(--brass)}
+#profiles{background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:10px}
+#profiles[hidden]{display:none}
+.prow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.pbtn{text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600}
+.pbtn[aria-current="true"]{border-color:var(--shell)}
+.pbtn small{font-weight:400;color:var(--mute);margin-left:8px}
+.pform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+#pname{flex:1 1 120px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font:inherit}
+.pform label{display:flex;gap:6px;align-items:center;font-size:14px}
+.kid #tip{font-size:18px;color:var(--ink)}
+
 /* Bibliothèque */
 #library{display:grid;gap:14px;min-width:0}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -155,7 +170,8 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <body>
 <div class="wrap">
   <section id="player" aria-label="Lecteur">
-    <div class="top"><div class="brand">Batterie <b>pas à pas</b></div><button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button></div>
+    <div class="top"><div class="brand">Batterie <b>pas à pas</b></div><div class="topr"><button class="chip" id="who" aria-expanded="false" aria-controls="profiles"></button><button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button></div></div>
+    <div id="profiles" hidden></div>
     <div id="sess" hidden></div>
     <div>
       <div class="eyebrow" id="eyebrow"></div>
@@ -377,11 +393,43 @@ const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
 
 /* ---------- Mémoire locale ---------- */
 const KEY="batterie-pas-a-pas";
-let store={done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{}};
-try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
-const libre=LESSONS.find(l=>l.id==="libre");
-if(store.libre) for(const k in libre.tr) if(typeof store.libre[k]==="string"&&store.libre[k].length===16) libre.tr[k]=store.libre[k];
+const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{}});
+let root={cur:"p1",profiles:{}},store=null;
+try{
+  const old=JSON.parse(localStorage.getItem(KEY)||"{}");
+  if(old&&old.profiles)root=old;else root.profiles.p1=Object.assign(BLANK(),old); // ancienne version : un seul joueur
+}catch(e){}
+if(!root.profiles[root.cur])root.cur=Object.keys(root.profiles)[0];
+if(!root.cur){root.cur="p1";root.profiles.p1=BLANK()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(root))}catch(e){}}
+const libre=LESSONS.find(l=>l.id==="libre"),LIBRE_DEF=Object.assign({},libre.tr);
+function bind(){
+  store=root.profiles[root.cur]=Object.assign(BLANK(),root.profiles[root.cur]);
+  libre.tr=Object.assign({},LIBRE_DEF);
+  if(store.libre)for(const k in libre.tr)if(typeof store.libre[k]==="string"&&store.libre[k].length===16)libre.tr[k]=store.libre[k];
+}
+bind();
+/* Profil enfant : un parcours plus court, des consignes imagées, des tempos plus doux, des étoiles. */
+const KID={
+ r1:"Compte 1, 2, 3, 4 comme si tu marchais. Le pied dit boum sur 1 et 3, la caisse claire dit tchac sur 2 et 4.",
+ r2:"Le charley va deux fois plus vite : ts ts ts ts. C'est le rythme des chansons de rock. Garde les bras tout mous.",
+ r3:"Comme avant, mais le pied fait deux boums d'affilée au milieu : boum-boum. Le charley, lui, ne s'arrête jamais.",
+ r4:"Le pied joue un boum surprise juste après le tchac. Essaie d'abord sans la caisse claire.",
+ r5:"Le rythme pour danser ! Un boum sur chaque temps, et le charley s'ouvre entre deux : tsss.",
+ r7:"Un rythme de géant, lent et lourd : un seul tchac par mesure, sur le 3.",
+ r10:"Une cymbale pour commencer, un roulement sur les tambours pour finir. Comme dans les vraies chansons.",
+ libre:"Invente ton rythme ! Touche les cases pour ajouter des coups, puis appuie sur Jouer pour l'écouter.",
+ e1:"Droite, gauche, droite, gauche, comme si tu marchais avec les mains. Les deux doivent faire le même bruit.",
+ e2:"Deux coups par main : pa-pa, ma-man. Laisse la baguette rebondir comme une balle.",
+ e3:"Le moulin : droite gauche droite droite, gauche droite gauche gauche. Dis-le tout haut en jouant.",
+ e7:"Les mains roulent et le pied marche : un boum chaque fois que tu comptes 1, 2, 3, 4.",
+ e11:"Deux coups sur chaque tambour, en allant de gauche à droite, puis la cymbale !",
+ e12:"Quatre coups sur chaque tambour, comme si tu descendais un escalier."};
+const LL=()=>LESSONS.filter(l=>!store.kid||KID[l.id]);
+const B0=l=>store.kid?Math.max(40,l.bpm-10):l.bpm, GOAL=l=>l.goal&&store.kid?l.goal-15:l.goal;
+const OKW=()=>store.kid?.08:.05;
+const stars=()=>Object.keys(store.done).length+Object.keys(store.sess).length;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -444,7 +492,7 @@ function buildStages(L){
   if(all.has("CR")&&gs.length>1)gs=[gs[0].concat(gs[1]),...gs.slice(2)];
   let acc=[];
   gs.forEach((g,i)=>{acc=acc.concat(g);st.push({k:i===gs.length-1?"all":"layer",act:new Set(acc),add:g,first:i===0,single:gs.length===1})});
-  st.push({k:"solo",act:all},{k:"gap",act:all});
+  st.push({k:"solo",act:all});if(!store.kid)st.push({k:"gap",act:all});
   return st;
 }
 function stageLabel(S){
@@ -458,7 +506,7 @@ function stageLabel(S){
 }
 function stageHint(S){
   if(S.k==="listen")return cur.edit?"":"Baguettes posées. Écoute deux ou trois boucles en comptant à voix haute, et suis des yeux la colonne qui avance.";
-  if(S.k==="solo")return "L'appli se tait. Il ne reste que le métronome et toi.";
+  if(S.k==="solo")return "L'appli se tait. Il ne reste que le métronome et toi."+(store.kid?" Si tu y arrives, tu as gagné ton étoile !":"");
   if(S.k==="gap")return "Le métronome disparaît une mesure sur deux. Si tu retombes pile à son retour, ton tempo est solide : tu peux valider la leçon.";
   if(S.single)return "Joue en même temps que l'appli, au même volume qu'elle. Vise quatre boucles de suite sans accroc.";
   if(S.k==="all")return "Tout ensemble, avec l'appli. Si ça coince, reviens une étape en arrière : ce n'est pas un recul, c'est la méthode.";
@@ -477,7 +525,7 @@ function flash(inst){
 }
 function renderGrid(){
   const L=cur,n=L.spb*4,bars=L.len/n;let h="";
-  const count=L.spb===4?["","e","+","a"]:["","·","·"];
+  const count=store.kid?["","","+",""]:L.spb===4?["","e","+","a"]:["","·","·"];
   for(let b=0;b<bars;b++){
     h+='<div class="bar" style="--n:'+n+'"><div class="row"><span></span>';
     for(let s=0;s<n;s++){const i=b*n+s,bt=s%L.spb===0;
@@ -513,35 +561,53 @@ function renderMaster(){
   if(cur.edit){b.hidden=true;return}
   b.hidden=false;const d=store.done[cur.id];
   b.classList.toggle("done",!!d&&d>=bpm);
-  b.textContent=d&&d>=bpm?"Maîtrisé à "+d+" bpm":"Je le tiens à "+bpm+" bpm";
+  b.textContent=store.kid?(d&&d>=bpm?"★ Étoile gagnée à "+d+" bpm":"★ Je sais le jouer"):(d&&d>=bpm?"Maîtrisé à "+d+" bpm":"Je le tiens à "+bpm+" bpm");
 }
 function load(id,scroll){
   stop();
   cur=LESSONS.find(l=>l.id===id)||LESSONS[0];muted={};
   $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g);
-  $("title").textContent=TT(cur);$("tip").textContent=cur.tip;
-  $("goal").textContent=cur.goal?"objectif "+cur.goal:"tempo libre";
-  setBpm(store.bpm[cur.id]||cur.bpm,true);
+  $("title").textContent=TT(cur);$("tip").textContent=store.kid&&KID[cur.id]||cur.tip;
+  $("goal").textContent=cur.goal?"objectif "+GOAL(cur):"tempo libre";
+  setBpm(store.bpm[cur.id]||B0(cur),true);
   stages=buildStages(cur);stageIdx=Math.min(store.stage[cur.id]||0,stages.length-1);
   $("verdict").textContent=DEF_VERDICT;$("mlabel").textContent="en place";$("strip").innerHTML="";
   renderStages();renderGrid();renderPanel();
   if(scroll)$("player").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function renderWho(){
+  $("who").innerHTML=esc(store.name)+(store.kid?" <b>★ "+stars()+"</b>":"");
+  document.body.classList.toggle("kid",!!store.kid);
+}
+let delArmed=null;
+function renderProfiles(){
+  const ids=Object.keys(root.profiles);
+  let h=ids.map(id=>{const p=root.profiles[id];
+    return '<div class="prow"><button class="pbtn" data-p="'+id+'" aria-current="'+(id===root.cur)+'">'+esc(p.name)+'<small>'+(p.kid?"enfant · ":"")+Object.keys(p.done||{}).length+' leçons validées</small></button>'
+      +(ids.length>1?'<button class="chip" data-del="'+id+'">'+(delArmed===id?"Confirmer":"Supprimer")+'</button>':"")+'</div>'}).join("");
+  h+='<div><button class="chip" id="pkidcur" aria-pressed="'+!!store.kid+'">Mode enfant pour '+esc(store.name)+" : "+(store.kid?"oui":"non")+'</button></div>';
+  h+='<form class="pform" id="pform"><input id="pname" maxlength="20" placeholder="Prénom du nouveau profil" aria-label="Prénom du nouveau profil"><label><input type="checkbox" id="pkid"> enfant</label><button class="chip gold" type="submit">Ajouter</button></form>';
+  $("profiles").innerHTML=h;
+}
+function switchProfile(id){
+  stop();sess=null;renderSess();root.cur=id;bind();save();boot({});renderProfiles();
+}
 function renderPanel(){
+  renderWho();
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab));
   const p=$("panel");
   if(tab==="p"){p.innerHTML=progressHTML();return}
   if(tab==="s"){p.innerHTML=sessionHTML();return}
   if(tab==="b"){p.innerHTML=basesHTML();return}
   let h="",grp="",n=0;
-  const items=LESSONS.filter(l=>l.c===tab);
+  const items=LL().filter(l=>l.c===tab);
   for(const l of items){
     if(l.g!==grp){ if(grp)h+="</div>";grp=l.g;
       const inG=items.filter(x=>x.g===grp&&!x.edit),dn=inG.filter(x=>store.done[x.id]).length;
       h+="<h2><span>"+GG(grp)+"</span>"+(inG.length?"<span>"+dn+" / "+inG.length+"</span>":"")+'</h2><div class="list">'}
     n++;const d=store.done[l.id];
     h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'
-      +(l.edit?"Ta grille, enregistrée sur cet appareil":(l.spb===3?"Ternaire · ":"")+"départ "+l.bpm+" · objectif "+l.goal+" bpm")+'</span></span>'
+      +(l.edit?"Ta grille, enregistrée sur cet appareil":(l.spb===3?"Ternaire · ":"")+"départ "+B0(l)+" · objectif "+GOAL(l)+" bpm")+'</span></span>'
       +(d?(store.seen[l.id]&&store.seen[l.id]<ago(7)?'<span class="todo rev">à revoir</span>':'<span class="ok">'+d+' bpm</span>'):(l.edit?"":'<span class="todo">à travailler</span>'))+'</button>';
   }
   p.innerHTML=h+"</div>";
@@ -549,23 +615,24 @@ function renderPanel(){
 /* Séance du jour : échauffement, révision, nouveauté, technique. */
 const RUD="Rudiments à la caisse claire";
 function planSession(){
-  const real=LESSONS.filter(l=>!l.edit),nd=l=>!store.done[l.id],dayN=Math.floor(Date.now()/864e5);
+  const real=LL().filter(l=>!l.edit),nd=l=>!store.done[l.id],dayN=Math.floor(Date.now()/864e5);
   const rud=real.filter(l=>l.g===RUD),ry=real.filter(l=>l.c==="r");
   const warm=rud.find(nd)||rud[dayN%rud.length];
   const neu=ry.find(nd)||ry[dayN%ry.length];
   const rev=real.filter(l=>store.done[l.id]&&l!==warm&&l!==neu).sort((a,b)=>(store.seen[a.id]||"")<(store.seen[b.id]||"")?-1:1)[0];
   const oth=real.filter(l=>l.c==="e"&&l.g!==RUD&&l!==rev);
   const tech=oth.find(nd)||oth[dayN%oth.length];
-  const b=[{l:warm,min:2,n:"Échauffement",why:"Réveiller les poignets, lentement et régulièrement."}];
-  if(rev)b.push({l:rev,min:2,n:"Révision",why:"Rejouer un acquis pour qu'il le reste."});
-  b.push({l:neu,min:rev?4:5,n:store.done[neu.id]?"Rythme":"Nouveau rythme",why:"Le cœur de la séance. Avance étape par étape, sans sauter."});
-  b.push({l:tech,min:rev?2:3,n:"Technique",why:"Coordination ou break, pour élargir ton jeu."});
+  const k=store.kid;
+  const b=[{l:warm,min:k?1:2,n:"Échauffement",why:"Réveiller les poignets, lentement et régulièrement."}];
+  if(rev)b.push({l:rev,min:k?1:2,n:"Révision",why:"Rejouer un acquis pour qu'il le reste."});
+  b.push({l:neu,min:k?(rev?2:3):rev?4:5,n:store.done[neu.id]?"Rythme":"Nouveau rythme",why:"Le cœur de la séance. Avance étape par étape, sans sauter."});
+  b.push({l:tech,min:k?1:rev?2:3,n:"Technique",why:"Coordination ou break, pour élargir ton jeu."});
   return b;
 }
 function streak(){let n=0,i=store.sess[today()]?0:1;while(store.sess[ago(i)]){n++;i++}return n}
 function sessionHTML(){
   const b=planSession(),st=streak();
-  let h='<p class="note" style="margin-top:14px">'+(store.sess[today()]?"Séance du jour faite. Rien ne t'empêche d'en refaire une.":"Dix minutes guidées, dans l'ordre. Le minuteur n'avance que pendant que ça joue.")+(st>1?" "+st+" jours d'affilée.":"")+'</p><div class="list" style="margin-top:10px">';
+  let h='<p class="note" style="margin-top:14px">'+(store.sess[today()]?"Séance du jour faite. Rien ne t'empêche d'en refaire une.":(store.kid?"Cinq":"Dix")+" minutes guidées, dans l'ordre. Le minuteur n'avance que pendant que ça joue.")+(st>1?" "+st+" jours d'affilée.":"")+'</p><div class="list" style="margin-top:10px">';
   for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+x.min+"'"+'</span><span><span class="t">'+x.n+" · "+TT(x.l)+'</span><br><span class="m">'+x.why+'</span></span><span class="todo">'+(store.done[x.l.id]?"acquis":"")+'</span></button>';
   return h+'</div><button class="go" id="sstart">Commencer la séance</button>';
 }
@@ -574,7 +641,7 @@ const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function renderSess(){
   const el=$("sess");if(!sess){el.hidden=true;return}
   el.hidden=false;
-  if(sess.end){el.innerHTML='<span>Séance terminée. Dix minutes bien placées, à demain.</span><button id="squit">Fermer</button>';return}
+  if(sess.end){el.innerHTML='<span>Séance terminée, bravo. À demain.</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   el.innerHTML='<span>Séance '+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+'</span><span class="left">'+mmss(sess.left)+'</span><button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
@@ -598,7 +665,7 @@ function basesHTML(){
   +'</div>';
 }
 function progressHTML(){
-  const real=LESSONS.filter(l=>!l.edit),r=real.filter(l=>l.c==="r"),e=real.filter(l=>l.c==="e");
+  const real=LL().filter(l=>!l.edit),r=real.filter(l=>l.c==="r"),e=real.filter(l=>l.c==="e");
   const dn=a=>a.filter(l=>store.done[l.id]).length;
   const days=[];let week=0,max=1;
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
@@ -661,31 +728,36 @@ function input(inst,ts,sound,extra){
   audio();if(sound)hit(inst,ac.currentTime,1);flash(inst);
   if(!playing)return;
   const c=canon(inst),t=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-lat()-(extra||0);
-  const win=Math.min(.15,60/bpm/cur.spb*.5);
+  const win=Math.min(OKW()*3,60/bpm/cur.spb*.5);
   let best=null,bd=9;
   for(const e of exp)if(e.need.has(c)&&!e.got[c]){const d=t-e.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=e}}
   if(sc.used[c]===undefined)sc.used[c]=t;
-  if(best&&Math.abs(bd)<=win){best.got[c]=1;sc.n++;sc.sum+=bd;if(Math.abs(bd)<=.05)sc.ok++;dot(bd);renderScore(bd)}
+  if(best&&Math.abs(bd)<=win){best.got[c]=1;sc.n++;sc.sum+=bd;if(Math.abs(bd)<=OKW())sc.ok++;dot(bd);renderScore(bd)}
   else if(step>=0){sc.extra++;renderScore(null)}
 }
 function dot(d){
   const s=$("strip"),i=document.createElement("i");
-  i.style.left=(50+Math.max(-1,Math.min(1,d/.15))*50)+"%";if(Math.abs(d)>.05)i.className="bad";
+  i.style.left=(50+Math.max(-1,Math.min(1,d/(OKW()*3)))*50)+"%";if(Math.abs(d)>OKW())i.className="bad";
   s.appendChild(i);while(s.children.length>14)s.firstChild.remove();
   if(i.animate)i.animate([{opacity:1},{opacity:.15}],{duration:2600,fill:"forwards"});
 }
 function renderScore(d){
   const tot=sc.n+sc.miss+sc.extra;if(!tot)return;
-  if(d!==undefined)$("mlabel").textContent=d===null?"coup en trop":Math.abs(d)<=.05?"pile":Math.round(Math.abs(d)*1000)+" ms trop "+(d<0?"tôt":"tard");
+  if(d!==undefined)$("mlabel").textContent=d===null?"coup en trop":Math.abs(d)<=OKW()?(store.kid?"super !":"pile"):store.kid?(d<0?"un peu trop tôt":"un peu trop tard"):Math.round(Math.abs(d)*1000)+" ms trop "+(d<0?"tôt":"tard");
   $("verdict").textContent=Math.round(sc.ok/tot*100)+" % en place sur "+tot+" coups";
 }
 function summary(){
   const tot=sc.n+sc.miss+sc.extra;if(tot<8)return;
   const pct=Math.round(sc.ok/tot*100),mean=sc.n?Math.round(sc.sum/sc.n*1000):0;
+  if(store.kid){
+    $("verdict").textContent=(pct>=80?"Bravo, presque tous tes coups sont en place ! Tu peux aller un peu plus vite.":pct>=55?"C'est bien parti. Encore quelques tours à cette vitesse.":"Pas grave ! Ralentis un peu et recommence, ça va venir.")
+      +(mean<-40?" Tu es un peu pressé : attends bien le clic.":mean>40?" Tu es un peu en retard : écoute bien le clic.":"");
+    return;
+  }
   let t=pct+" % des coups en place sur "+tot+".";
   if(sc.miss)t+=" "+sc.miss+" manqué"+(sc.miss>1?"s":"")+".";
   t+=mean<-30?" Tu joues en moyenne "+(-mean)+" ms trop tôt : laisse venir le clic.":mean>30?" Tu joues en moyenne "+mean+" ms trop tard : anticipe un peu le geste.":" Ton placement moyen est bon.";
-  t+=pct>=85?(cur.goal&&bpm>=cur.goal?" Objectif atteint, tu peux valider la leçon.":" Tu peux monter de 5 bpm."):pct<60?" Baisse le tempo de 10 bpm et reprends.":" Reste à ce tempo encore quelques boucles.";
+  t+=pct>=85?(cur.goal&&bpm>=GOAL(cur)?" Objectif atteint, tu peux valider la leçon.":" Tu peux monter de 5 bpm."):pct<60?" Baisse le tempo de 10 bpm et reprends.":" Reste à ce tempo encore quelques boucles.";
   $("verdict").textContent=t;
 }
 function start(){
@@ -763,6 +835,22 @@ $("grid").addEventListener("click",e=>{
 });
 $("lang").onclick=()=>{lang=lang==="fr"?"en":"fr";store.lang=lang;save();applyLang();
   $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g);$("title").textContent=TT(cur);renderStages();renderGrid();renderPanel()};
+$("who").onclick=()=>{const p=$("profiles");p.hidden=!p.hidden;$("who").setAttribute("aria-expanded",!p.hidden);delArmed=null;if(!p.hidden)renderProfiles()};
+$("profiles").addEventListener("click",e=>{
+  const b=e.target.closest("[data-p]"),d=e.target.closest("[data-del]");
+  if(b){if(b.dataset.p!==root.cur)switchProfile(b.dataset.p);$("profiles").hidden=true;return}
+  if(d){const id=d.dataset.del;
+    if(delArmed!==id){delArmed=id;renderProfiles();return}
+    delArmed=null;delete root.profiles[id];
+    if(id===root.cur)switchProfile(Object.keys(root.profiles)[0]);else{save();renderProfiles()}
+    return}
+  if(e.target.id==="pkidcur"){store.kid=!store.kid;save();switchProfile(root.cur)}
+});
+$("profiles").addEventListener("submit",e=>{
+  e.preventDefault();const name=$("pname").value.trim();if(!name){$("pname").focus();return}
+  const id="p"+Date.now();root.profiles[id]=Object.assign(BLANK(),{name,kid:$("pkid").checked});
+  switchProfile(id);$("profiles").hidden=true;
+});
 document.querySelector(".tabs").addEventListener("click",e=>{
   const t=e.target.closest(".tab");if(t){tab=t.dataset.tab;renderPanel()}
 });
@@ -784,7 +872,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 /* ---------- Démarrage ---------- */
 function boot(s){
   lang=store.lang==="en"?"en":"fr";applyLang();
-  const first=LESSONS.find(l=>!l.edit&&!store.done[l.id])||LESSONS[0];
+  const first=LL().find(l=>!l.edit&&!store.done[l.id])||LESSONS[0];
   const l=LESSONS.find(x=>x.id===(s&&s.id))||first;tab=(s&&s.tab)||"s";load(l.id,false);
 }
 const hot=window.claude&&window.claude.hot;
