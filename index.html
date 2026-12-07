@@ -90,6 +90,11 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #kit .hb.l circle{fill:#7fc4e8}
 #kit .hb text{font-family:var(--display);font-size:14px;font-weight:800;fill:#141211}
 .stk i{font-style:normal}.stk .hd{color:var(--brass)}.stk .hg{color:#7fc4e8}
+.mlog{display:grid;gap:4px;margin:10px 0}
+.mlog>div{display:grid;grid-template-columns:86px 62px 1fr 28px;gap:8px;align-items:center;font-size:13px;color:var(--ink)}
+.mlog>div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.vb{height:8px;background:#2c2824;border-radius:4px;overflow:hidden}
+.vb i{display:block;height:100%;background:var(--brass)}
 .stk.two{font-size:10px;letter-spacing:-.04em}
 
 /* Grille : les lignes rétrécissent si la place manque */
@@ -583,8 +588,8 @@ for(const L of LESSONS){
 }
 const ORDER=["CR","RD","HO","HH","T1","T2","SN","RM","FT","KK","HP"];
 const NAMES_ALL={
- fr:{CR:"Crash",RD:"Ride",HO:"Ch. ouv.",HH:"Charley",T1:"Tom 1",T2:"Tom 2",SN:"C. claire",RM:"Cercle",FT:"T. basse",KK:"G. caisse",HP:"Pédale"},
- en:{CR:"Crash",RD:"Ride",HO:"Open HH",HH:"Hi-hat",T1:"Tom 1",T2:"Tom 2",SN:"Snare",RM:"Rim",FT:"Floor tom",KK:"Kick",HP:"HH foot"}};
+ fr:{CR:"Crash",RD:"Ride",HO:"Ch. ouv.",HH:"Charley",T1:"Tom 1",T2:"Tom 2",SN:"C. claire",RM:"Cercle",FT:"T. basse",KK:"G. caisse",HP:"Pédale",C2:"Crash 2"},
+ en:{CR:"Crash",RD:"Ride",HO:"Open HH",HH:"Hi-hat",T1:"Tom 1",T2:"Tom 2",SN:"Snare",RM:"Rim",FT:"Floor tom",KK:"Kick",HP:"HH foot",C2:"Crash 2"}};
 const WORDS={
  fr:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Charley",t1:"Tom 1",t2:"Tom 2",sn1:"Caisse",sn2:"claire",ft1:"Tom",ft2:"basse",kk1:"Grosse caisse",kk2:"pad + pédale",hp1:"Pédale",hp2:"de charley",st:"Toi",
      s:"Aujourd'hui",b:"Bases",r:"Rythmes",e:"Exercices",p:"Progrès",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
@@ -1177,6 +1182,7 @@ function basesHTML(){
    ["Compter","<ul><li>Noires : 1, 2, 3, 4.</li><li>Croches : 1 et 2 et 3 et 4 et. Sur la grille, le et est noté +.</li><li>Doubles croches : 1 e et a, 2 e et a.</li><li>Triolets : 1 tri let, 2 tri let.</li><li>Compte à voix haute. Si tu ne peux pas le dire, tu ne peux pas encore le jouer.</li></ul>"],
    ["La méthode","<ul><li>Suis les étapes numérotées de chaque leçon : écouter, un membre, puis deux, puis tout, puis sans l'appli.</li><li>Avec la batterie branchée, l'appli avance toute seule : "+NEED()+" boucles propres d'affilée et elle passe à l'étape suivante, puis monte le tempo de 5.</li><li>Une boucle est propre quand "+Math.round(CLEAN()*100)+" % de ses coups tombent dans la bande centrale. Chaque boucle s'affiche en petit carré : doré, propre ; rouge, à reprendre.</li><li>Trois étoiles par leçon : au tempo de départ, à mi-chemin, à l'objectif. Trop facile ? Corser + ajoute une difficulté.</li><li>Une erreur ? Ne t'arrête pas, rattrape le temps suivant. C'est ce qu'on fait en groupe.</li><li>Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Placement","<p>Chaque coup de ta batterie branchée est comparé à la grille. La bande centrale vaut "+Math.round(OKW()*1000)+" millisecondes de chaque côté : dedans, tu es en place. Les cases de la grille s'allument en doré quand tu tombes pile, en rouge quand tu manques un coup.</p><p style=\"margin-top:8px\">Le son d'un téléphone ou d'une tablette arrive avec un peu de retard, ce qui fausse la mesure. Fais le réglage une fois : tu joues 16 coups avec le son, l'appli mesure ce retard et le compense. Réglage actuel : "+(root.cal?(root.cal>0?"+":"")+Math.round(root.cal*1000)+" ms":"aucun")+".</p><p style=\"margin-top:10px\"><button class=\"chip gold\" id=\"calbtn\">Régler le décalage</button></p>"],
+   ["Test des pads","<p>Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage (carte Placement).</p>"],
    ["Charley ouvert","<ul><li><b>Position de repos : fermé.</b> Le pied gauche appuie sur la pédale. Tous les points pleins de la ligne Charley se jouent ainsi.</li><li><b>Ouvrir, ça s'anticipe.</b> Le pied se relâche juste avant le coup marqué d'un rond creux, environ une double croche avant. Quelques millimètres suffisent : le talon reste posé, tu relâches seulement la pression.</li><li><b>Fermer, c'est en place.</b> Le pied appuie pile sur le coup suivant. S'il y a un coup de baguette à cet endroit, le pied et la baguette retombent ensemble. Tu ne refermes pas en frappant le coup ouvert : tu le laisses sonner jusqu'au coup d'après.</li><li><b>Dans l'ordre.</b> Pied relâché, frappe, pied appuyé avec le coup suivant. Dis-le : tsss, tip.</li><li>L'appli le vérifie : « charley pas ouvert » si le pied s'est relâché trop tard, « charley resté ouvert » s'il s'est refermé trop tard.</li><li>Pour le travailler seul : Exercices, Coordination, « Charley : ouvrir, fermer ».</li></ul>"],
    ["Pourquoi ça marche","<p>La séance du jour applique des principes bien établis par la recherche sur l'apprentissage. Rien de magique : ils rendent le travail un peu plus exigeant sur le moment, et ce qu'on apprend tient mieux.</p><ul style=\"margin-top:8px\"><li><b>Se tester plutôt que relire.</b> Rejouer un rythme de mémoire, grille cachée, l'ancre mieux que le rejouer en le lisant. C'est l'étape Mémoire et le bloc Consolider.</li><li><b>Espacer les révisions.</b> Un acquis revient après 1 jour, puis 3, 7, 16, 35 et 75 jours. Chaque rappel réussi repousse le suivant ; un rappel raté ou aidé le ramène au lendemain.</li><li><b>Entrelacer.</b> En révision, on enchaîne des acquis différents au lieu d'en répéter un seul. C'est plus dur sur le moment, et mieux retenu ensuite.</li><li><b>Rester dans la bonne zone.</b> Le tempo monte quand c'est propre (de 10 si c'est très propre) et redescend après trois boucles ratées. Repère : autour de 85 % de coups en place, ni trop facile ni décourageant.</li><li><b>Un retour immédiat.</b> Chaque coup est mesuré en millisecondes, chaque boucle est notée.</li><li><b>Des micro-pauses.</b> Dix secondes de repos entre deux blocs : le cerveau rejoue alors la séquence qu'il vient de travailler.</li><li><b>Peu mais souvent, et dormir.</b> Le geste se consolide pendant le sommeil. Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Lexique",'<div class="lex">'+lex.map(r=>"<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>").join("")+'</div>']];
@@ -1456,22 +1462,26 @@ $("sess").addEventListener("click",e=>{
 });
 $("rest").addEventListener("click",e=>{if(e.target.id==="rskip")endRest()
 });
-/* Batterie électronique en USB : notes General MIDI. */
-const GM={35:"KK",36:"KK",37:"RM",38:"SN",40:"SN",42:"HH",22:"HH",46:"HO",26:"HO",44:"HP",48:"T1",50:"T1",45:"T2",47:"T2",43:"FT",41:"FT",49:"CR",55:"CR",52:"CR",57:"C2",51:"RD",53:"RD",59:"RD"};
+/* Batterie électronique en USB : notes General MIDI (vérifiées sur la notice du module Donner DED-200 : crash 2 = 57, bord 52). */
+const GM={35:"KK",36:"KK",37:"RM",38:"SN",40:"SN",42:"HH",22:"HH",46:"HO",26:"HO",44:"HP",48:"T1",50:"T1",45:"T2",47:"T2",43:"FT",41:"FT",49:"CR",55:"CR",52:"C2",57:"C2",51:"RD",53:"RD",59:"RD"};
 $("midi").onclick=async()=>{
   const b=$("midi"),no="Le MIDI est bloqué dans cette page. Il faudra ouvrir le fichier dans Chrome ou passer par l'APK pour brancher la batterie.";
   if(window.AndroidMidi){AndroidMidi.rescan();return}
   if(!navigator.requestMIDIAccess){$("verdict").textContent=no;return}
   try{
     const acc=await navigator.requestMIDIAccess();
-    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0){if(GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true);else unknown(d[1])}}});
+    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0){logMidi(d[1],d[2]);if(GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true);else unknown(d[1])}}});
       midiOn=n>0;b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
 };
 /* Dans l'APK, les coups arrivent par le code Android (voir android/). */
 const unknown=n=>{$("mlabel").textContent="note MIDI "+n+" non reconnue"};
-window.nativeMidi=(note,vel,age)=>{if(GM[note])input(GM[note],performance.now()-age,false,0,true);else unknown(note)};
+/* Moniteur : les dernières notes reçues du module, avec leur force. */
+const MLOG=[];
+const mlogHTML=()=>MLOG.length?MLOG.map(m=>'<div><span>'+(m.k?NAMES[m.k]||m.k:"inconnue")+'</span><span>note '+m.n+'</span><span class="vb"><i style="width:'+Math.round(m.v/127*100)+'%"></i></span><span>'+m.v+'</span></div>').join(""):'<p>Frappe un pad : chaque note reçue s\'affiche ici, avec sa force (0 à 127).</p>';
+function logMidi(n,v){MLOG.unshift({n,v,k:GM[n]});if(MLOG.length>8)MLOG.length=8;const el=$("mlog");if(el)el.innerHTML=mlogHTML()}
+window.nativeMidi=(note,vel,age)=>{logMidi(note,vel);if(GM[note])input(GM[note],performance.now()-age,false,0,true);else unknown(note)};
 window.nativeMidiState=n=>{midiOn=n>0;const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
