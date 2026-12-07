@@ -44,6 +44,8 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .chip.gold.done{background:var(--brass);color:#141211}
 .topr .chip{color:var(--ink)}
 #open{color:var(--ink)}
+#express{border-color:var(--brass);color:var(--brass);font-weight:600}
+.go.alt{background:none;border:2px solid var(--brass);color:var(--brass);margin-top:8px;font-size:18px;padding:9px}
 #today{background:var(--shell);color:#141211;border-color:var(--shell);font-weight:600}
 #harder{border-color:var(--ink);color:var(--ink)}
 #harder:disabled{opacity:.45;cursor:default}
@@ -227,8 +229,9 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 .lex div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:14px}
 .lex div span:last-child{color:var(--brass);font-weight:500;text-align:right}
 
+@media (max-width:900px){.brand{display:none}}
 @media (max-width:620px){
-  .brand{display:none}
+  .topr .lg{display:none}
   h1{font-size:22px}
   .row{grid-template-columns:50px repeat(var(--n),minmax(0,1fr))}.lab{font-size:11px;padding:0 2px}
   #bpm{font-size:40px}
@@ -286,6 +289,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <div class="brand">Batterie <b>pas à pas</b></div>
     <div class="titles"><span class="eyebrow" id="eyebrow"></span><h1 id="title"></h1></div>
     <div class="topr">
+      <button class="chip" id="express" title="Séance express : 5 minutes, tout de suite"><span class="lg">Express </span>5'</button>
       <button class="chip" id="today">Aujourd'hui</button>
       <button class="chip" id="open">Leçons</button>
       <button class="chip" id="who" aria-expanded="false" aria-controls="profiles"></button>
@@ -607,7 +611,7 @@ function applyLang(){
   NAMES=NAMES_ALL[lang];
   document.querySelectorAll("#kit [data-w]").forEach(t=>t.textContent=W(t.dataset.w));
   document.querySelectorAll(".tab").forEach(t=>t.textContent=W(t.dataset.tab));
-  document.getElementById("lang").innerHTML=lang==="fr"?"Mots : <b>FR</b> / EN":"Mots : FR / <b>EN</b>";
+  document.getElementById("lang").innerHTML=lang==="fr"?'<span class="lg">Mots : </span><b>FR</b> / EN':'<span class="lg">Mots : </span>FR / <b>EN</b>';
 }
 const FAMILY={CR:"cymb",RD:"cymb",HO:"cymb",HH:"cymb",T1:"drum",T2:"drum",SN:"drum",RM:"drum",FT:"drum",KK:"foot",HP:"foot"};
 const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
@@ -1009,8 +1013,8 @@ function reviewItems(n){
   for(let i=0;b.length<c.length;i++)for(const d of ds)if(by[d][i])b.push({l:by[d][i],mode:"check"});
   return a.concat(b).slice(0,n);
 }
-function planSession(){
-  const P=PROG(),k=store.kid,tot=P.min*60,f=P.focus,dn=dayN(),tech=!!DOMS[f]&&f!=="ry";
+function planSession(over){
+  const P=Object.assign(PROG(),over||{}),k=store.kid,tot=P.min*60,f=P.focus,dn=dayN(),tech=!!DOMS[f]&&f!=="ry";
   const lvOf=d=>{const x=frontierOf(d);return x?x.lv:9};
   const reach=Math.max(P.lvl,Math.min(lvOf("ry"),lvOf("te")));
   let techs=["te","co","br"].filter(d=>learnOf(d));
@@ -1081,7 +1085,7 @@ function sessionHTML(){
   h+='</div>'+domsHTML();
   h+='<h2><span>'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour")+'</span><span>'+Math.round(tot/60)+' min</span></h2><div class="list">';
   for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="t">'+x.n+(x.kind==="review"?"":" · "+TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>';
-  return h+'</div><button class="go" id="sstart">Commencer la séance</button>';
+  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button>';
 }
 let sess=null;
 const curBlk=()=>{const b=sess&&!sess.end&&sess.blocks[sess.idx];return b&&curBase&&b.l.id===curBase.id?b:null};
@@ -1093,7 +1097,7 @@ function renderSess(){
   if(sess.end){el.innerHTML='<span>Séance terminée. À demain !</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   const sub=x.kind==="review"?" "+(x.ri+1)+"/"+x.items.length+(x.items[x.ri].mode==="recall"?" · de mémoire":" · à vue"):"";
-  el.innerHTML='<span>'+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span><button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
+  el.innerHTML='<span>'+(sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span><button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
 let blkT=0,restT=0,restI=0;
 function quitSession(){clearTimeout(blkT);clearInterval(restT);$("rest").hidden=true;sess=null;renderSess()}
@@ -1599,6 +1603,14 @@ $("profiles").addEventListener("submit",e=>{
   switchProfile(id);$("profiles").hidden=true;
 });
 $("open").onclick=()=>{$("profiles").hidden=true;if(tab==="s")tab=cur&&cur.c==="e"?"e":"r";$("library").hidden=false;renderPanel()};
+/* Séance : complète (durée du programme) ou express (5 minutes, une révision et une chose à apprendre). */
+function startSession(express){
+  keepProg();if(sess&&!sess.end)quitSession();
+  sess={blocks:planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express};
+  $("profiles").hidden=true;$("library").hidden=true;sessBlock(0,false);
+  if(express)toast("Séance express : 5 minutes");
+}
+$("express").onclick=()=>startSession(true);
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
 const keepProg=()=>{if(!store.prog){store.prog=PROG();save()}};
 $("close").onclick=()=>{keepProg();$("library").hidden=true};
@@ -1614,7 +1626,8 @@ $("panel").addEventListener("click",e=>{
   if(pg){const kv=pg.dataset.prog.split(":"),p=PROG();p[kv[0]]=kv[0]==="focus"?kv[1]:+kv[1];store.prog=p;save();renderPanel();return}
   const it=e.target.closest(".item");
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
-  if(e.target.id==="sstart"){keepProg();sess={blocks:planSession(),idx:0,left:0,carry:0,played:0,touch:{},rev:[]};sessBlock(0,false);$("library").hidden=true;return}
+  if(e.target.id==="sstart"){startSession(false);return}
+  if(e.target.id==="sexpress"){startSession(true);return}
   const cb=e.target.closest("[data-cal]");if(cb){root.cal=Math.max(-.25,Math.min(.45,cal()+cb.dataset.cal/1000));save();renderPanel();toast("Décalage : "+(root.cal>=0?"+":"")+Math.round(root.cal*1000)+" ms");return}
   if(e.target.id==="calbtn"){$("library").hidden=true;startCal();return}
   const bs=e.target.closest("[data-base]");if(bs){baseIdx=+bs.dataset.base;renderPanel();return}
