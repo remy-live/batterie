@@ -1,5 +1,6 @@
 package live.remy.batterie;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -13,12 +14,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,6 +35,8 @@ public class MainActivity extends Activity {
     private MidiManager midi;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<Integer, MidiDevice> open = new HashMap<>();
+    private SpeechRecognizer rec;
+    private boolean listen;
 
     private final MidiManager.DeviceCallback callback = new MidiManager.DeviceCallback() {
         @Override public void onDeviceAdded(MidiDeviceInfo info) { openDevice(info); }
@@ -50,6 +57,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "AndroidMidi");
+        web.addJavascriptInterface(new Voice(), "AndroidVoice");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) { report(); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -132,10 +140,103 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void rescan() { main.post(new Rescan()); }
     }
 
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    /* ---------- Commandes à la voix ----------
+     * La WebView n'a pas de reconnaissance vocale : Android écoute, et passe le texte
+     * entendu à la page, qui y cherche « accélère », « ralentis », etc.
+     * La reconnaissance s'arrête après chaque phrase : on la relance tant que la voix est active. */
+    private class Voice {
+        @JavascriptInterface public void start() { main.post(new VoiceOn(true)); }
+        @JavascriptInterface public void stop() { main.post(new VoiceOn(false)); }
+    }
+
+    private class VoiceOn implements Runnable {
+        private final boolean on;
+        VoiceOn(boolean on) { this.on = on; }
+        @Override public void run() { if (on) voiceStart(); else voiceStop(); }
+    }
+
+    private class Relisten implements Runnable {
+        @Override public void run() { listenOnce(); }
+    }
+
+    private void voiceStart() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, 7);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceState("none"); return; }
+        listen = true;
+        newRecognizer();
+        listenOnce();
+        voiceState("on");
+    }
+
+    private void newRecognizer() {
+        if (rec != null) try { rec.destroy(); } catch (Exception ignored) { }
+        rec = SpeechRecognizer.createSpeechRecognizer(this);
+        rec.setRecognitionListener(new Ear());
+    }
+
+    private void listenOnce() {
+        if (!listen || rec == null) return;
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR");
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        try { rec.startListening(i); } catch (Exception e) { main.postDelayed(new Relisten(), 800); }
+    }
+
+    private void voiceStop() {
+        listen = false;
+        if (rec != null) { try { rec.cancel(); rec.destroy(); } catch (Exception ignored) { } rec = null; }
+        voiceState("off");
+    }
+
+    private void voiceState(String s) {
+        main.post(new Js("window.voiceState&&voiceState('" + s + "')", 0));
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code != 7) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) voiceStart();
+        else voiceState("denied");
+    }
+
+    private class Ear implements RecognitionListener {
+        @Override public void onReadyForSpeech(Bundle b) { }
+        @Override public void onBeginningOfSpeech() { }
+        @Override public void onRmsChanged(float v) { }
+        @Override public void onBufferReceived(byte[] b) { }
+        @Override public void onEndOfSpeech() { }
+        @Override public void onEvent(int type, Bundle b) { }
+        @Override public void onPartialResults(Bundle b) { send(b, false); }
+        @Override public void onResults(Bundle b) { send(b, true); main.postDelayed(new Relisten(), 80); }
+        @Override public void onError(int e) {
+            if (!listen) return;
+            if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { voiceStop(); voiceState("denied"); return; }
+            if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) newRecognizer();
+            boolean quiet = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
+            main.postDelayed(new Relisten(), quiet ? 60 : 700);
+        }
+        private void send(Bundle b, boolean fin) {
+            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (r == null || r.isEmpty()) return;
+            StringBuilder sb = new StringBuilder();
+            for (String x : r) sb.append(x).append(" | ");
+            String t = sb.toString().replace("\\", " ").replace("'", " ").replace("\n", " ");
+            main.post(new Js("window.voiceText&&voiceText('" + t + "'," + fin + ")", 0));
+        }
+    }
+
+    @Override protected void onPause() { if (listen) voiceStop(); super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override protected void onDestroy() {
+        listen = false;
+        if (rec != null) try { rec.destroy(); } catch (Exception ignored) { }
         if (midi != null) midi.unregisterDeviceCallback(callback);
         for (MidiDevice d : open.values()) try { d.close(); } catch (Exception ignored) { }
         open.clear();
