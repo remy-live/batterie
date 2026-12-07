@@ -3,6 +3,10 @@
 Une appli pour apprendre la batterie sur un kit électronique : rythmes, rudiments,
 breaks, séance guidée du jour, mesure du placement, profils et mode enfant.
 
+Le programme se règle (niveau de départ, durée, priorité) et la séance du jour applique
+des principes établis des sciences de l'apprentissage : rappel de mémoire grille cachée,
+révisions espacées, acquis entrelacés, tempo qui s'ajuste à la réussite, micro-pauses.
+
 - **En ligne** : https://remy-live.github.io/batterie/ (une fois GitHub Pages activé)
 - **Android** : [`batterie.apk`](batterie.apk) à installer sur le téléphone ou la tablette.
   Elle lit la batterie branchée en USB (MIDI) et fonctionne hors ligne.
