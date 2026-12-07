@@ -287,8 +287,8 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <div class="kitbox">
     <svg id="kit" viewBox="0 0 360 262" role="group" aria-label="Ton kit vu du dessus. Touche un pad pour l'entendre.">
       <g data-inst="CR"><circle class="cym" cx="112" cy="46" r="35"/><circle class="glow cymglow" cx="112" cy="46" r="35"/><circle class="bell" cx="112" cy="46" r="5"/><text x="112" y="66" data-w="cr"></text></g>
-      <g data-inst="C2"><circle class="cym" cx="262" cy="42" r="32"/><circle class="glow cymglow" cx="262" cy="42" r="32"/><circle class="bell" cx="262" cy="42" r="5"/><text x="262" y="62" data-w="c2"></text></g>
-      <g data-inst="RD"><circle class="cym" cx="312" cy="112" r="37"/><circle class="glow cymglow" cx="312" cy="112" r="37"/><circle class="bell" cx="312" cy="112" r="5"/><text x="312" y="132" data-w="rd"></text></g>
+      <g data-inst="RD"><circle class="cym" cx="258" cy="44" r="37"/><circle class="glow cymglow" cx="258" cy="44" r="37"/><circle class="bell" cx="258" cy="44" r="5"/><text x="258" y="64" data-w="rd"></text></g>
+      <g data-inst="C2"><circle class="cym" cx="318" cy="114" r="32"/><circle class="glow cymglow" cx="318" cy="114" r="32"/><circle class="bell" cx="318" cy="114" r="5"/><text x="318" y="134" data-w="c2"></text></g>
       <g data-inst="HP"><path class="ped" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><path class="glow cymglow" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><text x="50" y="218" data-w="hp1"></text><text x="50" y="229" data-w="hp2"></text></g>
       <g data-inst="HH"><circle class="cym" cx="50" cy="104" r="32"/><circle class="glow cymglow" cx="50" cy="104" r="32"/><circle class="bell" cx="50" cy="104" r="5"/><text x="50" y="124" data-w="hh"></text></g>
       <g data-inst="T1"><circle class="head" cx="152" cy="96" r="25"/><circle class="glow" cx="152" cy="96" r="25"/><text x="152" y="99" class="on" data-w="t1"></text></g>
@@ -481,6 +481,9 @@ const LESSONS=[
  {id:"e7",c:"e",g:"Coordination",t:"Frisé sur pied régulier",bpm:55,goal:90,spb:4,
   tip:"Les mains roulent, la grosse caisse marque chaque temps. Le pied tombe toujours avec la main droite.",
   tr:{SN:"xxxxxxxxxxxxxxxx",KK:"x---x---x---x---"},st:"DGDGDGDGDGDGDGDG"},
+ {id:"e27",c:"e",g:"Coordination",lv:2,t:"Charley : ouvrir, fermer",bpm:55,goal:95,spb:4,
+  tip:"Le pied gauche appuie par défaut. Pour un rond creux, relâche le pied juste avant de frapper, frappe, puis referme en appuyant pile sur le coup suivant : le pied et la baguette retombent ensemble. Première mesure en noires, seconde en croches.",
+  tr:{HH:"x-------x-------|x-x-x---x-x-x---",HO:"----x-------x---|------x-------x-"}},
  {id:"e8",c:"e",g:"Coordination",t:"Les quatre membres",bpm:55,goal:85,spb:4,
   tip:"Ride à droite, caisse claire à gauche, grosse caisse au pied droit, charley au pied gauche. Lent, très lent, jusqu'à ce que ce soit confortable.",
   tr:{RD:"x---x---x---x---",SN:G_SN,KK:"x-------x-------",HP:"----x-------x---"}},
@@ -584,7 +587,7 @@ const WORDS={
 const EN_T={p1:"Quarter notes on the snare",p2:"Eighth notes on the hi-hat",p3:"Kick on the beat",p4:"Hand and foot together",p5:"Kick, snare, kick, snare",r1:"The pulse",r2:"Basic rock beat",r3:"Double kick",r4:"Pushed kick",r5:"Four on the floor",r6:"Rock on the ride",r7:"Half-time",r8:"Sixteenth-note hi-hat",r9:"Open hi-hat at the end of the bar",r10:"Crash, groove and fill",r11:"Shuffle",r12:"Slow blues",r13:"Reggae one drop",r14:"Bossa nova",r15:"Syncopated kick",r16:"Funk with ghost notes",libre:"My beat",
  e1:"Single stroke roll",e2:"Double stroke roll",e3:"Paradiddle",e4:"Alternating triplets",e5:"Moving accent",e6:"Eighths then sixteenths",e7:"Singles over a steady kick",e8:"Four-limb coordination",e9:"Travelling kick",e10:"Syncopated snare",e11:"Eighth-note fill",e12:"Tom run",e13:"Two-beat fill",e14:"Triplet fill",
  r17:"One-handed sixteenths",r18:"Sixteenth-note kick",r19:"Syncopated open hi-hat",r20:"Train beat",r21:"Displaced snare",r22:"Half-time shuffle",r23:"Linear groove",r24:"Paradiddle groove",r25:"Samba",
- e15:"Inverted paradiddle",e16:"3-3-2 accents",e17:"Three rudiments in a row",e18:"Double paradiddle",e19:"Paradiddle-diddle",e20:"Doubles in triplets",e21:"Hi-hat foot on quarters",e22:"Hi-hat foot on the offbeats",e23:"Sixteenth-note kick placements",e24:"Three over four",e25:"Tom-accent fill",e26:"Linear hand-foot fill"};
+ e15:"Inverted paradiddle",e16:"3-3-2 accents",e17:"Three rudiments in a row",e18:"Double paradiddle",e19:"Paradiddle-diddle",e20:"Doubles in triplets",e21:"Hi-hat foot on quarters",e22:"Hi-hat foot on the offbeats",e23:"Sixteenth-note kick placements",e24:"Three over four",e25:"Tom-accent fill",e26:"Linear hand-foot fill",e27:"Hi-hat: open and close"};
 const EN_G={"Premiers coups":"First hits","Premiers pas":"First steps","Élargir le jeu":"Opening up","Ternaire et couleurs":"Triplet feel and styles","Groove":"Groove","À toi":"Your turn","Rudiments à la caisse claire":"Snare rudiments","Coordination":"Coordination","Breaks":"Fills","Funk et doubles croches":"Funk and sixteenths","Maîtrise":"Mastery","Rudiments avancés":"Advanced rudiments","Indépendance":"Independence","Breaks avancés":"Advanced fills"};
 let lang="fr",NAMES=NAMES_ALL.fr;
 const W=k=>WORDS[lang][k], TT=l=>lang==="en"&&EN_T[l.id]||l.t, GG=g=>lang==="en"&&EN_G[g]||g;
@@ -725,15 +728,24 @@ function tone(t,f0,f1,dec,peak,type){
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec*.6);
   const g=ac.createGain();env(g,t,peak,dec);o.connect(g).connect(out);o.start(t);o.stop(t+dec+.05);
 }
-function choke(t){if(openHat){try{openHat.gain.cancelScheduledValues(t);openHat.gain.setTargetAtTime(.0001,t,.012)}catch(e){}openHat=null}}
+/* Cymbale : six oscillateurs carrés désaccordés, filtrés très haut. L'attaque claque, puis ça frise. */
+const HATF=[205.3,304.4,369.6,522.7,540,800];
+function metal(t,dec,peak,hp){
+  const g=ac.createGain(),b=ac.createBiquadFilter(),f=ac.createBiquadFilter();
+  b.type="bandpass";b.frequency.value=9000;b.Q.value=.5;f.type="highpass";f.frequency.value=hp;
+  const a=Math.min(.06,dec*.4);g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(peak*.55,t+a);g.gain.setTargetAtTime(.0001,t+a,dec/6);
+  for(const x of HATF){const o=ac.createOscillator();o.type="square";o.frequency.value=x;o.connect(b);o.start(t);o.stop(t+dec+.05)}
+  b.connect(f).connect(g).connect(out);return g;
+}
+function choke(t){if(openHat){for(const g of openHat)try{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.015)}catch(e){}openHat=null}}
 function hit(inst,t,v){
   switch(inst){
     case "KK":tone(t,150,42,.32,1*v);tone(t,900,200,.03,.25*v,"triangle");break;
     case "SN":noise(t,.19,.75*v,"highpass",1400);tone(t,210,150,.11,.5*v,"triangle");break;
     case "RM":tone(t,1750,1600,.035,.5*v,"triangle");noise(t,.03,.3*v,"bandpass",2500,2);break;
-    case "HH":choke(t);noise(t,.055,.42*v,"highpass",7500);break;
-    case "HP":choke(t);noise(t,.04,.28*v,"highpass",6500);break;
-    case "HO":choke(t);openHat=noise(t,.42,.4*v,"highpass",7000);break;
+    case "HH":choke(t);metal(t,.07,MET*.9*v,7000);noise(t,.05,.22*v,"highpass",8000);break;
+    case "HP":choke(t);metal(t,.05,MET*.5*v,6500);noise(t,.04,.16*v,"highpass",6500);break;
+    case "HO":choke(t);openHat=[metal(t,1.6,MET*v,6000),noise(t,.9,.22*v,"highpass",5500)];break;
     case "CR":noise(t,1.3,.5*v,"highpass",4200);noise(t,.5,.25*v,"bandpass",6000,.8);break;
     case "C2":noise(t,1.1,.5*v,"highpass",3200);noise(t,.5,.25*v,"bandpass",4800,.8);break;
     case "RD":noise(t,.5,.22*v,"bandpass",8500,1.2);tone(t,3400,3300,.3,.07*v,"triangle");tone(t,5100,5000,.2,.04*v);break;
@@ -743,7 +755,7 @@ function hit(inst,t,v){
     case "CL":tone(t,v>1?2000:1400,v>1?2000:1400,.03,.3);break;
   }
 }
-const VEL={x:1,X:1.3,o:.28};
+const VEL={x:1,X:1.3,o:.28},MET=.4;
 
 /* ---------- Affichage ---------- */
 const $=id=>document.getElementById(id);
@@ -1118,6 +1130,7 @@ function basesHTML(){
    ["Compter","<ul><li>Noires : 1, 2, 3, 4.</li><li>Croches : 1 et 2 et 3 et 4 et. Sur la grille, le et est noté +.</li><li>Doubles croches : 1 e et a, 2 e et a.</li><li>Triolets : 1 tri let, 2 tri let.</li><li>Compte à voix haute. Si tu ne peux pas le dire, tu ne peux pas encore le jouer.</li></ul>"],
    ["La méthode","<ul><li>Suis les étapes numérotées de chaque leçon : écouter, un membre, puis deux, puis tout, puis sans l'appli.</li><li>Avec la batterie branchée, l'appli avance toute seule : "+NEED()+" boucles propres d'affilée et elle passe à l'étape suivante, puis monte le tempo de 5.</li><li>Une boucle est propre quand "+Math.round(CLEAN()*100)+" % de ses coups tombent dans la bande centrale. Chaque boucle s'affiche en petit carré : doré, propre ; rouge, à reprendre.</li><li>Trois étoiles par leçon : au tempo de départ, à mi-chemin, à l'objectif. Trop facile ? Corser + ajoute une difficulté.</li><li>Une erreur ? Ne t'arrête pas, rattrape le temps suivant. C'est ce qu'on fait en groupe.</li><li>Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Placement","<p>Chaque coup de ta batterie branchée est comparé à la grille. La bande centrale vaut "+Math.round(OKW()*1000)+" millisecondes de chaque côté : dedans, tu es en place. Les cases de la grille s'allument en doré quand tu tombes pile, en rouge quand tu manques un coup.</p><p style=\"margin-top:8px\">Le son d'un téléphone ou d'une tablette arrive avec un peu de retard, ce qui fausse la mesure. Fais le réglage une fois : tu joues 16 coups avec le son, l'appli mesure ce retard et le compense. Réglage actuel : "+(root.cal?(root.cal>0?"+":"")+Math.round(root.cal*1000)+" ms":"aucun")+".</p><p style=\"margin-top:10px\"><button class=\"chip gold\" id=\"calbtn\">Régler le décalage</button></p>"],
+   ["Charley ouvert","<ul><li><b>Position de repos : fermé.</b> Le pied gauche appuie sur la pédale. Tous les points pleins de la ligne Charley se jouent ainsi.</li><li><b>Ouvrir, ça s'anticipe.</b> Le pied se relâche juste avant le coup marqué d'un rond creux, environ une double croche avant. Quelques millimètres suffisent : le talon reste posé, tu relâches seulement la pression.</li><li><b>Fermer, c'est en place.</b> Le pied appuie pile sur le coup suivant. S'il y a un coup de baguette à cet endroit, le pied et la baguette retombent ensemble. Tu ne refermes pas en frappant le coup ouvert : tu le laisses sonner jusqu'au coup d'après.</li><li><b>Dans l'ordre.</b> Pied relâché, frappe, pied appuyé avec le coup suivant. Dis-le : tsss, tip.</li><li>L'appli le vérifie : « charley pas ouvert » si le pied s'est relâché trop tard, « charley resté ouvert » s'il s'est refermé trop tard.</li><li>Pour le travailler seul : Exercices, Coordination, « Charley : ouvrir, fermer ».</li></ul>"],
    ["Pourquoi ça marche","<p>La séance du jour applique des principes bien établis par la recherche sur l'apprentissage. Rien de magique : ils rendent le travail un peu plus exigeant sur le moment, et ce qu'on apprend tient mieux.</p><ul style=\"margin-top:8px\"><li><b>Se tester plutôt que relire.</b> Rejouer un rythme de mémoire, grille cachée, l'ancre mieux que le rejouer en le lisant. C'est l'étape Mémoire et le bloc Consolider.</li><li><b>Espacer les révisions.</b> Un acquis revient après 1 jour, puis 3, 7, 16, 35 et 75 jours. Chaque rappel réussi repousse le suivant ; un rappel raté ou aidé le ramène au lendemain.</li><li><b>Entrelacer.</b> En révision, on enchaîne des acquis différents au lieu d'en répéter un seul. C'est plus dur sur le moment, et mieux retenu ensuite.</li><li><b>Rester dans la bonne zone.</b> Le tempo monte quand c'est propre (de 10 si c'est très propre) et redescend après trois boucles ratées. Repère : autour de 85 % de coups en place, ni trop facile ni décourageant.</li><li><b>Un retour immédiat.</b> Chaque coup est mesuré en millisecondes, chaque boucle est notée.</li><li><b>Des micro-pauses.</b> Dix secondes de repos entre deux blocs : le cerveau rejoue alors la séquence qu'il vient de travailler.</li><li><b>Peu mais souvent, et dormir.</b> Le geste se consolide pendant le sommeil. Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Lexique",'<div class="lex">'+lex.map(r=>"<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>").join("")+'</div>']];
   return '<div class="sub">'+C.map((c,i)=>'<button class="chip" data-base="'+i+'" aria-pressed="'+(i===baseIdx)+'">'+c[0]+'</button>').join("")+'</div><div class="card">'+C[baseIdx][1]+'</div>';
@@ -1210,7 +1223,14 @@ function input(inst,ts,sound,extra,isMidi){
     cellFx(best.rk[c],best.i,good?"good":"off");dot(bd);renderScore(bd,note);
     if(calib){run.cal.push(raw-best.t);if(run.cal.length>=16)finishCal()}
   }
-  else if(step>=0&&c!=="HP"){sc.extra++;LS(run.playLoop).extra++;renderScore(null)}
+  else if(step>=0&&c!=="HP"){
+    sc.extra++;LS(run.playLoop).extra++;
+    const S=stage();let note=null;
+    if(S.k==="listen")note="écoute d'abord : pas encore noté";
+    else if(best&&Math.abs(bd)<=.3){dot(bd);note=store.kid?(bd<0?"beaucoup trop tôt":"beaucoup trop tard"):Math.round(Math.abs(bd)*1000)+" ms trop "+(bd<0?"tôt":"tard")+" · hors bande"}
+    else if(![...S.act].some(k=>canon(k)===c))note=(NAMES[c]||"ce pad")+" : pas dans cette étape";
+    renderScore(null,note);
+  }
 }
 function cellFx(k,i,kind){
   const kk=k==="HO"&&cur.tr.HH?"HH":k;
@@ -1397,13 +1417,14 @@ $("midi").onclick=async()=>{
   if(!navigator.requestMIDIAccess){$("verdict").textContent=no;return}
   try{
     const acc=await navigator.requestMIDIAccess();
-    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0&&GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true)}});
+    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0){if(GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true);else unknown(d[1])}}});
       midiOn=n>0;b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
 };
 /* Dans l'APK, les coups arrivent par le code Android (voir android/). */
-window.nativeMidi=(note,vel,age)=>{if(GM[note])input(GM[note],performance.now()-age,false,0,true)};
+const unknown=n=>{$("mlabel").textContent="note MIDI "+n+" non reconnue"};
+window.nativeMidi=(note,vel,age)=>{if(GM[note])input(GM[note],performance.now()-age,false,0,true);else unknown(note)};
 window.nativeMidiState=n=>{midiOn=n>0;const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
