@@ -334,7 +334,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <div class="opts">
       <button class="chip" id="oClick" aria-pressed="true">Métronome</button>
       <button class="chip" id="oCount" aria-pressed="true">Décompte</button>
-      <button class="chip" id="oAuto" aria-pressed="true" title="Après 4 boucles propres : étape suivante, puis +5 bpm">Tempo auto</button>
+      <button class="chip" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
       <button class="chip" id="easier" hidden>− Simplifier</button>
       <button class="chip" id="harder" hidden>Corser +</button>
       <button class="chip" id="voice" aria-pressed="false" title="Dis : accélère, ralentis, stop, joue, tempo 90">Voix</button>
@@ -1213,7 +1213,7 @@ function progressHTML(){
 
 /* ---------- Lecture ---------- */
 let playing=false,step=0,nextT=0,loops=0,timer=null,queue=[],raf=0,t0=0;
-const opt={click:true,count:true,auto:true};
+const opt={click:true,count:true,auto:2};
 const CANON={HO:"HH",RM:"SN",C2:"CR"},canon=k=>CANON[k]||k;
 let exp=[],sc=null,lst={},pend=[],run=null,midiOn=false;
 const lat=()=>ac.outputLatency||ac.baseLatency||0;
@@ -1327,7 +1327,7 @@ function evalLoop(l){
   // Très propre sur une étape partielle : inutile d'attendre, on ajoute le membre suivant.
   if(!rev&&S.k==="layer"&&run.streak>=2&&run.pills.slice(-2).every(a=>a>=.95)){progress();return}
   // Trois boucles ratées d'affilée : le tempo est trop haut pour apprendre, on redescend.
-  if(!rev&&opt.auto&&run.low>=3&&!drift&&S.k!=="gap"&&S.k!=="recall"&&!cur.edit){
+  if(!rev&&opt.auto===2&&run.low>=3&&!drift&&S.k!=="gap"&&S.k!=="recall"&&!cur.edit){
     const floor=Math.max(40,B0(curBase)-20);run.low=0;
     if(bpm>floor){run.nextBpm=Math.max(floor,bpm-5);run.ignore=loops;toast("On ralentit : tempo "+run.nextBpm)}
   }
@@ -1505,8 +1505,12 @@ function voiceStop(){
   const r=srec;srec=null;if(r)try{r.stop()}catch(e){}voiceState("off");
 }
 $("voice").onclick=()=>voiceOn?voiceStop():voiceStart();
-for(const [id,k] of [["oClick","click"],["oCount","count"],["oAuto","auto"]])
-  $(id).onclick=e=>{opt[k]=!opt[k];e.currentTarget.setAttribute("aria-pressed",opt[k]);if(k==="auto"){store.auto=opt.auto;save()}};
+for(const [id,k] of [["oClick","click"],["oCount","count"]])
+  $(id).onclick=e=>{opt[k]=!opt[k];e.currentTarget.setAttribute("aria-pressed",opt[k])};
+/* Tempo auto, trois réglages : monte et redescend (2), monte seulement (1), fixe (0). */
+const AUTO_TXT=["Tempo fixe","Tempo : monte seulement","Tempo auto"],AUTO_TOAST=["Le tempo ne bouge plus tout seul","Le tempo monte quand c'est propre, il ne redescend jamais","Le tempo monte quand c'est propre et redescend si ça coince"];
+function renderAuto(){const b=$("oAuto");b.textContent=AUTO_TXT[opt.auto];b.setAttribute("aria-pressed",opt.auto>0)}
+$("oAuto").onclick=()=>{opt.auto=(opt.auto+2)%3;store.auto=opt.auto;save();renderAuto();toast(AUTO_TOAST[opt.auto])};
 $("fixcal").onclick=()=>{
   root.cal=Math.max(-.25,Math.min(.45,cal()+drift));save();
   if(run)run.offs=[];toast("Décalage corrigé : "+(root.cal>=0?"+":"")+Math.round(root.cal*1000)+" ms");hideFix();
@@ -1626,7 +1630,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();if(
 
 /* ---------- Démarrage ---------- */
 function boot(s){
-  opt.auto=store.auto!==false;$("oAuto").setAttribute("aria-pressed",opt.auto);
+  opt.auto=store.auto===false?0:typeof store.auto==="number"?store.auto:2;renderAuto();
   lang=store.lang==="en"?"en":"fr";applyLang();
   // acquis d'une version précédente : ils entrent dans les révisions espacées
   for(const x of LL())if(!x.edit&&starsOf(x)===3&&!store.sr[x.id])store.sr[x.id]={b:0,due:today()};
