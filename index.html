@@ -85,6 +85,12 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #kit .cymglow{fill:var(--brass)}
 #kit text{font-family:var(--body);font-size:9.5px;font-weight:600;fill:var(--mute);text-anchor:middle;pointer-events:none}
 #kit text.on{fill:#141211}
+#kit .hb{opacity:0;pointer-events:none}
+#kit .hb circle{fill:var(--brass);stroke:#141211;stroke-width:2}
+#kit .hb.l circle{fill:#7fc4e8}
+#kit .hb text{font-family:var(--display);font-size:14px;font-weight:800;fill:#141211}
+.stk i{font-style:normal}.stk .hd{color:var(--brass)}.stk .hg{color:#7fc4e8}
+.stk.two{font-size:10px;letter-spacing:-.04em}
 
 /* Grille : les lignes rétrécissent si la place manque */
 .barrow{display:flex;gap:14px}
@@ -559,7 +565,7 @@ const LESSONS=[
   tip:"Droite, gauche, pied, en boucle : le pied devient une troisième main. Chaque coup doit avoir le même poids.",
   tr:{CR:"----------------|x---------------",HH:"----------------|--x-x-x-x-x-x-x-",
       T1:"-x--x--x--------|----------------",SN:"x--x--x--x--x--x|----x-------x---",
-      FT:"----------x--x--|----------------",KK:"--x--x--x--x--x-|x-------x-x-----"}},
+      FT:"----------x--x--|----------------",KK:"--x--x--x--x--x-|x-------x-x-----"},st:"DG-DG-DG-DG-DG-D|----------------"},
 ];
 /* Niveau de chaque leçon (1 débutant … 4 expert) et domaine travaillé. */
 const TIER={r5:2,r6:2,r7:2,r8:2,r9:2,r10:2,e4:2,e5:2,e6:2,e8:2,e9:2,e10:2,e11:2,e12:2,e13:2,r11:3,r12:3,r13:3,r14:3,r15:3,r16:3,e14:3};
@@ -807,12 +813,53 @@ function renderStages(){
   box.innerHTML=stages.map((S,i)=>'<button class="stg'+(i<stageIdx?" past":"")+'" data-s="'+i+'" aria-current="'+(i===stageIdx)+'"><b>'+(i+1)+'</b>'+stageLabel(S)+'</button>').join("");
   $("hint").textContent=stageHint(stage());
 }
+/* Quelle main frappe : le doigté écrit de la leçon s'il existe, sinon déduit.
+   Deux mains ensemble : la droite sur la cymbale (ou le fût le plus à droite), la gauche sur l'autre.
+   Un fût seul pendant que la droite tient la cymbale : la gauche. Un break sans cymbale : droite, gauche en alternance. */
+const HANDS=["CR","RD","HO","HH","C2","T1","T2","SN","RM","FT"],CYM={CR:1,RD:1,HO:1,HH:1,C2:1},
+      KX={HH:50,HO:50,CR:112,SN:112,RM:112,T1:152,T2:212,RD:258,FT:270,C2:318};
+let HM=[];
+function handsOf(L){
+  const n=L.len,ins=HANDS.filter(k=>L.tr[k]),out=[];
+  const cymAt=i=>i>=0&&i<n&&ins.some(k=>CYM[k]&&L.tr[k][i]!=="-");
+  for(let i=0;i<n;i++){
+    const a=ins.filter(k=>L.tr[k][i]!=="-"),m={};
+    if(a.length===1){const k=a[0],st=L.st&&L.st[i]!=="-"?L.st[i]:null;
+      m[k]=st||(CYM[k]?"D":cymAt(i-1)||cymAt(i+1)?"G":i%2?"G":"D")}
+    else if(a.length)a.sort((x,y)=>(CYM[y]||0)-(CYM[x]||0)||KX[y]-KX[x]).forEach((k,j)=>m[k]=j?"G":"D");
+    out.push(m);
+  }
+  return out;
+}
+function hl(m,act){
+  const v=Object.keys(m||{}).filter(k=>!act||act.has(k)).map(k=>m[k]);if(!v.length)return "";
+  const t=v.includes("D")&&v.includes("G")?"DG":v[0];
+  return lang==="en"?t.replace("D","R").replace("G","L"):t;
+}
+const hh=t=>t.replace(/[DR]/,'<i class="hd">$&</i>').replace(/[GL]/,'<i class="hg">$&</i>');
+function refreshHands(){
+  HM=handsOf(cur);const el=$("grid").querySelectorAll(".stk");if(!el.length){renderGrid();return}
+  const act=stage().act;el.forEach(e=>{const t=hl(HM[+e.dataset.i],act);e.innerHTML=hh(t);e.className="stk"+(t.length>1?" two":"")});
+}
+/* Pendant la lecture, la lettre de la main s'allume sur le pad frappé. */
+function badge(inst,h){
+  const g=document.querySelector('#kit [data-inst="'+(PAD[inst]||inst)+'"]');if(!g||!h)return;
+  let b=g.querySelector(".hb");
+  if(!b){const c=g.querySelector("circle");if(!c)return;
+    const x=+c.getAttribute("cx")+c.getAttribute("r")*.72,y=+c.getAttribute("cy")-c.getAttribute("r")*.72;
+    b=document.createElementNS("http://www.w3.org/2000/svg","g");b.setAttribute("class","hb");
+    b.innerHTML='<circle cx="'+x+'" cy="'+y+'" r="10"/><text x="'+x+'" y="'+(y+4.5)+'"></text>';g.appendChild(b)}
+  b.querySelector("text").textContent=lang==="en"?{D:"R",G:"L"}[h]:h;
+  b.setAttribute("class","hb"+(h==="G"?" l":""));
+  if(b.animate)b.animate([{opacity:1},{opacity:1,offset:.55},{opacity:0}],{duration:450,fill:"forwards"});
+}
 function flash(inst){
   const g=document.querySelector('#kit [data-inst="'+(PAD[inst]||inst)+'"] .glow');
   if(g&&g.animate)g.animate([{opacity:.95},{opacity:0}],{duration:240,easing:"ease-out"});
 }
 function renderGrid(){
-  const L=cur,n=L.spb*4,bars=L.len/n;let h="";
+  const L=cur,n=L.spb*4,bars=L.len/n,act=stage().act;let h="";
+  HM=handsOf(L);const hasH=HM.some(m=>Object.keys(m).length);
   const count=store.kid?["","","+",""]:L.spb===4?["","e","+","a"]:["","·","·"];
   const per=innerWidth>innerHeight?2:1;
   for(let b=0;b<bars;b++){
@@ -828,8 +875,8 @@ function renderGrid(){
         h+='<span class="c'+(s%L.spb===0?" beat":"")+(o?" op":ch!=="-"?" "+ch:"")+'" data-i="'+i+'" data-k="'+k+'"></span>'}
       h+='</div>';
     }
-    if(L.st){h+='<div class="row"><span class="lab" style="color:var(--mute)">'+W("main")+'</span>';
-      for(let s=0;s<n;s++){const ch=L.st[b*n+s];h+='<span class="stk" data-i="'+(b*n+s)+'">'+(ch==="-"?"":lang==="en"?{D:"R",G:"L"}[ch]:ch)+'</span>'}
+    if(hasH){h+='<div class="row'+([...act].some(k=>HANDS.includes(k))?"":" off")+'"><span class="lab" style="color:var(--mute)">'+W("main")+'</span>';
+      for(let s=0;s<n;s++){const i=b*n+s,t=hl(HM[i],act);h+='<span class="stk'+(t.length>1?" two":"")+'" data-i="'+i+'">'+hh(t)+'</span>'}
       h+='</div>'}
     h+='</div>';
   }
@@ -1126,7 +1173,7 @@ function basesHTML(){
   const C=[
    ["S'installer","<ul><li>Tabouret réglé pour que les cuisses descendent légèrement vers les genoux.</li><li>Caisse claire à hauteur de ceinture, entre les jambes. Pied droit sur la grosse caisse, pied gauche sur le charley.</li><li>Tout doit se toucher sans tendre le bras ni se pencher. Rapproche les pads plutôt que de t'étirer.</li><li>Dos droit, épaules basses. Au casque, garde un volume modéré.</li></ul>"],
    ["Baguettes","<ul><li>Pince la baguette entre le pouce et l'index, à un tiers environ depuis le gros bout.</li><li>Les autres doigts l'enveloppent sans serrer. Paumes vers le sol.</li><li>Le mouvement part du poignet. Après la frappe, laisse la baguette rebondir au lieu de l'écraser sur la peau.</li></ul>"],
-   ["Lire la grille","<ul><li>Elle se lit de gauche à droite, une ligne par instrument.</li><li>Ce qui est dans la même colonne se joue exactement en même temps.</li><li>Les colonnes plus claires sont les temps : 1, 2, 3, 4.</li><li>Point : coup normal. Gros point cerclé : accent, plus fort. Petit cercle creux : note fantôme, à peine effleurée.</li><li>Grand rond creux sur la ligne Charley : charley ouvert. Le pied gauche se lève juste avant ce coup, puis referme le charley sur le temps suivant.</li><li>Sur la ligne Main, D = main droite et G = main gauche.</li><li>Touche le nom d'une ligne pour la couper : l'appli se tait, c'est toi qui la joues.</li></ul>"],
+   ["Lire la grille","<ul><li>Elle se lit de gauche à droite, une ligne par instrument.</li><li>Ce qui est dans la même colonne se joue exactement en même temps.</li><li>Les colonnes plus claires sont les temps : 1, 2, 3, 4.</li><li>Point : coup normal. Gros point cerclé : accent, plus fort. Petit cercle creux : note fantôme, à peine effleurée.</li><li>Grand rond creux sur la ligne Charley : charley ouvert. Le pied gauche se lève juste avant ce coup, puis referme le charley sur le temps suivant.</li><li>Ligne Main : D = main droite, G = main gauche, DG = les deux ensemble (la droite sur la cymbale, la gauche sur la caisse claire ou le tom). Pendant la lecture, la même lettre s'allume sur le pad frappé.</li><li>Touche le nom d'une ligne pour la couper : l'appli se tait, c'est toi qui la joues.</li></ul>"],
    ["Compter","<ul><li>Noires : 1, 2, 3, 4.</li><li>Croches : 1 et 2 et 3 et 4 et. Sur la grille, le et est noté +.</li><li>Doubles croches : 1 e et a, 2 e et a.</li><li>Triolets : 1 tri let, 2 tri let.</li><li>Compte à voix haute. Si tu ne peux pas le dire, tu ne peux pas encore le jouer.</li></ul>"],
    ["La méthode","<ul><li>Suis les étapes numérotées de chaque leçon : écouter, un membre, puis deux, puis tout, puis sans l'appli.</li><li>Avec la batterie branchée, l'appli avance toute seule : "+NEED()+" boucles propres d'affilée et elle passe à l'étape suivante, puis monte le tempo de 5.</li><li>Une boucle est propre quand "+Math.round(CLEAN()*100)+" % de ses coups tombent dans la bande centrale. Chaque boucle s'affiche en petit carré : doré, propre ; rouge, à reprendre.</li><li>Trois étoiles par leçon : au tempo de départ, à mi-chemin, à l'objectif. Trop facile ? Corser + ajoute une difficulté.</li><li>Une erreur ? Ne t'arrête pas, rattrape le temps suivant. C'est ce qu'on fait en groupe.</li><li>Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Placement","<p>Chaque coup de ta batterie branchée est comparé à la grille. La bande centrale vaut "+Math.round(OKW()*1000)+" millisecondes de chaque côté : dedans, tu es en place. Les cases de la grille s'allument en doré quand tu tombes pile, en rouge quand tu manques un coup.</p><p style=\"margin-top:8px\">Le son d'un téléphone ou d'une tablette arrive avec un peu de retard, ce qui fausse la mesure. Fais le réglage une fois : tu joues 16 coups avec le son, l'appli mesure ce retard et le compense. Réglage actuel : "+(root.cal?(root.cal>0?"+":"")+Math.round(root.cal*1000)+" ms":"aucun")+".</p><p style=\"margin-top:10px\"><button class=\"chip gold\" id=\"calbtn\">Régler le décalage</button></p>"],
@@ -1194,7 +1241,7 @@ function draw(){
     const ev=queue.shift();
     if(ev.bpm){setBpm(ev.bpm);continue}
     if(ev.count){$("status").textContent=ev.count;light(-1)}
-    else if(ev.i>=0){light(ev.i);if(!veiled)ev.ins.forEach(flash);run.playLoop=ev.loop;if(ev.i===0)$("status").textContent="Boucle "+(ev.loop+1)}
+    else if(ev.i>=0){light(ev.i);if(!veiled)ev.ins.forEach(k=>{flash(k);const m=HM[ev.i];if(m)badge(k,m[k])});run.playLoop=ev.loop;if(ev.i===0)$("status").textContent="Boucle "+(ev.loop+1)}
   }
   const now=ac.currentTime-lat()-cal();
   while(exp.length&&exp[0].t<now-.3){const e=exp.shift();
@@ -1437,7 +1484,7 @@ $("grid").addEventListener("click",e=>{
     const i=+c.dataset.i,st=cur.tr.HO[i]!=="-"?"op":cur.tr.HH[i],nx={"-":"x",x:"X",X:"op",op:"-"}[st]||"-";
     cur.tr.HH=put(cur.tr.HH,i,nx==="x"||nx==="X"?nx:"-");cur.tr.HO=put(cur.tr.HO,i,nx==="op"?"x":"-");
     c.className="c"+(i%cur.spb===0?" beat":"")+(nx==="op"?" op":nx!=="-"?" "+nx:"");
-    store.libre=cur.tr;save();
+    store.libre=cur.tr;save();refreshHands();
     if(nx!=="-"&&!playing){audio();const ins=nx==="op"?"HO":"HH";hit(ins,ac.currentTime,nx==="X"?1.3:1);flash(ins)}
     return;
   }
@@ -1445,7 +1492,7 @@ $("grid").addEventListener("click",e=>{
     const k=c.dataset.k,i=+c.dataset.i,nx={"-":"x",x:"X",X:"o",o:"-"}[cur.tr[k][i]];
     cur.tr[k]=cur.tr[k].slice(0,i)+nx+cur.tr[k].slice(i+1);
     c.className="c"+(i%cur.spb===0?" beat":"")+(nx!=="-"?" "+nx:"");
-    store.libre=cur.tr;save();
+    store.libre=cur.tr;save();refreshHands();
     if(nx!=="-"&&!playing){audio();hit(k,ac.currentTime,VEL[nx]);flash(k)}
   }
 });
