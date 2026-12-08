@@ -93,6 +93,24 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #kit .hb text{font-family:var(--display);font-size:14px;font-weight:800;fill:#141211}
 .stk i{font-style:normal}.stk .hd{color:var(--brass)}.stk .hg{color:#7fc4e8}
 .mlog{display:grid;gap:4px;margin:10px 0}
+#panel[data-tab="g"] .card{break-inside:avoid;margin-bottom:12px}
+#panel[data-tab="g"]{column-width:300px!important}
+#panel[data-tab="g"] .card p+p,#panel[data-tab="g"] .card .btns{margin-top:8px}
+#panel[data-tab="g"] .big{font-family:var(--display);font-weight:800;font-size:30px;color:var(--brass);margin:0}
+#panel[data-tab="g"] .btns{display:flex;flex-wrap:wrap;gap:6px}
+#panel[data-tab="g"] .mute{color:var(--mute);font-size:13px}
+#calov{position:fixed;inset:0;z-index:40;background:#141211f8;display:grid;place-items:center;padding:14px;overflow:auto}
+#calov .box{max-width:600px;width:100%;text-align:center}
+#calov h2{font-family:var(--display);font-weight:800;text-transform:uppercase;margin:0 0 4px;font-size:22px}
+#calov p{margin:6px 0;color:#cfc7bd;font-size:14.5px}
+#calov .n{font-family:var(--display);font-weight:800;font-size:clamp(48px,14vh,96px);line-height:1;color:var(--brass);font-variant-numeric:tabular-nums;margin:6px 0}
+#calov .offs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:22px;font-size:12.5px;color:#cfc7bd;font-variant-numeric:tabular-nums}
+#calov .offs span{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#calov .diag{font-size:13px;color:var(--mute)}
+#calov .warn{color:#ff8a3d}
+#calov .tap{display:block;width:100%;margin:10px 0 4px;padding:clamp(10px,4vh,22px);border:1.5px dashed #5a514a;border-radius:12px;color:#cfc7bd;font-size:14px;touch-action:none}
+#calov .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#calov .row .chip{padding:8px 18px;font-size:14px;color:var(--ink)}
 .mlog>div{display:grid;grid-template-columns:86px 62px 1fr 28px;gap:8px;align-items:center;font-size:13px;color:var(--ink)}
 .mlog>div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .vb{height:8px;background:#2c2824;border-radius:4px;overflow:hidden}
@@ -230,6 +248,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 .lex div span:last-child{color:var(--brass);font-weight:500;text-align:right}
 
 @media (max-width:900px){.brand{display:none}}
+@media (max-width:420px){.topr{gap:3px}.topr .chip{padding:5px 7px}}
 @media (max-width:620px){
   .topr .lg{display:none}
   h1{font-size:22px}
@@ -291,6 +310,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <div class="topr">
       <button class="chip" id="express" title="Séance express : 5 minutes, tout de suite"><span class="lg">Express </span>5'</button>
       <button class="chip" id="today">Aujourd'hui</button>
+      <button class="chip" id="gear" title="Réglages : décalage du son, tempo, batterie" aria-label="Réglages">⚙<span class="lg"> Réglages</span></button>
       <button class="chip" id="open">Leçons</button>
       <button class="chip" id="who" aria-expanded="false" aria-controls="profiles"></button>
       <button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button>
@@ -351,6 +371,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="profiles" hidden></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <div id="rest" hidden></div>
+<div id="calov" hidden role="dialog" aria-label="Réglage du décalage"></div>
 
 <section id="library" aria-label="Leçons" hidden>
   <div class="libhead">
@@ -360,6 +381,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <button class="tab" role="tab" data-tab="e" aria-selected="false"></button>
       <button class="tab" role="tab" data-tab="b" aria-selected="false"></button>
       <button class="tab" role="tab" data-tab="p" aria-selected="false"></button>
+      <button class="tab" role="tab" data-tab="g" aria-selected="false"></button>
     </div>
     <button class="chip" id="close">Fermer</button>
   </div>
@@ -597,9 +619,9 @@ const NAMES_ALL={
  en:{CR:"Crash",RD:"Ride",HO:"Open HH",HH:"Hi-hat",T1:"Tom 1",T2:"Tom 2",SN:"Snare",RM:"Rim",FT:"Floor tom",KK:"Kick",HP:"HH foot",C2:"Crash 2"}};
 const WORDS={
  fr:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Charley",t1:"Tom 1",t2:"Tom 2",sn1:"Caisse",sn2:"claire",ft1:"Tom",ft2:"basse",kk1:"Grosse caisse",kk2:"pad + pédale",hp1:"Pédale",hp2:"de charley",st:"Toi",
-     s:"Aujourd'hui",b:"Bases",r:"Rythmes",e:"Exercices",p:"Progrès",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
+     s:"Aujourd'hui",b:"Bases",r:"Rythmes",e:"Exercices",p:"Progrès",g:"Réglages",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
  en:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Hi-hat",t1:"Tom 1",t2:"Tom 2",sn1:"Snare",sn2:"drum",ft1:"Floor",ft2:"tom",kk1:"Kick / bass drum",kk2:"pad + pedal",hp1:"Hi-hat",hp2:"pedal",st:"You",
-     s:"Today",b:"Basics",r:"Beats",e:"Exercises",p:"Progress",beat:"Beat",ex:"Exercise",hands:"R = right hand (droite), L = left hand (gauche)",main:"Hand"}};
+     s:"Today",b:"Basics",r:"Beats",e:"Exercises",p:"Progress",g:"Settings",beat:"Beat",ex:"Exercise",hands:"R = right hand (droite), L = left hand (gauche)",main:"Hand"}};
 const EN_T={p1:"Quarter notes on the snare",p2:"Eighth notes on the hi-hat",p3:"Kick on the beat",p4:"Hand and foot together",p5:"Kick, snare, kick, snare",r1:"The pulse",r2:"Basic rock beat",r3:"Double kick",r4:"Pushed kick",r5:"Four on the floor",r6:"Rock on the ride",r7:"Half-time",r8:"Sixteenth-note hi-hat",r9:"Open hi-hat at the end of the bar",r10:"Crash, groove and fill",r11:"Shuffle",r12:"Slow blues",r13:"Reggae one drop",r14:"Bossa nova",r15:"Syncopated kick",r16:"Funk with ghost notes",libre:"My beat",
  e1:"Single stroke roll",e2:"Double stroke roll",e3:"Paradiddle",e4:"Alternating triplets",e5:"Moving accent",e6:"Eighths then sixteenths",e7:"Singles over a steady kick",e8:"Four-limb coordination",e9:"Travelling kick",e10:"Syncopated snare",e11:"Eighth-note fill",e12:"Tom run",e13:"Two-beat fill",e14:"Triplet fill",
  r17:"One-handed sixteenths",r18:"Sixteenth-note kick",r19:"Syncopated open hi-hat",r20:"Train beat",r21:"Displaced snare",r22:"Half-time shuffle",r23:"Linear groove",r24:"Paradiddle groove",r25:"Samba",
@@ -707,7 +729,7 @@ const VARS=[
     if(L.st)for(let i=s0;i<L.len;i++)L.st=put(L.st,i,(i-s0)%2?"G":"D");
     L.tr.CR=put(L.tr.CR,0,"x");if(L.tr.KK[0]==="-")L.tr.KK=put(L.tr.KK,0,"x");const h=HAND(L);if(h)L.tr[h]=put(L.tr[h],0,"-");if(L.tr.HO)L.tr.HO=put(L.tr.HO,0,"-")}},
 ];
-const availVars=B=>B.edit||B.id==="cal"?[]:VARS.filter(v=>v.ok(B));
+const availVars=B=>B.edit?[]:VARS.filter(v=>v.ok(B));
 const maxLvl=B=>availVars(B).length;
 function derive(B,lvl){
   const L=Object.assign({},B,{tr:B.edit?B.tr:Object.assign({},B.tr),lvl:0,vars:[]});
@@ -800,7 +822,6 @@ function stageLabel(S){
   return (S.first?"":"+ ")+n;
 }
 function stageHint(S){
-  if(S.cal)return "Réglage du décalage : frappe la caisse claire pile avec chaque coup que tu entends, sans chercher à corriger. Après 16 coups, l'appli mesure le retard du son sur cet appareil et le compense partout.";
   const b=curBlk();
   if(b&&b.kind==="review"){const it=b.items[b.ri];
     return (it.mode==="check"?"Vérification d'un acquis de ton niveau : joue-le à vue, sans l'appli. S'il résiste, il rejoindra ton programme."
@@ -921,14 +942,14 @@ function setBpm(v,keep){
 }
 function renderMaster(){
   const b=$("master");if(!cur)return;
-  if(cur.edit||cur.id==="cal"){b.hidden=true;return}
+  if(cur.edit){b.hidden=true;return}
   b.hidden=false;const n=starsOf(curBase),t=thresholds(curBase),top=store.top[curBase.id];
   b.classList.toggle("done",n===3);
   b.textContent=starTxt(n)+(n<3?" · prochaine à "+t[n]+" bpm":" · maîtrisé")+(top?" · niveau "+top:"");
 }
 function renderHead(){
-  $("eyebrow").textContent=cur.id==="cal"?"Réglage":W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g)+(cur.lvl?" · niveau "+cur.lvl:"");
-  $("title").textContent=cur.id==="cal"?"Décalage du son":TT(curBase);
+  $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g)+(cur.lvl?" · niveau "+cur.lvl:"");
+  $("title").textContent=TT(curBase);
 }
 function renderLevel(){
   const m=cur?maxLvl(curBase):0,l=cur?cur.lvl:0,h=$("harder");
@@ -980,6 +1001,7 @@ function renderPanel(){
   if(tab==="p"){p.innerHTML=progressHTML();return}
   if(tab==="s"){p.innerHTML=sessionHTML();return}
   if(tab==="b"){p.innerHTML=basesHTML();return}
+  if(tab==="g"){p.innerHTML=settingsHTML();return}
   let h="",grp="",n=0;
   const items=LL().filter(l=>l.c===tab);
   for(const l of items){
@@ -1186,12 +1208,29 @@ function basesHTML(){
    ["Lire la grille","<ul><li>Elle se lit de gauche à droite, une ligne par instrument.</li><li>Ce qui est dans la même colonne se joue exactement en même temps.</li><li>Les colonnes plus claires sont les temps : 1, 2, 3, 4.</li><li>Point : coup normal. Gros point cerclé : accent, plus fort. Petit cercle creux : note fantôme, à peine effleurée.</li><li>Grand rond creux sur la ligne Charley : charley ouvert. Le pied gauche se lève juste avant ce coup, puis referme le charley sur le temps suivant.</li><li>Ligne Main : D = main droite, G = main gauche, DG = les deux ensemble (la droite sur la cymbale, la gauche sur la caisse claire ou le tom). Pendant la lecture, la même lettre s'allume sur le pad frappé.</li><li>Touche le nom d'une ligne pour la couper : l'appli se tait, c'est toi qui la joues.</li></ul>"],
    ["Compter","<ul><li>Noires : 1, 2, 3, 4.</li><li>Croches : 1 et 2 et 3 et 4 et. Sur la grille, le et est noté +.</li><li>Doubles croches : 1 e et a, 2 e et a.</li><li>Triolets : 1 tri let, 2 tri let.</li><li>Compte à voix haute. Si tu ne peux pas le dire, tu ne peux pas encore le jouer.</li></ul>"],
    ["La méthode","<ul><li>Suis les étapes numérotées de chaque leçon : écouter, un membre, puis deux, puis tout, puis sans l'appli.</li><li>Avec la batterie branchée, l'appli avance toute seule : "+NEED()+" boucles propres d'affilée et elle passe à l'étape suivante, puis monte le tempo de 5.</li><li>Une boucle est propre quand "+Math.round(CLEAN()*100)+" % de ses coups tombent dans la bande centrale. Chaque boucle s'affiche en petit carré : doré, propre ; rouge, à reprendre.</li><li>Trois étoiles par leçon : au tempo de départ, à mi-chemin, à l'objectif. Trop facile ? Corser + ajoute une difficulté.</li><li>Une erreur ? Ne t'arrête pas, rattrape le temps suivant. C'est ce qu'on fait en groupe.</li><li>Le tempo à ta main : − et + changent de 5 bpm ; garde le doigt appuyé pour aller vite.</li><li>À la voix : touche Voix, puis dis « accélère » ou « ralentis » (ajoute « beaucoup » pour 10 bpm), « stop », « joue » ou « tempo 90 ».</li><li>Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
-   ["Placement","<p>Chaque coup de ta batterie branchée est comparé à la grille. La bande centrale vaut "+Math.round(OKW()*1000)+" millisecondes de chaque côté : dedans, tu es en place. Les cases de la grille s'allument en doré quand tu tombes pile, en rouge quand tu manques un coup.</p><p style=\"margin-top:8px\">Le son d'un téléphone ou d'une tablette arrive avec un peu de retard, ce qui fausse la mesure. Fais le réglage une fois : tu joues 16 coups avec le son, l'appli mesure ce retard et le compense. Réglage actuel : "+(root.cal?(root.cal>0?"+":"")+Math.round(root.cal*1000)+" ms":"aucun")+".</p><p style=\"margin-top:10px\"><button class=\"chip gold\" id=\"calbtn\">Régler le décalage</button> <button class=\"chip\" data-cal=\"-10\">−10 ms</button> <button class=\"chip\" data-cal=\"10\">+10 ms</button></p><p style=\"margin-top:8px\">Les boutons ±10 ms affinent à la main : si l'appli te dit souvent trop tard alors que tu te sens en place, ajoute 10 ms ; souvent trop tôt, retire 10 ms. Pendant une leçon, si tous tes coups tombent du même côté, l'appli propose elle-même la correction.</p>"],
-   ["Test des pads","<p>Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage (carte Placement).</p>"],
+   ["Placement","<p>Chaque coup de ta batterie branchée est comparé à la grille. La bande centrale vaut "+Math.round(OKW()*1000)+" millisecondes de chaque côté : dedans, tu es en place. Les cases de la grille s'allument en doré quand tu tombes pile, en rouge quand tu manques un coup.</p><p style=\"margin-top:8px\">Le son d'un téléphone ou d'une tablette arrive avec un peu de retard, ce qui fausse la mesure. Fais le réglage une fois, dans Réglages : tu joues 16 coups avec le son, l'appli mesure ce retard et le compense. Réglage actuel : "+(root.cal?(root.cal>0?"+":"")+Math.round(root.cal*1000)+" ms":"aucun")+".</p><p style=\"margin-top:10px\"><button class=\"chip gold\" data-gotab=\"g\">Ouvrir les réglages</button></p>"],
    ["Charley ouvert","<ul><li><b>Position de repos : fermé.</b> Le pied gauche appuie sur la pédale. Tous les points pleins de la ligne Charley se jouent ainsi.</li><li><b>Ouvrir, ça s'anticipe.</b> Le pied se relâche juste avant le coup marqué d'un rond creux, environ une double croche avant. Quelques millimètres suffisent : le talon reste posé, tu relâches seulement la pression.</li><li><b>Fermer, c'est en place.</b> Le pied appuie pile sur le coup suivant. S'il y a un coup de baguette à cet endroit, le pied et la baguette retombent ensemble. Tu ne refermes pas en frappant le coup ouvert : tu le laisses sonner jusqu'au coup d'après.</li><li><b>Dans l'ordre.</b> Pied relâché, frappe, pied appuyé avec le coup suivant. Dis-le : tsss, tip.</li><li>L'appli le vérifie : « charley pas ouvert » si le pied s'est relâché trop tard, « charley resté ouvert » s'il s'est refermé trop tard.</li><li>Pour le travailler seul : Exercices, Coordination, « Charley : ouvrir, fermer ».</li></ul>"],
    ["Pourquoi ça marche","<p>La séance du jour applique des principes bien établis par la recherche sur l'apprentissage. Rien de magique : ils rendent le travail un peu plus exigeant sur le moment, et ce qu'on apprend tient mieux.</p><ul style=\"margin-top:8px\"><li><b>Se tester plutôt que relire.</b> Rejouer un rythme de mémoire, grille cachée, l'ancre mieux que le rejouer en le lisant. C'est l'étape Mémoire et le bloc Consolider.</li><li><b>Espacer les révisions.</b> Un acquis revient après 1 jour, puis 3, 7, 16, 35 et 75 jours. Chaque rappel réussi repousse le suivant ; un rappel raté ou aidé le ramène au lendemain.</li><li><b>Entrelacer.</b> En révision, on enchaîne des acquis différents au lieu d'en répéter un seul. C'est plus dur sur le moment, et mieux retenu ensuite.</li><li><b>Rester dans la bonne zone.</b> Le tempo monte quand c'est propre (de 10 si c'est très propre) et redescend après trois boucles ratées. Repère : autour de 85 % de coups en place, ni trop facile ni décourageant.</li><li><b>Un retour immédiat.</b> Chaque coup est mesuré en millisecondes, chaque boucle est notée.</li><li><b>Des micro-pauses.</b> Dix secondes de repos entre deux blocs : le cerveau rejoue alors la séquence qu'il vient de travailler.</li><li><b>Peu mais souvent, et dormir.</b> Le geste se consolide pendant le sommeil. Dix minutes chaque jour valent mieux qu'une heure le dimanche.</li></ul>"],
    ["Lexique",'<div class="lex">'+lex.map(r=>"<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>").join("")+'</div>']];
   return '<div class="sub">'+C.map((c,i)=>'<button class="chip" data-base="'+i+'" aria-pressed="'+(i===baseIdx)+'">'+c[0]+'</button>').join("")+'</div><div class="card">'+C[baseIdx][1]+'</div>';
+}
+/* Réglages : tout ce qui se règle, au même endroit. */
+const refreshSet=()=>{if(tab==="g"&&!$("library").hidden)renderPanel()};
+function settingsHTML(){
+  const card=(h,b)=>'<div class="card"><h3>'+h+'</h3>'+b+'</div>',on=v=>' aria-pressed="'+!!v+'"';
+  const L=ac?Math.round(lat()*1000):null,set=root.calDone||root.cal;
+  const AUTO=[["Fixe","Le tempo ne bouge que si tu le changes (boutons − et +, ou ta voix)."],["Monte seulement","Le tempo monte quand tes boucles sont propres. Il ne redescend jamais tout seul."],["Monte et descend","Le tempo monte quand c'est propre et redescend si ça coince plusieurs boucles de suite."]];
+  return card("Décalage du son",'<p class="big">'+(set?msTxt(cal()):"Pas encore réglé")+'</p>'
+     +'<p>Le son de la tablette arrive dans ton casque avec un peu de retard, surtout en Bluetooth. Ce réglage mesure ce retard pour que tes coups soient jugés juste. Refais-le si tu changes de casque ou de branchement.</p>'
+     +'<p class="btns"><button class="chip gold" id="calbtn">Mesurer le décalage</button><button class="chip" data-cal="-10">−10 ms</button><button class="chip" data-cal="10">+10 ms</button><button class="chip" data-cal="0">Remettre à zéro</button></p>'
+     +'<p class="mute">À la main : si l\'appli te dit souvent trop tard alors que tu te sens en place, ajoute 10 ms ; souvent trop tôt, retire 10 ms.'+(L!==null?' Retard annoncé par la tablette elle-même : '+L+' ms (déjà compté).':'')+'</p>')
+   +card("Tempo",'<p class="btns">'+AUTO.map((a,i)=>'<button class="chip'+(opt.auto===i?" gold":"")+'" data-auto="'+i+'"'+on(opt.auto===i)+'>'+a[0]+'</button>').join("")+'</p><p>'+AUTO[opt.auto][1]+'</p>'
+     +'<p class="mute">Les boutons − et + changent le tempo de 5 ; maintenus, ils défilent vite. À la voix : « accélère », « ralentis », « tempo 90 ».</p>')
+   +card("Pendant le jeu",'<p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p>'
+     +'<p class="mute">Commande vocale : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « stop », « joue ».</p>')
+   +card("Batterie",'<p class="btns"><span class="chip'+(midiOn?" gold":"")+'">'+(midiOn?"Batterie branchée":"Aucune batterie détectée")+'</span><button class="chip" data-set="midi">Rechercher la batterie</button></p>'
+     +'<p><b>Test des pads.</b> '+"Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage, plus haut.</p>")
+   ;
 }
 function progressHTML(){
   const real=LL().filter(l=>!l.edit),r=real.filter(l=>l.c==="r"),e=real.filter(l=>l.c==="e");
@@ -1255,19 +1294,20 @@ function draw(){
     if(ev.count){$("status").textContent=ev.count;light(-1)}
     else if(ev.i>=0){light(ev.i);if(!veiled)ev.ins.forEach(k=>{flash(k);const m=HM[ev.i];if(m)badge(k,m[k])});run.playLoop=ev.loop;if(ev.i===0)$("status").textContent="Boucle "+(ev.loop+1)}
   }
-  const ci=cur.id==="cal",now=ac.currentTime-lat()-(ci?0:cal());
-  while(exp.length&&exp[0].t<now-(ci?.65:.3)){const e=exp.shift();
+  const now=ac.currentTime-lat()-cal();
+  while(exp.length&&exp[0].t<now-.3){const e=exp.shift();
     e.need.forEach(c=>{if(!e.got[c]){if(anyIn())cellFx(e.rk[c],e.i,"miss");if(sc.used[c]!==undefined&&e.t>sc.used[c])sc.miss++}})}
   while(pend.length&&pend[0].t<=ac.currentTime)evalLoop(pend.shift().loop);
   raf=requestAnimationFrame(draw);
 }
 /* Un coup donné par l'élève : écran, clavier ou batterie en MIDI. */
 function input(inst,ts,sound,extra,isMidi){
+  if(calS){flash(inst);calHit(ts,extra);return}
   audio();if(sound)hit(inst,ac.currentTime,1);flash(inst);
   if(!playing||!sc)return;
-  const calib=cur.id==="cal",c=calib?"SN":canon(inst);
-  const raw=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-lat()-(extra||0),t=raw-(calib?0:cal());
-  const win=calib?.48:Math.min(OKW()*3,60/bpm/cur.spb*.5);
+  const c=canon(inst);
+  const t=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-lat()-(extra||0)-cal();
+  const win=Math.min(OKW()*3,60/bpm/cur.spb*.5);
   let best=null,bd=9;
   for(const e of exp)if(e.need.has(c)&&!e.got[c]){const d=t-e.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=e}}
   if(sc.used[c]===undefined)sc.used[c]=t;
@@ -1275,19 +1315,17 @@ function input(inst,ts,sound,extra,isMidi){
     best.got[c]=1;const good=Math.abs(bd)<=OKW();
     sc.n++;sc.sum+=bd;sc.abs+=Math.abs(bd);if(good)sc.ok++;
     const s=LS(best.loop);if(good)s.ok++;else s.near++;s.abs+=Math.abs(bd);s.n++;
-    if(!calib){run.offs.push(bd);if(run.offs.length>40)run.offs.shift()}
+    run.offs.push(bd);if(run.offs.length>40)run.offs.shift();
     let note=null;
     if(isMidi&&c==="HH"){const want=best.rk.HH;
       if(want==="HO"&&inst!=="HO"){sc.opMiss++;note="charley pas ouvert"}
       else if(want!=="HO"&&inst==="HO"){sc.opStuck++;note="charley resté ouvert"}}
     cellFx(best.rk[c],best.i,good?"good":"off");dot(bd);renderScore(bd,note);
-    if(calib){run.cal.push(raw-best.t);if(run.cal.length>=16)finishCal()}
   }
   else if(step>=0&&c!=="HP"){
     sc.extra++;LS(run.playLoop).extra++;
     const S=stage();let note=null;
-    if(calib)note="coup reçu, mais loin d'un coup entendu";
-    else if(S.k==="listen")note="écoute d'abord : pas encore noté";
+    if(S.k==="listen")note="écoute d'abord : pas encore noté";
     else if(best&&Math.abs(bd)<=.3){dot(bd);note=store.kid?(bd<0?"beaucoup trop tôt":"beaucoup trop tard"):Math.round(Math.abs(bd)*1000)+" ms trop "+(bd<0?"tôt":"tard")+" · hors bande"}
     else if(![...S.act].some(k=>canon(k)===c))note=(NAMES[c]||"ce pad")+" : pas dans cette étape";
     renderScore(null,note);
@@ -1308,12 +1346,10 @@ function dot(d){
 function renderScore(d,note){
   const tot=sc.n+sc.miss+sc.extra;if(!tot)return;
   if(d!==undefined)$("mlabel").textContent=note||(d===null?"coup en trop":Math.abs(d)<=OKW()?(store.kid?"super !":"pile"):store.kid?(d<0?"un peu trop tôt":"un peu trop tard"):Math.round(Math.abs(d)*1000)+" ms trop "+(d<0?"tôt":"tard"));
-  if(!run.pills.length&&cur.id!=="cal")$("verdict").textContent=Math.round(sc.ok/tot*100)+" % en place sur "+tot+" coups";
-  if(cur.id==="cal")$("verdict").textContent="Réglage : "+run.cal.length+" coups sur 16";
+  if(!run.pills.length)$("verdict").textContent=Math.round(sc.ok/tot*100)+" % en place sur "+tot+" coups";
 }
 /* Fin d'une boucle : on la note, et la série de boucles propres fait avancer. */
 function evalLoop(l){
-  if(cur.id==="cal")return;
   const S=stage();
   if(S.k==="listen"){
     run.listen++;
@@ -1354,7 +1390,7 @@ function checkDrift(){
     if(!run.toldDrift){run.toldDrift=1;$("verdict").textContent="Tes coups arrivent tous environ "+Math.abs(Math.round(med*1000))+" ms trop "+(med>0?"tard":"tôt")+", très régulièrement. Si tu te sens en place, c'est le retard du son : touche le bouton pour le corriger."}
   }
 }
-function hideFix(){drift=0;$("fixcal").hidden=true}
+function hideFix(){if(drift==="cal")$("verdict").textContent="";drift=0;$("fixcal").hidden=true}
 function renderLoops(acc,l){
   $("loops").innerHTML=run.pills.map(a=>'<i class="'+(a>=CLEAN()?"ok":a>=CLEAN()-.2?"mid":"bad")+'"></i>').join("");
   const s=lst[l],pct=Math.round(acc*100),dev=s.n?Math.round(s.abs/s.n*1000):0;
@@ -1421,25 +1457,78 @@ function summary(){
   if(sc.opMiss)t+=" "+sc.opMiss+" fois le charley n'était pas ouvert : lève le pied gauche juste avant le coup.";
   if(sc.opStuck)t+=" "+sc.opStuck+" fois le charley est resté ouvert : referme le pied sur le temps.";
   t+=mean<-30?" En moyenne tu joues "+(-mean)+" ms trop tôt.":mean>30?" En moyenne tu joues "+mean+" ms trop tard.":" Ton placement moyen est bon.";
-  if(calHint)t+=" Si tu avais l'impression d'être en place, fais le réglage du décalage (Leçons, Bases, Placement).";
+  if(calHint)t+=" Si tu avais l'impression d'être en place, fais le réglage du décalage (Réglages).";
   $("verdict").textContent=t;
 }
-/* Réglage du décalage : 16 coups de caisse claire avec le son, on garde la médiane. */
-const CAL={id:"cal",c:"x",g:"Réglage",t:"Décalage",bpm:60,goal:0,spb:4,len:16,tr:{SN:"x---x---x---x---"},tip:""};
-let calPrevId=null;
-function startCal(){
-  stop();calPrevId=curBase?curBase.id:null;
-  curBase=CAL;cur=derive(CAL,0);muted={};
-  stages=[{k:"all",act:new Set(["SN"]),single:true,cal:true}];stageIdx=0;
-  setBpm(60,true);$("goal").textContent="réglage";renderHead();renderStages();renderGrid();renderMaster();renderLevel();
-  $("loops").innerHTML="";$("verdict").textContent="Réglage : 0 coup sur 16";start();
+/* Réglage du décalage : un écran à part, indépendant des leçons et des séances.
+   Un clic par seconde ; chaque coup est rapporté au clic le plus proche (phase modulo 1 s),
+   donc aucun coup ne peut être « hors fenêtre », même avec un gros retard Bluetooth. */
+const CALMIN=-.3,CALMAX=.7,clampCal=v=>Math.max(CALMIN,Math.min(CALMAX,v)),CNEED=16;
+const msTxt=v=>(v>=0?"+":"")+Math.round(v*1000)+" ms";
+let calS=null;
+function openCal(){
+  if(playing)stop();hideFix();audio();$("library").hidden=true;$("profiles").hidden=true;
+  if(calS)clearInterval(calS.timer);
+  calS={t0:ac.currentTime+.4,k:0,d:[],last:-9,got:0,res:null};
+  $("calov").hidden=false;calS.timer=setInterval(calTick,25);calTick();renderCal();
 }
-function finishCal(){
-  const a=run.cal.slice().sort((x,y)=>x-y),m=a[a.length>>1];
-  root.cal=Math.max(-.25,Math.min(.6,m));root.calDone=true;save();stop();
-  toast("Décalage réglé : "+(root.cal>=0?"+":"")+Math.round(root.cal*1000)+" ms",true);
+function calTick(){
+  const s=calS;if(!s||s.res)return;
+  while(s.t0+s.k<ac.currentTime+.2){hit("CL",s.t0+s.k,s.k%4===0?1.3:1);s.k++}
+  if(!s.got&&s.k===10)renderCal();
 }
+/* Phase moyenne (circulaire) puis médiane autour d'elle : insensible au passage d'un clic au suivant. */
+function calMedian(d){
+  let x=0,y=0;for(const v of d){x+=Math.cos(2*Math.PI*v);y+=Math.sin(2*Math.PI*v)}
+  let c=Math.atan2(y,x)/(2*Math.PI);if(c<CALMIN)c+=1;if(c>=CALMIN+1)c-=1;
+  const u=d.map(v=>v-Math.round(v-c)).sort((a,b)=>a-b),m=u[u.length>>1];
+  const dev=u.map(v=>Math.abs(v-m)).sort((a,b)=>a-b)[u.length>>1];
+  return {m,dev};
+}
+function calHit(ts,extra){
+  const s=calS;if(!s)return;s.got++;
+  if(s.res){renderCal();return}
+  const h=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-(extra||0);
+  if(h-s.last<.3)return;s.last=h;   // double déclenchement d'un pad
+  if(h<s.t0+CALMIN)return;
+  const x=h-s.t0;s.d.push(((x-CALMIN)%1+1)%1+CALMIN);
+  if(s.d.length>=CNEED){const r=calMedian(s.d);s.res=r;
+    root.cal=clampCal(r.m-lat());root.calDone=true;save();clearInterval(s.timer)}
+  renderCal();
+}
+function renderCal(){
+  const s=calS,el=$("calov");if(!s)return;
+  const L=lat(),offs=s.d.slice(-16).map(v=>"<span>"+msTxt(v-L)+"</span>").join("");
+  const diag='<p class="diag">Coups reçus : '+s.got+' · '+(midiOn?"batterie branchée":"aucune batterie détectée")+' · retard annoncé par la tablette : '+Math.round(L*1000)+' ms</p>';
+  if(s.res){
+    el.innerHTML='<div class="box"><h2>Décalage réglé</h2><div class="n">'+msTxt(root.cal)+'</div>'
+     +'<p>'+(s.res.dev>.06?'<span class="warn">Tes coups étaient assez irréguliers (± '+Math.round(s.res.dev*1000)+' ms).</span> Le réglage est gardé, mais recommence si tu peux : yeux fermés, coups réguliers, sans chercher à rattraper.':'Coups réguliers (± '+Math.round(s.res.dev*1000)+' ms) : la mesure est fiable.')+'</p>'
+     +'<p>Ce retard est maintenant compensé dans toutes les leçons. Refais le réglage si tu changes de casque ou de branchement.</p>'
+     +'<div class="offs">'+offs+'</div>'+diag
+     +'<div class="row"><button class="chip" id="calagain">Recommencer</button><button class="chip gold" id="calok">Terminé</button></div></div>';
+    return}
+  const none=!s.got&&s.k>=10;
+  el.innerHTML='<div class="box"><h2>Réglage du décalage</h2>'
+   +'<p>Écoute les clics, ferme les yeux, et frappe n\'importe quel pad <b>en même temps que chaque clic</b>, sans chercher à corriger. Ne regarde pas l\'écran : seul le son compte.</p>'
+   +'<div class="n">'+s.d.length+' / '+CNEED+'</div><div class="offs">'+offs+'</div>'+diag
+   +(none?'<p class="warn">Aucun coup reçu. Vérifie le câble USB de la batterie (en haut, « Batterie branchée »), ou touche la zone ci-dessous à chaque clic.</p>':'')
+   +'<button class="tap" id="caltap">Pas de batterie ? Touche ici à chaque clic</button>'
+   +'<div class="row"><button class="chip" id="calagain">Recommencer</button><button class="chip" id="calno">Annuler</button></div></div>';
+}
+function closeCal(){
+  if(!calS)return;clearInterval(calS.timer);calS=null;$("calov").hidden=true;
+  if(ac){const old=out;out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=4;
+    const g=ac.createGain();g.gain.value=.85;out.connect(g).connect(ac.destination);setTimeout(()=>{try{old.disconnect()}catch(e){}},60)}
+  renderPanel();
+}
+$("calov").addEventListener("pointerdown",e=>{if(e.target.id==="caltap"){e.preventDefault();calHit(e.timeStamp,e.pointerType==="touch"?.03:0)}});
+$("calov").addEventListener("click",e=>{
+  if(e.target.id==="calagain")openCal();
+  else if(e.target.id==="calok"||e.target.id==="calno"){const back=calS&&calS.back;closeCal();if(back){tab="g";$("library").hidden=false;renderPanel()}}
+});
+const startCal=(back)=>{openCal();calS.back=!!back};
 function start(){
+  if(calS)return;
   audio();playing=true;loops=0;queue=[];exp=[];newRun();
   $("strip").innerHTML="";$("mlabel").textContent="en place";$("loops").innerHTML="";
   step=opt.count?-cur.spb*4:0;nextT=ac.currentTime+.08;t0=Date.now();
@@ -1447,7 +1536,7 @@ function start(){
   schedule();timer=setInterval(schedule,25);raf=requestAnimationFrame(draw);
   // Batterie branchée mais décalage jamais réglé : sans lui, un son en retard (Bluetooth) fausse toute la mesure.
   if(midiOn&&!root.calDone&&!root.cal&&cur.id!=="cal"){drift="cal";const b=$("fixcal");b.hidden=false;b.textContent="Régler le décalage";
-    $("verdict").textContent="Avant tout, règle le décalage : 16 coups de caisse claire, et tes coups seront mesurés juste, même en Bluetooth."}
+    $("verdict").textContent="Avant tout, règle le décalage : 16 coups sur un pad, et tes coups seront mesurés juste, même en Bluetooth."}
 }
 function stop(){
   if(!playing)return;playing=false;clearInterval(timer);cancelAnimationFrame(raf);queue=[];
@@ -1456,7 +1545,6 @@ function stop(){
     const g=ac.createGain();g.gain.value=.85;out.connect(g).connect(ac.destination);
     setTimeout(()=>{try{old.disconnect()}catch(e){}},60)}
   light(-1);$("play").textContent="Jouer";$("play").setAttribute("aria-pressed","false");$("status").textContent="";
-  if(cur.id==="cal"){const p=calPrevId;calPrevId=null;load(p||frontier().id);return}
   const k=today(),secs=Math.round((Date.now()-t0)/1000);
   store.days[k]=(store.days[k]||0)+secs;const rb=curBlk();if(!rb||rb.kind==="learn")store.bpm[cur.id]=bpm;if(secs>20)store.seen[cur.id]=k;save();
   summary();
@@ -1498,6 +1586,7 @@ window.voiceText=(t,fin)=>{
   if(fin)vDone=false;
 };
 window.voiceState=s=>{
+  setTimeout(refreshSet,0);
   voiceOn=s==="on";const b=$("voice");b.setAttribute("aria-pressed",voiceOn);b.textContent=voiceOn?"Voix : écoute":"Voix";
   if(s==="on")toast("Dis : accélère, ralentis, stop, joue");
   if(s==="denied")toast("Micro refusé : autorise-le dans les réglages d'Android");
@@ -1522,10 +1611,11 @@ for(const [id,k] of [["oClick","click"],["oCount","count"]])
 /* Tempo auto, trois réglages : monte et redescend (2), monte seulement (1), fixe (0). */
 const AUTO_TXT=["Tempo fixe","Tempo : monte seulement","Tempo auto"],AUTO_TOAST=["Le tempo ne bouge plus tout seul","Le tempo monte quand c'est propre, il ne redescend jamais","Le tempo monte quand c'est propre et redescend si ça coince"];
 function renderAuto(){const b=$("oAuto");b.textContent=AUTO_TXT[opt.auto];b.setAttribute("aria-pressed",opt.auto>0)}
-$("oAuto").onclick=()=>{opt.auto=(opt.auto+2)%3;store.auto=opt.auto;store.autoV=2;save();renderAuto();toast(AUTO_TOAST[opt.auto])};
+function setAuto(v){opt.auto=v;store.auto=v;store.autoV=2;save();renderAuto();toast(AUTO_TOAST[v])}
+$("oAuto").onclick=()=>setAuto((opt.auto+2)%3);
 $("fixcal").onclick=()=>{
   if(drift==="cal"){hideFix();startCal();return}
-  root.cal=Math.max(-.25,Math.min(.6,cal()+drift));root.calDone=true;save();
+  root.cal=clampCal(cal()+drift);root.calDone=true;save();
   if(run)run.offs=[];toast("Décalage corrigé : "+(root.cal>=0?"+":"")+Math.round(root.cal*1000)+" ms");hideFix();
 };
 $("master").onclick=()=>{
@@ -1558,7 +1648,7 @@ $("midi").onclick=async()=>{
   try{
     const acc=await navigator.requestMIDIAccess();
     const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0){logMidi(d[1],d[2]);if(GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true);else unknown(d[1])}}});
-      midiOn=n>0;b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
+      midiOn=n>0;setTimeout(refreshSet,0);b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
 };
@@ -1569,7 +1659,7 @@ const MLOG=[];
 const mlogHTML=()=>MLOG.length?MLOG.map(m=>'<div><span>'+(m.k?NAMES[m.k]||m.k:"inconnue")+'</span><span>note '+m.n+'</span><span class="vb"><i style="width:'+Math.round(m.v/127*100)+'%"></i></span><span>'+m.v+'</span></div>').join(""):'<p>Frappe un pad : chaque note reçue s\'affiche ici, avec sa force (0 à 127).</p>';
 function logMidi(n,v){MLOG.unshift({n,v,k:GM[n]});if(MLOG.length>8)MLOG.length=8;const el=$("mlog");if(el)el.innerHTML=mlogHTML()}
 window.nativeMidi=(note,vel,age)=>{logMidi(note,vel);if(GM[note])input(GM[note],performance.now()-age,false,0,true);else unknown(note)};
-window.nativeMidiState=n=>{midiOn=n>0;const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
+window.nativeMidiState=n=>{midiOn=n>0;setTimeout(refreshSet,0);const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
 $("grid").addEventListener("click",e=>{
@@ -1620,6 +1710,7 @@ function startSession(express){
   if(express)toast("Séance express : 5 minutes");
 }
 $("express").onclick=()=>startSession(true);
+$("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
 const keepProg=()=>{if(!store.prog){store.prog=PROG();save()}};
 $("close").onclick=()=>{keepProg();$("library").hidden=true};
@@ -1637,8 +1728,14 @@ $("panel").addEventListener("click",e=>{
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
   if(e.target.id==="sstart"){startSession(false);return}
   if(e.target.id==="sexpress"){startSession(true);return}
-  const cb=e.target.closest("[data-cal]");if(cb){root.cal=Math.max(-.25,Math.min(.6,cal()+cb.dataset.cal/1000));root.calDone=true;save();renderPanel();toast("Décalage : "+(root.cal>=0?"+":"")+Math.round(root.cal*1000)+" ms");return}
-  if(e.target.id==="calbtn"){$("library").hidden=true;startCal();return}
+  const cb=e.target.closest("[data-cal]");if(cb){root.cal=cb.dataset.cal==="0"?0:clampCal(cal()+cb.dataset.cal/1000);root.calDone=true;save();renderPanel();toast("Décalage : "+msTxt(root.cal));return}
+  if(e.target.id==="calbtn"){startCal(true);return}
+  const gt=e.target.closest("[data-gotab]");if(gt){tab=gt.dataset.gotab;renderPanel();return}
+  const au=e.target.closest("[data-auto]");if(au){setAuto(+au.dataset.auto);renderPanel();return}
+  const so=e.target.closest("[data-set]");if(so){const k=so.dataset.set;
+    if(k==="click"||k==="count")$(k==="click"?"oClick":"oCount").click();
+    else if(k==="voice")$("voice").click();else if(k==="midi")$("midi").click();else if(k==="lang")$("lang").click();
+    renderPanel();return}
   const bs=e.target.closest("[data-base]");if(bs){baseIdx=+bs.dataset.base;renderPanel();return}
   if(e.target.id==="reset"){
     if(!armed){armed=true;e.target.textContent="Confirmer : tout effacer";return}
@@ -1646,7 +1743,7 @@ $("panel").addEventListener("click",e=>{
   }
 });
 document.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}
+  if(e.code==="Space"&&!calS&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();if(voiceOn&&!window.AndroidVoice)voiceStop()}});
 
