@@ -677,7 +677,7 @@ const KID={
  e7:"Les mains roulent et le pied marche : un boum chaque fois que tu comptes 1, 2, 3, 4.",
  e11:"Deux coups sur chaque tambour, en allant de gauche à droite, puis la cymbale !",
  e12:"Quatre coups sur chaque tambour, comme si tu descendais un escalier."};
-const LL=()=>LESSONS.filter(l=>!store.kid||KID[l.id]);
+const LL=()=>LESSONS.filter(l=>!l.hide&&(!store.kid||KID[l.id]));
 const B0=l=>store.kid?Math.max(40,l.bpm-10):l.bpm, GOAL=l=>l.goal&&store.kid?l.goal-15:l.goal;
 const OKW=()=>store.kid?.08:.05;
 /* Étoiles : au tempo de départ, à mi-chemin, à l'objectif. Elles se gagnent en jouant. */
@@ -731,7 +731,7 @@ const VARS=[
     if(L.st)for(let i=s0;i<L.len;i++)L.st=put(L.st,i,(i-s0)%2?"G":"D");
     L.tr.CR=put(L.tr.CR,0,"x");if(L.tr.KK[0]==="-")L.tr.KK=put(L.tr.KK,0,"x");const h=HAND(L);if(h)L.tr[h]=put(L.tr[h],0,"-");if(L.tr.HO)L.tr.HO=put(L.tr.HO,0,"-")}},
 ];
-const availVars=B=>B.edit?[]:VARS.filter(v=>v.ok(B));
+const availVars=B=>B.edit||B.mix?[]:VARS.filter(v=>v.ok(B));
 const maxLvl=B=>availVars(B).length;
 function derive(B,lvl){
   const L=Object.assign({},B,{tr:B.edit?B.tr:Object.assign({},B.tr),lvl:0,vars:[]});
@@ -825,6 +825,7 @@ function stageLabel(S){
 }
 function stageHint(S){
   const b=curBlk();
+  if(cur.mix&&S.k==="all")return "Une mesure par rythme : "+cur.mix.map(TT).join(", puis ")+". Passe de l'un à l'autre sans t'arrêter, c'est ce qui les grave tous.";
   if(b&&b.kind==="review"){const it=b.items[b.ri];
     return (it.mode==="check"?"Vérification d'un acquis de ton niveau : joue-le à vue, sans l'appli. S'il résiste, il rejoindra ton programme."
       :S.k==="recall"?"Révision de mémoire : la grille est cachée, l'appli se tait. Chercher le rythme dans sa tête, c'est ce qui l'ancre. Un trou ? Touche la grille pour la revoir : le rappel comptera comme aidé et reviendra demain."
@@ -944,7 +945,7 @@ function setBpm(v,keep){
 }
 function renderMaster(){
   const b=$("master");if(!cur)return;
-  if(cur.edit){b.hidden=true;return}
+  if(cur.edit||cur.mix){b.hidden=true;return}
   b.hidden=false;const n=starsOf(curBase),t=thresholds(curBase),top=store.top[curBase.id];
   b.classList.toggle("done",n===3);
   b.textContent=starTxt(n)+(n<3?" · prochaine à "+t[n]+" bpm":" · maîtrisé")+(top?" · niveau "+top:"");
@@ -1113,11 +1114,11 @@ function sessionHTML(){
   h+='</div>'+domsHTML();
   h+='<h2><span>'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour")+'</span><span>'+Math.round(tot/60)+' min</span></h2><div class="list">';
   for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="t">'+x.n+(x.kind==="review"?"":" · "+TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>';
-  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button>';
+  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button><button class="go alt" id="schain">Mode rythmes · élément par élément</button><p class="lvd">Mode rythmes : '+pickChain(PROG().min<=5?2:PROG().min<=10?3:4).map(TT).join(", ")+'. Chacun se construit membre par membre, puis tu les enchaînes.</p>';
 }
 let sess=null;
 const curBlk=()=>{const b=sess&&!sess.end&&sess.blocks[sess.idx];return b&&curBase&&b.l.id===curBase.id?b:null};
-const need=()=>{const b=curBlk();return b&&b.kind==="review"?2:NEED()};
+const need=()=>{const b=curBlk();return b&&b.kind==="review"?2:b&&b.goal==="build"?(stage().k==="layer"?2:3):NEED()};
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function renderSess(){
   const el=$("sess");if(!sess){el.hidden=true;return}
@@ -1125,14 +1126,14 @@ function renderSess(){
   if(sess.end){el.innerHTML='<span>Séance terminée. À demain !</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   const sub=x.kind==="review"?" "+(x.ri+1)+"/"+x.items.length+(x.items[x.ri].mode==="recall"?" · de mémoire":" · à vue"):"";
-  el.innerHTML='<span>'+(sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&x.goal==="front"?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
+  el.innerHTML='<span>'+(sess.chain?"Mode rythmes · ":sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&(x.goal==="front"||x.goal==="build")?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
 let blkT=0,restT=0,restI=0;
 /* « Je le sais déjà » : l'exercice sort du programme, le suivant du même domaine prend sa place. */
 function skipBlock(){
   const b=sess&&!sess.end&&sess.blocks[sess.idx];if(!b||b.kind!=="learn")return;
   (store.skip||(store.skip={}))[b.l.id]=1;save();const was=TT(b.l);
-  const nx=learnOf(b.d);
+  const nx=b.goal==="build"?null:learnOf(b.d);
   if(nx&&nx.l!==b.l){stop();b.l=nx.l;b.goal=nx.goal;b.lvl=nx.lvl;toast("Passé : "+was+" · suite : "+TT(nx.l));openBlock(b,true)}
   else{toast("Passé : "+was);sess.carry=Math.max(0,sess.left);rest(sess.idx+1)}
 }
@@ -1146,7 +1147,9 @@ function sessBlock(i,auto){
 function openBlock(x,auto){
   if(x.kind==="review"){openReview(x,auto);return}
   const t=thresholds(x.l);
-  if(x.kind==="learn"){load(x.l.id);if(x.goal==="chal"){setLevel(x.lvl,true);setBpm(t[1],true)}}
+  if(x.kind==="mix"){load(x.l.id,{lvl:0});setBpm(x.l.bpm,true)}
+  else if(x.kind==="learn"){load(x.l.id);if(x.goal==="chal"){setLevel(x.lvl,true);setBpm(t[1],true)}
+    if(x.goal==="build"){stageIdx=x.stage==="listen"?0:Math.max(0,stages.findIndex(s=>s.k!=="listen"));setBpm(Math.max(B0(x.l),Math.min(t[2],store.bpm[x.l.id]||B0(x.l))),true)}}
   else{load(x.l.id,{lvl:0});setBpm(x.kind==="warm"?t[1]:Math.max(t[0],Math.min(t[2],store.done[x.l.id]||t[0])),true)}
   if(x.stage){const j=stages.findIndex(s=>s.k===x.stage);if(j>=0)stageIdx=j}
   renderStages();renderGrid();renderSess();
@@ -1241,7 +1244,7 @@ function settingsHTML(){
    +card("Tempo",'<p class="btns">'+AUTO.map((a,i)=>'<button class="chip'+(opt.auto===i?" gold":"")+'" data-auto="'+i+'"'+on(opt.auto===i)+'>'+a[0]+'</button>').join("")+'</p><p>'+AUTO[opt.auto][1]+'</p>'
      +'<p class="mute">Les boutons − et + changent le tempo de 5 ; maintenus, ils défilent vite. À la voix : « accélère », « ralentis », « tempo 90 ».</p>')
    +card("Pendant le jeu",'<p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p>'
-     +'<p class="mute">Commande vocale, activée d\'office au début d\'une séance : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « stop », « joue », « suivant », « je le sais déjà ».</p>')
+     +'<p class="mute">Commande vocale, activée d\'office au début d\'une séance : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « pause », « joue », « suivant », « je le sais déjà », « mode rythmes », « stop » (retour au menu), « éteins la tablette ».</p>')
    +card("Batterie",'<p class="btns"><span class="chip'+(midiOn?" gold":"")+'">'+(midiOn?"Batterie branchée":"Aucune batterie détectée")+'</span><button class="chip" data-set="midi">Rechercher la batterie</button></p>'
      +'<p><b>Test des pads.</b> '+"Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage, plus haut.</p>")
    ;
@@ -1439,6 +1442,7 @@ function progress(){
   if(after>before){msgs.push(after===3?"★★★ Maîtrisé à "+bpm+" bpm":starTxt(after)+" Étoile à "+bpm+" bpm");big=big||after===3;renderWho();renderPanel()}
   renderMaster();
   if(blk&&blk.kind==="review"){reviewOk(blk,msgs);return}
+  if(blk&&blk.goal==="build"){msgs.push(blk.last?"Tous les éléments sont là · place à l'enchaînement":"Tous les éléments sont là · rythme suivant");toast(msgs.join(" · "),true);blockDone();return}
   if(S.k==="recall"&&!peek&&due(B)){srSet(B.id,store.sr[B.id].b+1);save();msgs.push("Révision faite · revient dans "+IV[store.sr[B.id].b]+" j");big=true;renderPanel()}
   if(blk&&(blk.goal==="clean"||(blk.goal==="chal"&&lvUp))){msgs.push("Objectif atteint");toast(msgs.join(" · "),true);blockDone();return}
   if(blk&&blk.goal==="front"&&after===3&&before<3){
@@ -1593,16 +1597,27 @@ function vCmd(t){
   if(/(accel|plus vite|\bvite\b|faster|speed up)/.test(t))return {d:big?10:5};
   if(/(je (le |la )?(sais|connais) deja|trop facile|je connais)/.test(t))return {skip:1};
   if(/\b(suivant|bloc suivant|next|passe|on passe)\b/.test(t))return {next:1};
-  if(/\b(stop|arrete|pause)\b/.test(t))return {stop:1};
+  if(/(etein|eteind|extinction)/.test(t))return {off:1};
+  if(/\bpause\b/.test(t))return {pause:1};
+  if(/\b(stop|stoppe|stopper|stopp?ez|arrete|arreter|arretez|on arrete|termine|fini)\b/.test(t))return {stop:1};
+  if(/mode rythme/.test(t))return {chain:1};
   if(/\b(joue|vas y|go|commence|on y va|play|start|lance)\b/.test(t))return {play:1};
   return null;
+}
+/* « Stop » : on arrête tout et on revient au menu ; une séance bien entamée garde son bilan. */
+function toMenu(){
+  if(calS)closeCal();stop();
+  if(sess&&!sess.end){if(sess.played>=60)endSession();else{quitSession();renderStages()}}
+  $("rest").hidden=true;$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel();
 }
 function doCmd(c){
   if(c.bpm){setBpm(c.bpm);toast("Tempo "+bpm);return}
   if(c.d){setBpm(bpm+c.d);toast((c.d>0?"Plus vite":"Plus lent")+" : "+bpm);return}
   if(c.skip){if(sess&&!sess.end)skipBlock();return}
   if(c.next){if(sess&&!sess.end){if(!$("rest").hidden)endRest();else sessBlock(sess.idx+1,true)}return}
-  if(c.stop&&playing){stop();return}
+  if(c.pause){if(playing)stop();return}
+  if(c.stop||c.off){toMenu();if(c.off)setTimeout(()=>{if(window.AndroidPower)AndroidPower.sleep();else toast("Éteindre l'écran : seulement dans l'appli Android")},c.stop?0:1200);return}
+  if(c.chain){startSession(false,true);return}
   if(c.play&&!playing)start();
 }
 window.voiceText=(t,fin)=>{
@@ -1728,13 +1743,38 @@ $("profiles").addEventListener("submit",e=>{
 });
 $("open").onclick=()=>{$("profiles").hidden=true;if(tab==="s")tab=cur&&cur.c==="e"?"e":"r";$("library").hidden=false;renderPanel()};
 /* Séance : complète (durée du programme) ou express (5 minutes, une révision et une chose à apprendre). */
-function startSession(express){
+/* Mode rythmes : plusieurs rythmes, chacun construit élément par élément (écoute, charley, + pied, + caisse claire…),
+   puis tous enchaînés, une mesure chacun. Le passage de l'un à l'autre (pratique entrelacée) les fixe mieux qu'en bloc. */
+function pickChain(n){
+  const t=track("ry").filter(l=>!l.edit),i=Math.max(0,t.findIndex(l=>!known(l)&&!skipped(l)));
+  const fresh=t.slice(i).filter(l=>!known(l)),old=t.slice(0,i).filter(l=>!skipped(l)).reverse();
+  const a=fresh.slice(0,n);for(const l of old)if(a.length<n)a.push(l);
+  const sp=a.length?a[0].spb:4;return a.filter(l=>l.spb===sp);
+}
+function makeMix(ls){
+  const ins=[...new Set(ls.flatMap(l=>Object.keys(l.tr)))],sp=ls[0].spb,n=sp*4,tr={};
+  for(const k of ins)tr[k]=ls.map(l=>(l.tr[k]||"-".repeat(l.len)).slice(0,n)).join("");
+  const M={id:"mix",c:"r",g:"Mode rythmes",t:"Enchaînement",hide:true,bpm:Math.min(...ls.map(B0)),goal:0,spb:sp,len:n*ls.length,tr,mix:ls,lv:1,d:"ry",
+    tip:"Les rythmes que tu viens de construire, l'un après l'autre, une mesure chacun."};
+  const j=LESSONS.findIndex(l=>l.id==="mix");if(j>=0)LESSONS[j]=M;else LESSONS.push(M);
+  delete store.stage.mix;delete store.bpm.mix;return M;
+}
+function planChain(min){
+  const tot=min*60,nr=min<=5?2:min<=10?3:4,ls=pickChain(nr);
+  const mixSec=ls.length>1?Math.round(tot*.25/5)*5:0,each=Math.round((tot-mixSec)/ls.length/5)*5,b=[];
+  ls.forEach((l,i)=>b.push({kind:"learn",d:"ry",l,sec:each,goal:"build",stage:known(l)?null:"listen",last:i===ls.length-1&&mixSec>0,
+    n:"Rythme "+(i+1)+"/"+ls.length,why:"Élément par élément : écoute, puis chaque membre ajouté dès que c'est propre."}));
+  if(mixSec){const mx=makeMix(ls.slice(0,3));
+    b.push({kind:"mix",l:mx,sec:mixSec,goal:"clean",stage:"all",n:"Enchaînement",why:"Les rythmes à la suite, une mesure chacun. Puis sans l'appli, puis à trous."})}
+  return b;
+}
+function startSession(express,chain){
   keepProg();if(sess&&!sess.end)quitSession();
-  sess={blocks:planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express};
+  sess={blocks:chain?planChain(PROG().min):planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain};
   $("profiles").hidden=true;$("library").hidden=true;
   if(store.voice!==false&&!voiceOn)voiceStart();
   sessBlock(0,true);
-  toast((express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
+  toast((chain?"Mode rythmes : "+sess.blocks.filter(b=>b.goal==="build").map(b=>TT(b.l)).join(", "):express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
 }
 $("express").onclick=()=>startSession(true);
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
@@ -1761,6 +1801,7 @@ $("panel").addEventListener("click",e=>{
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
   if(e.target.id==="sstart"){startSession(false);return}
   if(e.target.id==="sexpress"){startSession(true);return}
+  if(e.target.id==="schain"){startSession(false,true);return}
   const cb=e.target.closest("[data-cal]");if(cb){root.cal=cb.dataset.cal==="0"?0:clampCal(cal()+cb.dataset.cal/1000);root.calDone=true;save();renderPanel();toast("Décalage : "+msTxt(root.cal));return}
   if(e.target.id==="calbtn"){startCal(true);return}
   const gt=e.target.closest("[data-gotab]");if(gt){tab=gt.dataset.gotab;renderPanel();return}

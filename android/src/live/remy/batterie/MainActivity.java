@@ -2,6 +2,8 @@ package live.remy.batterie;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -58,6 +60,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "AndroidMidi");
         web.addJavascriptInterface(new Voice(), "AndroidVoice");
+        web.addJavascriptInterface(new Power(), "AndroidPower");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) { report(); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -231,6 +234,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Éteindre l'écran : verrouillage, avec l'autorisation « administrateur » demandée la première fois. */
+    private class Power {
+        @JavascriptInterface public void sleep() { main.post(new Sleep()); }
+    }
+    private class Sleep implements Runnable { public void run() { lockScreen(); } }
+    private void lockScreen() {
+        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        ComponentName admin = new ComponentName(this, Admin.class);
+        if (dpm.isAdminActive(admin)) { dpm.lockNow(); return; }
+        Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+        i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin);
+        i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+            "Permet de dire « éteins la tablette » : l'appli éteint l'écran, comme le bouton marche/arrêt. Rien d'autre.");
+        try { startActivityForResult(i, 8); } catch (Exception e) { finish(); }
+    }
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != 8) return;
+        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (dpm.isAdminActive(new ComponentName(this, Admin.class))) dpm.lockNow();
+        else finish();   // autorisation refusée : on ferme l'appli, l'écran s'éteindra tout seul
+    }
     @Override protected void onPause() { if (listen) voiceStop(); super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 
