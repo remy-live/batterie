@@ -640,7 +640,7 @@ const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
 
 /* ---------- Mémoire locale ---------- */
 const KEY="batterie-pas-a-pas";
-const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null});
+const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null,skip:{},voice:true});
 let root={cur:"p1",profiles:{}},store=null;
 try{
   const old=JSON.parse(localStorage.getItem(KEY)||"{}");
@@ -689,14 +689,16 @@ const totalStars=()=>LL().reduce((a,l)=>a+starsOf(l),0);
 /* Le programme : un niveau de départ, une durée, une priorité.
    Quatre pistes parallèles (rythmes, technique, coordination, breaks), triées par niveau.
    Les leçons sous le niveau choisi sont supposées acquises, puis vérifiées en révision. */
-const PROG=()=>{const p=Object.assign({lvl:1,min:store.kid?5:10,focus:"eq"},store.prog||{});if(store.kid){p.lvl=1;p.focus="eq"}return p};
+const PROG=()=>{const p=Object.assign({lvl:1,min:store.kid?5:10,focus:"eq",off:[]},store.prog||{});if(store.kid){p.lvl=1;p.focus="eq";p.off=[]}return p};
+/* Domaines retirés du programme par l'élève, et exercices qu'il dit déjà savoir. */
+const off=d=>PROG().off.includes(d),skipped=l=>!!(store.skip&&store.skip[l.id]);
 const track=d=>LL().filter(l=>!l.edit&&l.d===d).sort((a,b)=>a.lv-b.lv);
 const placed=l=>!l.edit&&l.lv<PROG().lvl&&!store.gap[l.id]&&starsOf(l)<3;
-const known=l=>starsOf(l)===3||placed(l);
+const known=l=>starsOf(l)===3||placed(l)||skipped(l);
 const frontierOf=d=>track(d).find(l=>!known(l))||null;
 function frontier(){
-  const f=PROG().focus,d=DOMS[f]?f:"ry";
-  return frontierOf(d)||frontierOf("ry")||["te","co","br"].map(frontierOf).find(Boolean)||track("ry").slice(-1)[0];
+  const f=PROG().focus,d=DOMS[f]&&!off(f)?f:"ry",on=["ry","te","co","br"].filter(x=>!off(x));
+  return (!off(d)&&frontierOf(d))||on.map(frontierOf).find(Boolean)||track("ry").slice(-1)[0];
 }
 /* Révisions espacées : chaque rappel réussi repousse le suivant. */
 const IV=[1,3,7,16,35,75];
@@ -1011,7 +1013,7 @@ function renderPanel(){
     n++;const d=starsOf(l);
     h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'
       +(l.edit?"Ta grille, enregistrée sur cet appareil":LVN[l.lv]+" · "+(l.spb===3?"ternaire · ":"")+"départ "+B0(l)+" · objectif "+GOAL(l)+" bpm")+'</span></span>'
-      +(l.edit?"":due(l)?'<span class="todo rev">à réviser</span>':d?'<span class="ok">'+starTxt(d)+'</span>':placed(l)?'<span class="todo">à vérifier</span>':'<span class="todo">☆☆☆</span>')+'</button>';
+      +(l.edit?"":due(l)?'<span class="todo rev">à réviser</span>':d?'<span class="ok">'+starTxt(d)+'</span>':skipped(l)?'<span class="todo">passé</span>':placed(l)?'<span class="todo">à vérifier</span>':'<span class="todo">☆☆☆</span>')+'</button>';
   }
   p.innerHTML=h+"</div>";
 }
@@ -1020,13 +1022,14 @@ function renderPanel(){
    Puis apprendre dans deux domaines. Chaque bloc a un objectif mesuré ; atteint, on passe au suivant. */
 const dayN=()=>Math.floor(Date.now()/864e5);
 function learnOf(d){
+  if(off(d))return null;
   const f=frontierOf(d);if(f)return {l:f,goal:"front"};
   const c=track(d).filter(l=>maxLvl(l)>(store.top[l.id]||0));
   if(c.length){const l=c[dayN()%c.length];return {l,goal:"chal",lvl:(store.top[l.id]||0)+1}}
   return null;
 }
 function reviewItems(n){
-  const all=LL().filter(l=>!l.edit),P=PROG();
+  const all=LL().filter(l=>!l.edit&&!off(l.d)&&!skipped(l)),P=PROG();
   const a=all.filter(due).sort((x,y)=>store.sr[x.id].due<store.sr[y.id].due?-1:1).map(l=>({l,mode:"recall"}));
   // acquis supposés par le niveau choisi, pas encore vérifiés : on alterne les domaines
   const by={},b=[],c=all.filter(l=>placed(l)&&!store.sr[l.id]&&l.lv===P.lvl-1);
@@ -1041,12 +1044,12 @@ function planSession(over){
   const reach=Math.max(P.lvl,Math.min(lvOf("ry"),lvOf("te")));
   let techs=["te","co","br"].filter(d=>learnOf(d));
   const near=techs.filter(d=>lvOf(d)<=reach);if(near.length)techs=near;
-  const t0=frontierOf("te"),basics=!!t0&&t0.g==="Premiers coups";
+  const t0=frontierOf("te"),basics=!off("te")&&!!t0&&t0.g==="Premiers coups";
   const tdom=tech&&learnOf(f)?f:basics?"te":techs[dn%(techs.length||1)];
   const ry=learnOf("ry"),te=tdom?learnOf(tdom):null;
   const W={eq:[.4,.35,.25],ry:[.55,.2,.25],cs:[.25,.25,.5]}[f]||[.2,.55,.25];
   let warm=null,avail=tot;
-  if(P.min>=15){const c=track("te").filter(l=>known(l)&&!l.tr.KK&&(!te||l!==te.l));if(c.length){warm=c[dn%c.length];avail-=90}}
+  if(P.min>=15&&!off("te")){const c=track("te").filter(l=>known(l)&&!l.tr.KK&&(!te||l!==te.l));if(c.length){warm=c[dn%c.length];avail-=90}}
   const cs={k:"cs",w:W[2]};
   let parts=[{k:"ry",w:W[0],x:ry},{k:"te",w:W[1],x:te},cs].filter(p=>p===cs||p.x);
   if(tot<=300){
@@ -1062,7 +1065,7 @@ function planSession(over){
   if(parts.includes(cs)){
     items=reviewItems(Math.max(1,Math.min(6,Math.round(cs.sec/50))));
     if(!items.length){
-      const m=LL().filter(l=>!l.edit&&starsOf(l)===3);sync=m.length?m[dn%m.length]:null;
+      const m=LL().filter(l=>!l.edit&&!off(l.d)&&starsOf(l)===3);sync=m.length?m[dn%m.length]:null;
       if(!sync||parts.length>1){if(!sync)parts=parts.filter(p=>p!==cs);else if(f!=="cs")cs.w=Math.min(cs.w,.15);fit()}
     }
   }
@@ -1103,7 +1106,10 @@ function sessionHTML(){
   if(!store.prog&&!store.kid)h+='<p class="note hi">Règle ton programme : ton niveau, le temps que tu as, ce que tu veux privilégier. Tu peux changer à tout moment.</p>';
   if(!store.kid)h+='<div class="plab">Niveau</div>'+chips("lvl",[1,2,3,4].map(i=>[i,LVN[i]]),P.lvl)+'<p class="lvd">'+LVD[P.lvl]+(P.lvl>1?" Les leçons en dessous sont supposées acquises, puis vérifiées en révision.":"")+'</p>';
   h+='<div class="plab">Durée</div>'+chips("min",(store.kid?[5,10,15]:[5,10,15,20,30]).map(m=>[m,m+" min"]),P.min);
-  if(!store.kid)h+='<div class="plab">Priorité</div>'+chips("focus",Object.keys(FOCUS).map(x=>[x,FOCUS[x]]),P.focus);
+  if(!store.kid){h+='<div class="plab">Priorité</div>'+chips("focus",Object.keys(FOCUS).filter(x=>!off(x)).map(x=>[x,FOCUS[x]]),P.focus);
+    h+='<div class="plab">Au programme</div><div class="sub">'+Object.keys(DOMS).map(d=>'<button class="chip" data-prog="off:'+d+'" aria-pressed="'+!off(d)+'">'+DOMS[d]+(off(d)?" : retiré":"")+'</button>').join("")+'</div>'
+      +'<p class="lvd">Touche un domaine pour le retirer de tes séances ou l\'y remettre. Pendant une séance, « Je le sais déjà » passe un exercice trop facile.'
+      +(Object.keys(store.skip||{}).length?' <button class="chip" id="unskip">Remettre les '+Object.keys(store.skip).length+' exercices passés</button>':'')+'</p>'}
   h+='</div>'+domsHTML();
   h+='<h2><span>'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour")+'</span><span>'+Math.round(tot/60)+' min</span></h2><div class="list">';
   for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="t">'+x.n+(x.kind==="review"?"":" · "+TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>';
@@ -1119,9 +1125,17 @@ function renderSess(){
   if(sess.end){el.innerHTML='<span>Séance terminée. À demain !</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   const sub=x.kind==="review"?" "+(x.ri+1)+"/"+x.items.length+(x.items[x.ri].mode==="recall"?" · de mémoire":" · à vue"):"";
-  el.innerHTML='<span>'+(sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span><button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
+  el.innerHTML='<span>'+(sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&x.goal==="front"?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
 let blkT=0,restT=0,restI=0;
+/* « Je le sais déjà » : l'exercice sort du programme, le suivant du même domaine prend sa place. */
+function skipBlock(){
+  const b=sess&&!sess.end&&sess.blocks[sess.idx];if(!b||b.kind!=="learn")return;
+  (store.skip||(store.skip={}))[b.l.id]=1;save();const was=TT(b.l);
+  const nx=learnOf(b.d);
+  if(nx&&nx.l!==b.l){stop();b.l=nx.l;b.goal=nx.goal;b.lvl=nx.lvl;toast("Passé : "+was+" · suite : "+TT(nx.l));openBlock(b,true)}
+  else{toast("Passé : "+was);sess.carry=Math.max(0,sess.left);rest(sess.idx+1)}
+}
 function quitSession(){clearTimeout(blkT);clearInterval(restT);$("rest").hidden=true;sess=null;renderSess()}
 function sessBlock(i,auto){
   clearTimeout(blkT);clearInterval(restT);$("rest").hidden=true;stop();
@@ -1136,7 +1150,7 @@ function openBlock(x,auto){
   else{load(x.l.id,{lvl:0});setBpm(x.kind==="warm"?t[1]:Math.max(t[0],Math.min(t[2],store.done[x.l.id]||t[0])),true)}
   if(x.stage){const j=stages.findIndex(s=>s.k===x.stage);if(j>=0)stageIdx=j}
   renderStages();renderGrid();renderSess();
-  if(auto)blkT=setTimeout(()=>{if(!playing)start()},900);
+  if(auto)blkT=setTimeout(()=>{if(!playing&&!calS)start()},1500);
 }
 /* Consolider : un acquis après l'autre, sans modèle. Dû : de mémoire, grille cachée. À vérifier : à vue. */
 function openReview(x,auto){
@@ -1147,7 +1161,7 @@ function openReview(x,auto){
   const t=thresholds(it.l);
   setBpm(it.mode==="recall"?Math.max(t[0],Math.min(t[2],store.done[it.l.id]||t[0])):t[1],true);
   renderStages();renderGrid();renderSess();
-  if(auto){toast((veiled?"De mémoire : ":"Sans l'appli : ")+TT(it.l));blkT=setTimeout(()=>{if(!playing)start()},1400)}
+  if(auto){toast((veiled?"De mémoire : ":"Sans l'appli : ")+TT(it.l));blkT=setTimeout(()=>{if(!playing&&!calS)start()},1500)}
 }
 function reviewOk(blk,msgs){
   const it=blk.items[blk.ri],id=it.l.id,s=store.sr[id],b=s?s.b:0;
@@ -1227,7 +1241,7 @@ function settingsHTML(){
    +card("Tempo",'<p class="btns">'+AUTO.map((a,i)=>'<button class="chip'+(opt.auto===i?" gold":"")+'" data-auto="'+i+'"'+on(opt.auto===i)+'>'+a[0]+'</button>').join("")+'</p><p>'+AUTO[opt.auto][1]+'</p>'
      +'<p class="mute">Les boutons − et + changent le tempo de 5 ; maintenus, ils défilent vite. À la voix : « accélère », « ralentis », « tempo 90 ».</p>')
    +card("Pendant le jeu",'<p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p>'
-     +'<p class="mute">Commande vocale : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « stop », « joue ».</p>')
+     +'<p class="mute">Commande vocale, activée d\'office au début d\'une séance : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « stop », « joue », « suivant », « je le sais déjà ».</p>')
    +card("Batterie",'<p class="btns"><span class="chip'+(midiOn?" gold":"")+'">'+(midiOn?"Batterie branchée":"Aucune batterie détectée")+'</span><button class="chip" data-set="midi">Rechercher la batterie</button></p>'
      +'<p><b>Test des pads.</b> '+"Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage, plus haut.</p>")
    ;
@@ -1264,7 +1278,7 @@ const cal=()=>root.cal||0;
 const NEED=()=>store.kid?3:4, CLEAN=()=>store.kid?.7:.85;
 const anyIn=()=>midiOn||(sc&&sc.n+sc.extra>0);
 const LS=l=>lst[l]||(lst[l]={exp:0,ok:0,near:0,extra:0,abs:0,n:0});
-function newRun(){sc={n:0,ok:0,sum:0,abs:0,miss:0,extra:0,used:{},opMiss:0,opStuck:0};lst={};pend=[];run={streak:0,pills:[],listen:0,playLoop:0,ignore:-1,nextBpm:0,cal:[],low:0,offs:[],lost:0}}
+function newRun(){sc={n:0,ok:0,sum:0,abs:0,miss:0,extra:0,used:{},opMiss:0,opStuck:0};lst={};pend=[];run={streak:0,pills:[],listen:0,playLoop:0,ignore:-1,nextBpm:0,cal:[],low:0,offs:[],lost:0,lastC:{}}}
 function schedule(){
   const L=cur,n=L.spb*4,S=stage(),silent=S.k==="solo"||S.k==="gap"||S.k==="recall";
   while(nextT<ac.currentTime+.2){
@@ -1312,7 +1326,7 @@ function input(inst,ts,sound,extra,isMidi){
   for(const e of exp)if(e.need.has(c)&&!e.got[c]){const d=t-e.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=e}}
   if(sc.used[c]===undefined)sc.used[c]=t;
   if(best&&Math.abs(bd)<=win){
-    best.got[c]=1;const good=Math.abs(bd)<=OKW();
+    best.got[c]=1;const good=Math.abs(bd)<=OKW();run.lastC[c]=t;
     sc.n++;sc.sum+=bd;sc.abs+=Math.abs(bd);if(good)sc.ok++;
     const s=LS(best.loop);if(good)s.ok++;else s.near++;s.abs+=Math.abs(bd);s.n++;
     run.offs.push(bd);if(run.offs.length>40)run.offs.shift();
@@ -1323,6 +1337,8 @@ function input(inst,ts,sound,extra,isMidi){
     cellFx(best.rk[c],best.i,good?"good":"off");dot(bd);renderScore(bd,note);
   }
   else if(step>=0&&c!=="HP"){
+    if(t-(run.lastC[c]??-9)<.045)return;   // double déclenchement d'un pad : ce n'est pas un coup en trop
+    if(best&&Math.abs(bd)<=.3){run.offs.push(bd);if(run.offs.length>40)run.offs.shift()}
     sc.extra++;LS(run.playLoop).extra++;
     const S=stage();let note=null;
     if(S.k==="listen")note="écoute d'abord : pas encore noté";
@@ -1384,6 +1400,10 @@ function checkDrift(){
   const o=run.offs;if(o.length<16||cur.edit||drift==="cal")return;
   const a=o.slice().sort((x,y)=>x-y),med=a[a.length>>1];
   const d=o.map(x=>Math.abs(x-med)).sort((x,y)=>x-y),mad=d[d.length>>1];
+  // Gros écart très régulier : c'est le son (le retard Bluetooth bouge parfois), pas toi. On corrige sans demander.
+  if(Math.abs(med)>=.045&&mad<.03&&!store.kid){
+    root.cal=clampCal(cal()+med);root.calDone=true;save();run.offs=[];hideFix();
+    toast("Décalage du son ajusté : "+msTxt(root.cal)+" (tes coups arrivaient tous "+Math.abs(Math.round(med*1000))+" ms trop "+(med>0?"tard":"tôt")+")");return}
   if(Math.abs(med)>.028&&mad<.03){
     drift=med;const b=$("fixcal");b.hidden=false;
     b.textContent=(store.kid?"Régler ":"Décalage ")+(med>0?"+":"")+Math.round(med*1000)+" ms ?";
@@ -1571,6 +1591,8 @@ function vCmd(t){
   const m=t.match(/tempo\s*(?:a\s*)?(\d{2,3})/);if(m)return {bpm:+m[1]};
   if(/(ralent|moins vite|doucement|plus lent|slower|slow down)/.test(t))return {d:big?-10:-5};
   if(/(accel|plus vite|\bvite\b|faster|speed up)/.test(t))return {d:big?10:5};
+  if(/(je (le |la )?(sais|connais) deja|trop facile|je connais)/.test(t))return {skip:1};
+  if(/\b(suivant|bloc suivant|next|passe|on passe)\b/.test(t))return {next:1};
   if(/\b(stop|arrete|pause)\b/.test(t))return {stop:1};
   if(/\b(joue|vas y|go|commence|on y va|play|start|lance)\b/.test(t))return {play:1};
   return null;
@@ -1578,6 +1600,8 @@ function vCmd(t){
 function doCmd(c){
   if(c.bpm){setBpm(c.bpm);toast("Tempo "+bpm);return}
   if(c.d){setBpm(bpm+c.d);toast((c.d>0?"Plus vite":"Plus lent")+" : "+bpm);return}
+  if(c.skip){if(sess&&!sess.end)skipBlock();return}
+  if(c.next){if(sess&&!sess.end){if(!$("rest").hidden)endRest();else sessBlock(sess.idx+1,true)}return}
   if(c.stop&&playing){stop();return}
   if(c.play&&!playing)start();
 }
@@ -1588,7 +1612,7 @@ window.voiceText=(t,fin)=>{
 window.voiceState=s=>{
   setTimeout(refreshSet,0);
   voiceOn=s==="on";const b=$("voice");b.setAttribute("aria-pressed",voiceOn);b.textContent=voiceOn?"Voix : écoute":"Voix";
-  if(s==="on")toast("Dis : accélère, ralentis, stop, joue");
+  if(s==="on"&&!sess)toast("Dis : accélère, ralentis, stop, joue");
   if(s==="denied")toast("Micro refusé : autorise-le dans les réglages d'Android");
   if(s==="none")toast("Reconnaissance vocale indisponible ici");
 };
@@ -1605,7 +1629,7 @@ function voiceStop(){
   if(window.AndroidVoice){AndroidVoice.stop();return}
   const r=srec;srec=null;if(r)try{r.stop()}catch(e){}voiceState("off");
 }
-$("voice").onclick=()=>voiceOn?voiceStop():voiceStart();
+$("voice").onclick=()=>{store.voice=!voiceOn;save();voiceOn?voiceStop():voiceStart()};
 for(const [id,k] of [["oClick","click"],["oCount","count"]])
   $(id).onclick=e=>{opt[k]=!opt[k];e.currentTarget.setAttribute("aria-pressed",opt[k])};
 /* Tempo auto, trois réglages : monte et redescend (2), monte seulement (1), fixe (0). */
@@ -1634,7 +1658,8 @@ $("stages").addEventListener("click",e=>{
   stageIdx=+b.dataset.s;store.stage[cur.id]=stageIdx;save();peek=false;renderStages();renderGrid();
 });
 $("sess").addEventListener("click",e=>{
-  if(e.target.id==="snext")sessBlock(sess.idx+1,playing);
+  if(e.target.id==="snext")sessBlock(sess.idx+1,true);
+  if(e.target.id==="sskip")skipBlock();
   if(e.target.id==="squit"){quitSession();renderStages()}
 });
 $("rest").addEventListener("click",e=>{if(e.target.id==="rskip")endRest()
@@ -1706,8 +1731,10 @@ $("open").onclick=()=>{$("profiles").hidden=true;if(tab==="s")tab=cur&&cur.c==="
 function startSession(express){
   keepProg();if(sess&&!sess.end)quitSession();
   sess={blocks:planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express};
-  $("profiles").hidden=true;$("library").hidden=true;sessBlock(0,false);
-  if(express)toast("Séance express : 5 minutes");
+  $("profiles").hidden=true;$("library").hidden=true;
+  if(store.voice!==false&&!voiceOn)voiceStart();
+  sessBlock(0,true);
+  toast((express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
 }
 $("express").onclick=()=>startSession(true);
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
@@ -1723,7 +1750,13 @@ document.querySelector(".tabs").addEventListener("click",e=>{
 let armed=false;
 $("panel").addEventListener("click",e=>{
   const pg=e.target.closest("[data-prog]");
-  if(pg){const kv=pg.dataset.prog.split(":"),p=PROG();p[kv[0]]=kv[0]==="focus"?kv[1]:+kv[1];store.prog=p;save();renderPanel();return}
+  if(pg){const kv=pg.dataset.prog.split(":"),p=PROG();
+    if(kv[0]==="off"){const d=kv[1],o=p.off.filter(x=>x!==d);
+      if(o.length===p.off.length){if(o.length>=3){toast("Il faut garder au moins un domaine");return}o.push(d)}
+      p.off=o;if(o.includes(p.focus))p.focus="eq"}
+    else p[kv[0]]=kv[0]==="focus"?kv[1]:+kv[1];
+    store.prog=p;save();renderPanel();return}
+  if(e.target.id==="unskip"){store.skip={};save();renderPanel();toast("Les exercices passés reviennent dans le programme");return}
   const it=e.target.closest(".item");
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
   if(e.target.id==="sstart"){startSession(false);return}
