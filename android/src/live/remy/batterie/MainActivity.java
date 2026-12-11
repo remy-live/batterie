@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
+import android.os.Build;
 import android.media.midi.MidiDevice;
 import android.media.midi.MidiDeviceInfo;
 import android.media.midi.MidiManager;
@@ -159,7 +161,35 @@ public class MainActivity extends Activity {
     }
 
     private class Relisten implements Runnable {
-        @Override public void run() { listenOnce(); }
+        @Override public void run() { pending = false; listenOnce(); }
+    }
+    /** Une seule relance à la fois. */
+    private void relisten(long ms) {
+        if (pending || !listen) return;
+        pending = true; main.postDelayed(new Relisten(), ms);
+    }
+
+    /* Écoute continue : depuis Android 13, une « session segmentée » reste ouverte de longues minutes
+     * et rend chaque phrase au fil de l'eau, sans se refermer : pas de relance, donc pas de bip.
+     * Si la tablette ne sait pas faire, on retombe sur l'écoute phrase par phrase, et on coupe
+     * le temps d'une seconde les sons système et de notification, qui portent le bip de relance. */
+    private boolean pending = false, device = true, seg = true;
+    private int starts = 0;
+    private long startedAt = 0;
+    private final ArrayList<Integer> hushed = new ArrayList<Integer>();
+    private class Unhush implements Runnable { public void run() { unhush(); } }
+    private void hush() {
+        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        for (int st : new int[] { AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM }) {
+            try { if (!hushed.contains(st) && !am.isStreamMute(st)) { am.adjustStreamVolume(st, AudioManager.ADJUST_MUTE, 0); hushed.add(st); } }
+            catch (Exception ignored) { }
+        }
+        main.postDelayed(new Unhush(), 1500);
+    }
+    private void unhush() {
+        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        for (int st : hushed) try { am.adjustStreamVolume(st, AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { }
+        hushed.clear();
     }
 
     private void voiceStart() {
@@ -168,7 +198,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { voiceState("none"); return; }
-        listen = true;
+        listen = true; starts = 0;
         newRecognizer();
         listenOnce();
         voiceState("on");
@@ -176,7 +206,11 @@ public class MainActivity extends Activity {
 
     private void newRecognizer() {
         if (rec != null) try { rec.destroy(); } catch (Exception ignored) { }
-        rec = SpeechRecognizer.createSpeechRecognizer(this);
+        boolean od = false;
+        if (device && Build.VERSION.SDK_INT >= 33) {
+            try { od = SpeechRecognizer.isOnDeviceRecognitionAvailable(this); } catch (Exception ignored) { }
+        }
+        rec = od ? SpeechRecognizer.createOnDeviceSpeechRecognizer(this) : SpeechRecognizer.createSpeechRecognizer(this);
         rec.setRecognitionListener(new Ear());
     }
 
@@ -189,11 +223,17 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        try { rec.startListening(i); } catch (Exception e) { main.postDelayed(new Relisten(), 800); }
+        if (seg && Build.VERSION.SDK_INT >= 33) {
+            i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 60L * 60 * 1000);
+        }
+        if (starts++ > 0) hush();   // le premier bip reste : il dit que l'appli écoute
+        startedAt = System.currentTimeMillis();
+        try { rec.startListening(i); } catch (Exception e) { relisten(800); }
     }
 
     private void voiceStop() {
-        listen = false;
+        listen = false; unhush();
         if (rec != null) { try { rec.cancel(); rec.destroy(); } catch (Exception ignored) { } rec = null; }
         voiceState("off");
     }
@@ -216,13 +256,22 @@ public class MainActivity extends Activity {
         @Override public void onEndOfSpeech() { }
         @Override public void onEvent(int type, Bundle b) { }
         @Override public void onPartialResults(Bundle b) { send(b, false); }
-        @Override public void onResults(Bundle b) { send(b, true); main.postDelayed(new Relisten(), 80); }
+        @Override public void onResults(Bundle b) { send(b, true); relisten(80); }
+        @Override public void onSegmentResults(Bundle b) { send(b, true); }
+        @Override public void onEndOfSegmentedSession() { relisten(80); }
         @Override public void onError(int e) {
             if (!listen) return;
+            boolean early = System.currentTimeMillis() - startedAt < 2000;
+            // 5 client, 11 service déconnecté, 12/13 langue absente, 14 support inconnu : on renonce
+            // d'abord à l'écoute sur l'appareil, puis à la session continue.
+            if (early && (e == 5 || e >= 11) && (device || seg)) {
+                if (device) device = false; else seg = false;
+                newRecognizer(); relisten(300); return;
+            }
             if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { voiceStop(); voiceState("denied"); return; }
             if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) newRecognizer();
             boolean quiet = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
-            main.postDelayed(new Relisten(), quiet ? 60 : 700);
+            relisten(quiet ? 60 : 700);
         }
         private void send(Bundle b, boolean fin) {
             ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -260,7 +309,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override protected void onDestroy() {
-        listen = false;
+        listen = false; unhush();
         if (rec != null) try { rec.destroy(); } catch (Exception ignored) { }
         if (midi != null) midi.unregisterDeviceCallback(callback);
         for (MidiDevice d : open.values()) try { d.close(); } catch (Exception ignored) { }
