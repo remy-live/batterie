@@ -288,6 +288,81 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 @media (max-width:760px){#kids .kguide{font-size:54px}.kbub{font-size:16px}#kids .kpill{font-size:16px;padding:3px 8px}#kids .kpill b{font-size:16px}#kids .kname{font-size:18px}
  #kids .kshb{grid-template-columns:1fr}#kids .knw{width:120px}#kids .kn{width:72px;height:72px;font-size:34px}#kids .kn.boss{width:86px;height:86px}#kids .khere{font-size:50px}}
 @media (max-height:560px){#kids .kguide{font-size:46px;padding:4px 12px}#kids .knav button span{font-size:22px}}
+
+/* ---------- Aujourd'hui, nouvelle mise en page ---------- */
+#panel[data-tab="s"],#panel[data-tab="g"]{columns:auto!important}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:18px;align-items:start}
+.tmain,.tside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.today .card{background:var(--panel);border-radius:18px;padding:16px 18px;margin:0}
+.today .lab,.setw .lab,#pads .lab{font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.hero .hh{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hero .ht{font-family:var(--display);font-weight:800;font-size:32px;text-transform:uppercase;line-height:1.05;margin-top:2px}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.hchips .pen{border-color:var(--brass);color:var(--brass)}
+.hero .list{display:flex;flex-direction:column;gap:8px}.hero .item{background:#262220}
+.hero .item .k{display:block;font-size:12px;color:var(--brass);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.hero .go{width:100%;margin-top:12px}
+.today .lab.tl{margin:2px 0 -4px}
+.tiles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile4{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;align-items:flex-start;min-height:130px}
+.tile4 .ic{font-size:26px;line-height:1.1}.tile4 .tt{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;color:var(--brass);line-height:1.05}
+.tile4 .td{font-size:13.5px;color:#b5aba1;line-height:1.35}.tile4.fav .tt{color:#ff5a6e}.tile4[disabled]{opacity:.5}
+.tile4:active{transform:translateY(2px)}
+.favc .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.favc .list{display:flex;flex-direction:column;gap:6px}.favc .favgo{width:100%;margin-top:10px;border-color:#ff5a6e;color:#ff5a6e}
+.weekc .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 6px;text-align:center;font-size:12.5px;color:var(--mute)}
+.weekc .wk i{display:block;height:30px;border-radius:9px;background:#2b2623;margin-bottom:3px}.weekc .wk i.part{background:#7a5f2a}.weekc .wk i.full{background:var(--brass)}.weekc .wk i.now{outline:2px solid var(--shell);outline-offset:1px}
+.weekc .wsum{margin:0 0 8px;color:#cfc7bd}
+.pedit .ph{display:flex;justify-content:space-between;align-items:center}.pedit h3{margin:0}
+.pedit .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 18px}
+@media (max-width:980px){.today{grid-template-columns:1fr}.tiles4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Réglages ---------- */
+.setw{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.setnav{background:var(--panel);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
+.setnav button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;font-size:16px;color:#b5aba1;text-align:left}
+.setnav button span{width:24px;text-align:center;font-size:18px}.setnav button.on{background:#2b2623;color:var(--ink);font-weight:600}
+.setd{display:flex;flex-direction:column;gap:14px;min-width:0}
+.setd .card{background:var(--panel);border-radius:18px;padding:16px 18px;margin:0}
+.setd h3{margin:4px 0 6px;font-size:17px}.setd p{margin:6px 0}.setd .btns{display:flex;flex-wrap:wrap;gap:6px}
+.setd .big{font-family:var(--display);font-weight:800;font-size:30px;color:var(--brass);margin:4px 0}
+.setd .mute,.today .mute,#pads .mute{color:var(--mute);font-size:13.5px}
+.sline{display:flex;align-items:center;gap:14px}.led{width:14px;height:14px;border-radius:7px;background:#6b625a;flex:none}.led.on{background:#5fd068;box-shadow:0 0 0 6px #5fd06833}
+.padsc{display:flex;align-items:center;gap:18px;border:1.5px solid var(--brass)}.padsc .ptl{font-family:var(--display);font-weight:800;font-size:28px;color:var(--brass);text-transform:uppercase}
+.go.small{flex:none;padding:12px 22px;font-size:22px;width:auto}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.gauge{height:12px;border-radius:6px;background:#2b2623;margin-top:6px;overflow:hidden}.gauge i{display:block;height:100%;background:#4f9dff;border-radius:6px;transition:width .08s}
+.assoc{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #2b2623}.assoc code{background:#2b2623;border-radius:8px;padding:2px 8px}.assoc b{flex:1}.assoc button{color:var(--mute);padding:4px 8px}
+.setd details summary{cursor:pointer;font-weight:600}.setd details ul{margin:8px 0 0;padding-left:20px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin-top:6px}.vgrid div{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #2b2623}.vgrid span{color:var(--mute);font-size:13.5px}
+@media (max-width:760px){.setw{grid-template-columns:1fr}.setnav{flex-direction:row;overflow:auto;position:static}.setnav button{flex:none}.padsc{flex-direction:column;align-items:flex-start}}
+/* ---------- Vérifier mes pads ---------- */
+#pads{position:fixed;inset:0;z-index:47;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#pads .phead{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);flex:none}
+#pads .ptitle{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;line-height:1}
+#pads .pbar{width:min(260px,30vw);height:10px;border-radius:5px;background:#2b2623;overflow:hidden}#pads .pbar i{display:block;height:100%;background:var(--brass)}
+#pads .pbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;padding:14px 20px;overflow:auto}
+#pads .pcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+#pads .card{background:var(--panel);border-radius:18px;padding:14px 18px}
+#pads .pmain{display:grid;grid-template-columns:minmax(160px,240px) minmax(0,1fr);gap:18px;align-items:center}
+#pads .pmain:not(:has(.pkitbox)){display:block}
+#pads .pkitbox{background:#262220;border-radius:14px;padding:6px}
+#pkit{width:100%;height:auto;display:block}
+#pkit .cym{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}#pkit .head{fill:var(--ink);stroke:var(--shell);stroke-width:5}#pkit .ped{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
+#pkit .glow{fill:var(--shell);opacity:0;pointer-events:none}#pkit g.due .glow{opacity:.75;fill:var(--brass)}
+#pkit text{font-family:var(--body);font-size:9.5px;font-weight:600;fill:var(--mute);text-anchor:middle}
+#pads .lab.gold{color:var(--brass)}
+#pads .pbig{color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vh,38px);text-transform:uppercase;line-height:1.05;margin:6px 0 10px}
+#pads .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#pads .pres.wait{color:var(--mute)}#pads .pres.ok{border:1.5px solid #5fd068}#pads .pres.warn{border:1.5px solid #ffb02e}
+#pads .pg{padding:6px 0}#pads .pg+.pg{border-top:1px solid #2b2623}
+#pads .psum{margin:6px 0;padding-left:20px;line-height:1.5}
+#pads .pmonc{flex:1;min-height:180px}#pads .pmh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pads .pmon>div{display:grid;grid-template-columns:64px 70px 40px 40px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid #2b2623;font-size:13px;font-variant-numeric:tabular-nums}
+#pads .pmon span:first-child{color:#6b625a}#pads .pmon .ok{color:#5fd068}#pads .pmon .warn{color:#ffb02e}#pads .pmon .cc{color:#4f9dff}
+#pads .psteps{background:var(--panel);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:2px;align-self:start}
+#pads .pst{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;text-align:left;font-size:14.5px;color:var(--mute)}
+#pads .pst.cur{background:#2b2623;color:var(--ink);font-weight:700}#pads .pst.ok{color:var(--ink)}#pads .pst.ok .pi{color:#5fd068}#pads .pst.warn{color:var(--ink)}#pads .pst.warn .pi{color:#ffb02e}#pads .pst.cur .pi{color:var(--brass)}
+#pads .pnn{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (max-width:860px){#pads .pbody{grid-template-columns:1fr}#pads .psteps{order:-1;flex-direction:row;overflow:auto}#pads .pst{flex:none}#pads .pmain{grid-template-columns:1fr}#pads .pkitbox{max-width:300px}}
 #calov{position:fixed;inset:0;z-index:40;background:#141211f8;display:grid;place-items:center;padding:14px;overflow:auto}
 #calov .box{max-width:600px;width:100%;text-align:center}
 #calov h2{font-family:var(--display);font-weight:800;text-transform:uppercase;margin:0 0 4px;font-size:22px}
@@ -563,6 +638,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="profiles" hidden></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <div id="rest" hidden></div>
+<div id="pads" hidden role="dialog" aria-label="Vérifier mes pads"></div>
 <div id="kids" hidden role="main" aria-label="L'aventure de Boum"></div>
 <div id="game" hidden role="dialog" aria-label="Pluie de notes, le jeu"></div>
 <div id="calov" hidden role="dialog" aria-label="Réglage du décalage"></div>
@@ -1299,28 +1375,6 @@ function streak(){let n=0,i=store.sess[today()]?0:1;while(store.sess[ago(i)]){n+
 const chips=(key,opts,v)=>'<div class="sub">'+opts.map(o=>'<button class="chip" data-prog="'+key+":"+o[0]+'" aria-pressed="'+(String(v)===String(o[0]))+'">'+o[1]+'</button>').join("")+'</div>';
 const domsHTML=()=>'<div class="doms">'+Object.keys(DOMS).map(d=>{const t=track(d),n=t.filter(known).length;
   return t.length?'<div><span>'+DOMS[d]+'</span><div class="pbar"><i style="width:'+Math.round(n/t.length*100)+'%"></i></div><span>'+n+" / "+t.length+'</span></div>':""}).join("")+'</div>';
-function sessionHTML(){
-  const P=PROG(),b=planSession(),st=streak(),tot=b.reduce((a,x)=>a+x.sec,0);
-  let h="";
-  if(store.last&&store.last.d===today()){
-    const L=store.last,n=Object.values(store.sr).filter(x=>x.due<=plus(1)).length;
-    h+='<div class="card recap"><h3>Bilan de la séance · '+L.min+' min jouées</h3>'
-      +(L.lines.length?'<ul>'+L.lines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>Rien de validé cette fois : c\'est normal sur du neuf. Reprends au même tempo demain.</p>')
-      +'<p class="nx">Demain : '+n+' révision'+(n>1?"s":"")+' prévue'+(n>1?"s":"")+'. La nuit fait partie de l\'entraînement : c\'est en dormant que le geste se fixe.</p></div>';
-  }
-  h+='<div class="prog"><h2><span>Mon programme</span><span>'+(st>1?st+" jours d'affilée":"")+'</span></h2>';
-  if(!store.prog&&!store.kid)h+='<p class="note hi">Règle ton programme : ton niveau, le temps que tu as, ce que tu veux privilégier. Tu peux changer à tout moment.</p>';
-  if(!store.kid)h+='<div class="plab">Niveau</div>'+chips("lvl",[1,2,3,4].map(i=>[i,LVN[i]]),P.lvl)+'<p class="lvd">'+LVD[P.lvl]+(P.lvl>1?" Les leçons en dessous sont supposées acquises, puis vérifiées en révision.":"")+'</p>';
-  h+='<div class="plab">Durée</div>'+chips("min",(store.kid?[5,10,15]:[5,10,15,20,30]).map(m=>[m,m+" min"]),P.min);
-  if(!store.kid){h+='<div class="plab">Priorité</div>'+chips("focus",Object.keys(FOCUS).filter(x=>!off(x)).map(x=>[x,FOCUS[x]]),P.focus);
-    h+='<div class="plab">Au programme</div><div class="sub">'+Object.keys(DOMS).map(d=>'<button class="chip" data-prog="off:'+d+'" aria-pressed="'+!off(d)+'">'+DOMS[d]+(off(d)?" : retiré":"")+'</button>').join("")+'</div>'
-      +'<p class="lvd">Touche un domaine pour le retirer de tes séances ou l\'y remettre. Pendant une séance, « Je le sais déjà » passe un exercice trop facile.'
-      +(Object.keys(store.skip||{}).length?' <button class="chip" id="unskip">Remettre les '+Object.keys(store.skip).length+' exercices passés</button>':'')+'</p>'}
-  h+='</div>'+domsHTML();
-  h+='<h2><span>'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour")+'</span><span>'+Math.round(tot/60)+' min</span></h2><div class="list">';
-  for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="t">'+x.n+(x.kind==="review"?"":" · "+TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>';
-  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button><button class="go alt" id="schain">Mode rythmes · élément par élément</button><button class="go alt" id="sgame">Pluie de notes · le jeu</button><p class="lvd">Mode rythmes : '+pickChain(PROG().min<=5?2:PROG().min<=10?3:4).map(TT).join(", ")+'. Chacun se construit membre par membre, puis tu les enchaînes.</p>'+favHTML();
-}
 let sess=null;
 const curBlk=()=>{const b=sess&&!sess.end&&sess.blocks[sess.idx];return b&&curBase&&b.l.id===curBase.id?b:null};
 const need=()=>{const b=curBlk();return b&&b.kind==="review"?2:b&&b.goal==="build"?(stage().k==="layer"?2:3):NEED()};
@@ -1331,14 +1385,14 @@ function renderSess(){
   if(sess.end){el.innerHTML='<span>Séance terminée. À demain !</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   const sub=x.kind==="review"?" "+(x.ri+1)+"/"+x.items.length+(x.items[x.ri].mode==="recall"?" · de mémoire":" · à vue"):"";
-  el.innerHTML='<span>'+(sess.chain?"Mode rythmes · ":sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&(x.goal==="front"||x.goal==="build")?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
+  el.innerHTML='<span>'+(sess.fav?"Favoris · ":sess.chain?"Mode rythmes · ":sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&(x.goal==="front"||x.goal==="build")?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
 let blkT=0,restT=0,restI=0;
 /* « Je le sais déjà » : l'exercice sort du programme, le suivant du même domaine prend sa place. */
 function skipBlock(){
   const b=sess&&!sess.end&&sess.blocks[sess.idx];if(!b||b.kind!=="learn")return;
   (store.skip||(store.skip={}))[b.l.id]=1;save();const was=TT(b.l);
-  const nx=b.goal==="build"?null:learnOf(b.d);
+  const nx=b.goal==="build"||sess.fav?null:learnOf(b.d);
   if(nx&&nx.l!==b.l){stop();b.l=nx.l;b.goal=nx.goal;b.lvl=nx.lvl;toast("Passé : "+was+" · suite : "+TT(nx.l));openBlock(b,true)}
   else{toast("Passé : "+was);sess.carry=Math.max(0,sess.left);rest(sess.idx+1)}
 }
@@ -1438,22 +1492,6 @@ function basesHTML(){
 }
 /* Réglages : tout ce qui se règle, au même endroit. */
 const refreshSet=()=>{if(tab==="g"&&!$("library").hidden)renderPanel()};
-function settingsHTML(){
-  const card=(h,b)=>'<div class="card"><h3>'+h+'</h3>'+b+'</div>',on=v=>' aria-pressed="'+!!v+'"';
-  const L=ac?Math.round(lat()*1000):null,set=root.calDone||root.cal;
-  const AUTO=[["Fixe","Le tempo ne bouge que si tu le changes (boutons − et +, ou ta voix)."],["Monte seulement","Le tempo monte quand tes boucles sont propres. Il ne redescend jamais tout seul."],["Monte et descend","Le tempo monte quand c'est propre et redescend si ça coince plusieurs boucles de suite."]];
-  return card("Décalage du son",'<p class="big">'+(set?msTxt(cal()):"Pas encore réglé")+'</p>'
-     +'<p>Le son de la tablette arrive dans ton casque avec un peu de retard, surtout en Bluetooth. Ce réglage mesure ce retard pour que tes coups soient jugés juste. Refais-le si tu changes de casque ou de branchement.</p>'
-     +'<p class="btns"><button class="chip gold" id="calbtn">Mesurer le décalage</button><button class="chip" data-cal="-10">−10 ms</button><button class="chip" data-cal="10">+10 ms</button><button class="chip" data-cal="0">Remettre à zéro</button></p>'
-     +'<p class="mute">À la main : si l\'appli te dit souvent trop tard alors que tu te sens en place, ajoute 10 ms ; souvent trop tôt, retire 10 ms.'+(L!==null?' Retard annoncé par la tablette elle-même : '+L+' ms (déjà compté).':'')+'</p>')
-   +card("Tempo",'<p class="btns">'+AUTO.map((a,i)=>'<button class="chip'+(opt.auto===i?" gold":"")+'" data-auto="'+i+'"'+on(opt.auto===i)+'>'+a[0]+'</button>').join("")+'</p><p>'+AUTO[opt.auto][1]+'</p>'
-     +'<p class="mute">Les boutons − et + changent le tempo de 5 ; maintenus, ils défilent vite. À la voix : « accélère », « ralentis », « tempo 90 ».</p>')
-   +card("Pendant le jeu",'<p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p>'
-     +'<p class="mute">Commande vocale, activée d\'office au début d\'une séance : « accélère », « ralentis », « beaucoup plus vite », « tempo 90 », « pause », « joue », « suivant », « je le sais déjà », « mode rythmes », « pluie de notes » (le jeu), « stop » (retour au menu), « éteins la tablette ».</p>')
-   +card("Batterie",'<p class="btns"><span class="chip'+(midiOn?" gold":"")+'">'+(midiOn?"Batterie branchée":"Aucune batterie détectée")+'</span><button class="chip" data-set="midi">Rechercher la batterie</button></p>'
-     +'<p><b>Test des pads.</b> '+"Frappe chaque pad, doucement puis fort. Si un coup que tu as joué n'apparaît pas dans la liste, c'est le module qui ne l'a pas envoyé : l'appli ne peut pas l'entendre.</p><div class=\"mlog\" id=\"mlog\">"+mlogHTML()+"</div><p>Réglages du module, menu SENSITIVITY, pad par pad, puis SAVE. En général :</p><ul style=\"margin-top:6px\"><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches, papa-maman) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l'inverse, petit à petit.</li></ul><p style=\"margin-top:8px\">Si le coup apparaît ici mais pas dans la leçon, regarde le texte au-dessus de la réglette pendant que tu joues : trop tôt, trop tard, hors bande ou pas dans cette étape. S'il est toujours en retard, refais le réglage du décalage, plus haut.</p>")
-   ;
-}
 function progressHTML(){
   const real=LL().filter(l=>!l.edit),r=real.filter(l=>l.c==="r"),e=real.filter(l=>l.c==="e");
   const dn=a=>a.filter(l=>starsOf(l)===3).length;
@@ -1546,7 +1584,7 @@ function input(inst,ts,sound,extra,isMidi){
     cellFx(best.rk[c],best.i,good?"good":"off");dot(bd);renderScore(bd,note);
   }
   else if(step>=0&&c!=="HP"){
-    if(t-(run.lastC[c]??-9)<.045)return;   // double déclenchement d'un pad : ce n'est pas un coup en trop
+    if(t-(run.lastC[c]??-9)<.045){MST.dbl++;if(MON[0])MON[0].dbl=true;return}   // double déclenchement d'un pad : ce n'est pas un coup en trop
     if(best&&Math.abs(bd)<=.3){run.offs.push(bd);if(run.offs.length>40)run.offs.shift()}
     sc.extra++;LS(run.playLoop).extra++;
     const S=stage();let note=null;
@@ -2346,6 +2384,219 @@ $("kids").addEventListener("click",e=>{
 {let pt=0;$("kids").addEventListener("pointerdown",e=>{if(!e.target.closest("#kpar"))return;clearTimeout(pt);pt=setTimeout(()=>{kClose();toast("Espace parents. Le bouton « Aventure » en haut ramène à la carte.")},1800)});
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("kids").addEventListener(ev,()=>clearTimeout(pt)))}
 
+/* ---------- MIDI : associations, pédale de charley, moniteur ----------
+   Toutes les notes passent ici, du module USB (Android) comme du MIDI du navigateur. */
+const MST={rx:0,ok:0,unk:0,dbl:0,soft:0};const MON=[];let hhPed=null,monCC=0;
+const MAP=n=>{const m=root.mmap;if(m&&m[n]!==undefined)return m[n]||null;return GM[n]||null};
+// La pédale (CC4) dit si le charley est ouvert : seulement une fois réglée par « Vérifier mes pads ».
+function hhOpen(){const c=root.hhCal;if(!c||root.hhMode==="note"||hhPed===null)return null;const mid=(c.c+c.o)/2;return c.c>c.o?hhPed<mid:hhPed>mid}
+function monPush(o){o.t=performance.now();MON.unshift(o);if(MON.length>60)MON.length=60;if(PS)padsMon()}
+function midiNote(n,v,ts){
+  MST.rx++;let k=MAP(n);const raw=k;
+  if(k==="HH"||k==="HO"){const o=hhOpen();if(o!==null)k=o?"HO":"HH"}
+  monPush({kind:"on",n,v,k,raw,ped:hhPed});logMidi(n,v,k);
+  if(PS){if(k)flash(k);padsHit(n,v,k,hhPed);return}
+  if(!k){MST.unk++;unknown(n);return}
+  MST.ok++;if(v<20)MST.soft++;input(k,ts,false,0,true);
+}
+window.nativeMidi=(n,v,age)=>midiNote(n,v,performance.now()-(age||0));
+window.nativeCC=(c,v)=>{
+  if(c===4){hhPed=v;const g=$("hhg");if(g){g.style.width=Math.round(v/127*100)+"%";const t=$("hhgt");if(t)t.textContent=v+"/127"}if(PS)padsPed()}
+  const now=performance.now();if(now-monCC>150||c!==4){monCC=now;monPush({kind:"cc",n:c,v})}
+};
+const PSTEPS=[
+ ["KK","Grosse caisse","Frappe la grosse caisse 3 fois avec la pédale.",["KK"]],
+ ["SN","Caisse claire","Frappe le centre de la caisse claire 3 fois.",["SN"]],
+ ["RM","Bord de caisse","Frappe la peau et le cercle de la caisse claire en même temps (rimshot), 3 fois.",["SN"]],
+ ["HH","Charley fermé","Garde la pédale bien appuyée et frappe le charley 3 fois.",["HH"]],
+ ["HP","Pédale de charley","Appuie 3 fois sur la pédale du charley, sans frapper avec les baguettes.",["HP"]],
+ ["HO","Charley ouvert","Relâche complètement la pédale et frappe le charley 3 fois.",["HH"]],
+ ["T1","Tom 1","Frappe le tom 1 (en haut à gauche) 3 fois.",["T1"]],
+ ["T2","Tom 2","Frappe le tom 2 (en haut à droite) 3 fois.",["T2"]],
+ ["FT","Tom basse","Frappe le tom basse (à droite) 3 fois.",["FT"]],
+ ["CR","Crash","Frappe la crash 3 fois.",["CR"]],
+ ["C2","Crash 2","Frappe la deuxième crash 3 fois. Si tu n'en as pas, passe.",["C2"]],
+ ["RD","Ride","Frappe la ride 3 fois, sur le corps de la cymbale.",["RD"]],
+ ["RB","Cloche de ride","Frappe la cloche de la ride (la bosse au centre) 3 fois. Si ton pad n'en a pas, passe.",["RD"]],
+ ["SOFT","Coups doux","Frappe la caisse claire tout doucement 6 fois, comme un murmure. Je compte combien arrivent.",["SN"]]];
+// ce qui est accepté pour chaque élément (le module peut envoyer une variante)
+const POK={KK:["KK"],SN:["SN"],RM:["RM","SN"],HH:["HH"],HP:["HP"],HO:["HO","HH"],T1:["T1"],T2:["T2"],FT:["FT"],CR:["CR"],C2:["C2","CR"],RD:["RD"],RB:["RD"],SOFT:["SN"]};
+const PASSOC={RB:"RD",SOFT:"SN",HO:"HO",RM:"RM"};   // à quoi associer une note inconnue reçue sur cet élément
+let PS=null;
+function padsOpen(){if(playing)stop();audio();PS={i:0,res:{},done:false,t:performance.now()};MST.rx=MST.ok=MST.unk=MST.dbl=MST.soft=0;$("pads").hidden=false;padsRender()}
+function padsClose(){PS=null;$("pads").hidden=true;if(!$("library").hidden)renderPanel()}
+const padsCur=()=>PS&&PSTEPS[PS.i];
+function padsRes(id){return PS.res[id]||(PS.res[id]={hits:[],st:"todo"})}
+function padsHit(n,v,k,ped){
+  const s=padsCur();if(!s||PS.done)return;const r=padsRes(s[0]);r.hits.push({n,v,k,raw:MAP(n),ped});
+  const ok=r.hits.filter(h=>h.raw&&POK[s[0]].includes(h.raw)).length,bad=r.hits.some(h=>!h.raw||!POK[s[0]].includes(h.raw));
+  r.st=bad?"warn":ok?"ok":"todo";
+  padsRender();
+  const need=s[0]==="SOFT"?6:3;
+  if(!bad&&ok>=need){clearTimeout(PS.adv);PS.adv=setTimeout(()=>padsNext(),900)}
+}
+function padsNext(){clearTimeout(PS.adv);const s=padsCur();if(s){const r=padsRes(s[0]);if(r.st==="todo")r.st="skip"}
+  PS.i++;if(PS.i>=PSTEPS.length){padsFinish();return}padsRender()}
+function padsFinish(){
+  PS.done=true;PS.i=PSTEPS.length;
+  // réglage de la pédale du charley : position moyenne fermé / ouvert
+  const pv=id=>{const h=(PS.res[id]||{hits:[]}).hits.filter(x=>x.ped!==null&&x.ped!==undefined);return h.length?h.reduce((a,x)=>a+x.ped,0)/h.length:null};
+  const c=pv("HH"),o=pv("HO");
+  if(c!==null&&o!==null&&Math.abs(c-o)>=30){root.hhCal={c:Math.round(c),o:Math.round(o)};root.hhMode="auto";PS.ped="ok"}
+  else PS.ped=c===null&&o===null?"none":"flat";
+  root.padsChecked=today();save();padsRender();
+}
+function padsAssoc(n,k){(root.mmap||(root.mmap={}))[n]=k;save();
+  const s=padsCur();if(s){const r=padsRes(s[0]);r.hits.forEach(h=>{h.raw=MAP(h.n)});const bad=r.hits.some(h=>!h.raw||!POK[s[0]].includes(h.raw));r.st=bad?"warn":r.hits.length?"ok":"todo"}
+  toast(k?"Note "+n+" → "+(NAMES[k]||k):"Note "+n+" ignorée");padsRender()}
+const instName=k=>k?(NAMES[k]||{HO:"Charley ouvert",HP:"Pédale de charley",RM:"Bord de caisse",C2:"Crash 2"}[k]||k):"inconnue";
+function padsMonHTML(){
+  return '<div class="pmon">'+MON.slice(0,9).map(m=>{const t=((m.t-(PS?PS.t:0))/1000).toFixed(3);
+    if(m.kind==="cc")return '<div><span>'+t+'</span><span>CC '+m.n+'</span><span>—</span><span>'+m.v+'</span><span class="cc">'+(m.n===4?"Pédale du charley : "+(m.v>=96?"fermée":m.v<=30?"ouverte":"à moitié"):"Contrôle "+m.n)+'</span></div>';
+    return '<div><span>'+t+'</span><span>Note on</span><span>'+m.n+'</span><span>'+m.v+'</span><span class="'+(m.k?"ok":"warn")+'">'+(m.k?instName(m.k)+(m.raw&&m.raw!==m.k?" (pédale)":"")+" ✓":"Inconnue : à associer")+(m.dbl?" · double filtré":"")+(m.v<20?" · très doux":"")+'</span></div>'}).join("")
+    +(MON.length?'':'<p class="mute">Frappe un pad : tout ce que le module envoie s\'affiche ici.</p>')+'</div>';
+}
+function padsMon(){const e=$("pmon");if(e)e.innerHTML=padsMonHTML();const s=$("pstat");if(s)s.textContent=padsStat()}
+const padsStat=()=>"reçus "+MST.rx+" · reconnus "+(MST.rx-MST.unk)+" · inconnus "+MST.unk+" · doubles filtrés "+MST.dbl;
+function padsPed(){const g=$("pped");if(g)g.style.width=Math.round((hhPed||0)/127*100)+"%";const t=$("ppedt");if(t)t.textContent=hhPed===null?"pas de signal":hhPed+"/127"}
+function padsRender(){
+  const el=$("pads");if(!PS){el.hidden=true;return}
+  const N=PSTEPS.length,s=padsCur(),prog=Math.round(Math.min(PS.i,N)/N*100);
+  const ico={ok:"✓",warn:"!",skip:"–",todo:"○"};
+  const list='<div class="psteps">'+PSTEPS.map((x,i)=>{const r=PS.res[x[0]],st=i===PS.i&&!PS.done?"cur":r?r.st:"todo";
+    const ns=r?[...new Set(r.hits.map(h=>h.n))].join(" · "):"";
+    return '<button class="pst '+st+'" data-pgo="'+i+'"><span class="pi">'+(st==="cur"?"▶":ico[st])+'</span><span class="pn">'+x[1]+'</span><span class="pnn">'+ns+'</span></button>'}).join("")+'</div>';
+  let main="";
+  if(PS.done){
+    const warn=PSTEPS.filter(x=>(PS.res[x[0]]||{}).st==="warn"),skip=PSTEPS.filter(x=>!PS.res[x[0]]||PS.res[x[0]].st==="skip");
+    const soft=(PS.res.SOFT||{hits:[]}).hits.length;
+    main='<div class="card pmain"><div class="lab">Vérification terminée</div><h2 class="pbig">'+(warn.length?warn.length+" élément"+(warn.length>1?"s":"")+" à revoir":"Tout est bien reconnu !")+'</h2>'
+      +'<ul class="psum">'
+      +'<li>'+(PSTEPS.length-warn.length-skip.length)+' éléments reconnus du premier coup'+(skip.length?', '+skip.length+' passés ('+skip.map(x=>x[1]).join(", ")+')':'')+'.</li>'
+      +(warn.length?'<li>À revoir : '+warn.map(x=>x[1]).join(", ")+'. Touche-les dans la liste pour recommencer.</li>':'')
+      +'<li>Pédale du charley : '+(PS.ped==="ok"?'réglée (fermée vers '+root.hhCal.c+', ouverte vers '+root.hhCal.o+'). L\'appli s\'en sert maintenant pour savoir si le charley était ouvert.':PS.ped==="flat"?'le module envoie la pédale, mais la position change peu entre fermé et ouvert : je garde la note envoyée par le module.':'le module n\'envoie pas la position de la pédale : je me fie à la note qu\'il envoie (42 fermé, 46 ouvert).')+'</li>'
+      +'<li>Coups doux : '+soft+' reçus sur 6 joués.'+(soft<5?' Des murmures se perdent : monte SEN ou baisse THREH sur la caisse claire, dans le module.':' Parfait, même les notes fantômes arrivent.')+'</li></ul>'
+      +'<div class="prow"><button class="chip gold" id="pclose">Terminer</button><button class="chip" id="prestart">Tout recommencer</button></div></div>';
+  }else{
+    const r=PS.res[s[0]]||{hits:[]},by={};r.hits.forEach(h=>{(by[h.n]||(by[h.n]={n:h.n,raw:h.raw,v:[],ped:[]})).v.push(h.v);if(h.ped!==null&&h.ped!==undefined)by[h.n].ped.push(h.ped)});
+    const groups=Object.values(by);
+    let res="";
+    if(!groups.length)res='<div class="card pres wait">J\'attends tes coups…'+(s[0]==="HP"||s[0]==="HH"||s[0]==="HO"?' <span class="mute">Pédale : <b id="ppedt">'+(hhPed===null?"pas de signal":hhPed+"/127")+'</b></span>':'')+'</div>';
+    else res='<div class="card pres '+(r.st==="warn"?"warn":"ok")+'">'+groups.map(g=>{const good=g.raw&&POK[s[0]].includes(g.raw);
+      return '<div class="pg"><b>'+(good?"✓":"!")+' Note '+g.n+' · '+g.v.length+' coup'+(g.v.length>1?"s":"")+'</b> <span class="mute">force '+g.v.join(", ")+(g.ped.length?' · pédale '+g.ped.join(", "):'')+'</span><div>'
+        +(good?'C\'est bien : '+instName(g.raw)+'.':(g.raw?'Reconnue comme '+instName(g.raw)+', pas comme '+s[1].toLowerCase()+'.':'Cette note n\'est associée à rien.'))
+        +'</div>'+(good?'':'<div class="prow"><button class="chip gold" data-pas="'+g.n+':'+(PASSOC[s[0]]||s[0])+'">Associer '+g.n+' → '+s[1]+'</button><button class="chip" data-pas="'+g.n+':">Ignorer la note '+g.n+'</button>'+(MAP(g.n)!==GM[g.n]&&GM[g.n]?'<button class="chip" data-pas="'+g.n+':'+GM[g.n]+'">Remettre '+instName(GM[g.n])+'</button>':'')+'</div>')+'</div>'}).join("")
+      +(s[0]==="SOFT"?'<div class="mute">'+r.hits.length+' coups doux reçus sur 6.</div>':'')+'</div>';
+    main='<div class="card pmain"><div class="pkitbox" id="pkitbox"></div><div><div class="lab gold">Élément '+(PS.i+1)+' · '+s[1]+'</div><h2 class="pbig">'+s[2]+'</h2>'
+      +'<div class="prow"><button class="chip" id="pskip">Passer cet élément</button><button class="chip" id="pagain">Recommencer</button>'+(r.st==="ok"||r.st==="warn"?'<button class="chip gold" id="pnext">Suivant →</button>':'')+'</div></div></div>'+res;
+  }
+  el.innerHTML='<div class="phead"><button class="chip" id="pback">← Réglages</button><div><div class="lab">Ma batterie</div><div class="ptitle">Vérifier mes pads</div></div><span style="flex:1"></span>'
+    +'<div class="pbar"><i style="width:'+prog+'%"></i></div><span class="mute">'+Math.min(PS.i+1,N)+' / '+N+'</span></div>'
+    +'<div class="pbody"><div class="pcol">'+main+'<div class="card pmonc"><div class="pmh"><span class="lab">Moniteur MIDI · tout ce qui arrive</span><span class="mute" id="pstat">'+padsStat()+'</span></div><div id="pmon">'+padsMonHTML()+'</div></div></div>'+list+'</div>';
+  if(!PS.done){const kit=$("kit").cloneNode(true);kit.id="pkit";kit.removeAttribute("aria-label");kit.setAttribute("aria-hidden","true");$("pkitbox").appendChild(kit);
+    const want=new Set(s[3].map(k=>PAD[k]||k).concat(s[0]==="HP"||s[0]==="HO"||s[0]==="HH"?["HH"]:[]).concat(s[0]==="HP"?["HP"]:[]));
+    kit.querySelectorAll("[data-inst]").forEach(e=>{if(want.has(e.dataset.inst))e.classList.add("due");else e.style.opacity=".25"})}
+}
+$("pads").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("#pback")||t.closest("#pclose")){padsClose();return}
+  if(t.closest("#prestart")){padsOpen();return}
+  if(t.closest("#pskip")){padsNext();return}
+  if(t.closest("#pnext")){padsNext();return}
+  if(t.closest("#pagain")){const s=padsCur();if(s){delete PS.res[s[0]];padsRender()}return}
+  const g=t.closest("[data-pgo]");if(g){clearTimeout(PS.adv);PS.done=false;PS.i=+g.dataset.pgo;delete PS.res[PSTEPS[PS.i][0]];padsRender();return}
+  const a=t.closest("[data-pas]");if(a){const [n,k]=a.dataset.pas.split(":");padsAssoc(+n,k||"");return}
+});
+
+/* ---------- Aujourd'hui : séance du jour, autres façons de jouer, favoris, semaine ---------- */
+let progOpen=false,setSec="midi";
+const WD=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function favList(){const f=store.fav||{};return Object.keys(f).sort((a,b)=>f[b]-f[a]).map(id=>LESSONS.find(l=>l.id===id)).filter(l=>l&&!l.hide)}
+function planFav(min){
+  const ls=favList().slice(0,Math.max(1,Math.floor(min/2.5)));if(!ls.length)return [];
+  const each=Math.round(min*60/ls.length/5)*5;
+  return ls.map((l,i)=>{const k=starsOf(l)===3;return {kind:"learn",d:l.d,l,sec:each,goal:k?"clean":"front",stage:k?"all":null,n:"Favori "+(i+1)+"/"+ls.length,
+    why:k?"Acquis : "+NEED()+" boucles propres d'affilée, puis le suivant.":"Là où tu en étais, étape par étape."}});
+}
+function weekDays(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+  const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  out.push({m:Math.round((store.days[k]||0)/60),l:"DLMMJVS"[d.getDay()],today:i===0})}return out}
+function progEditHTML(){
+  const P=PROG();let h='<div class="card pedit"><div class="ph"><h3>Mon programme</h3><button class="chip gold" data-progopen="0">OK</button></div>';
+  if(!store.prog&&!store.kid)h+='<p class="note hi">Règle ton programme : ton niveau, le temps que tu as, ce que tu veux privilégier. Tu peux changer à tout moment.</p>';
+  h+='<div class="pgrid">';
+  if(!store.kid)h+='<div><div class="plab">Niveau</div>'+chips("lvl",[1,2,3,4].map(i=>[i,LVN[i]]),P.lvl)+'<p class="lvd">'+LVD[P.lvl]+'</p></div>';
+  h+='<div><div class="plab">Durée</div>'+chips("min",(store.kid?[5,10,15]:[5,10,15,20,30]).map(m=>[m,m+" min"]),P.min)+'</div>';
+  if(!store.kid){h+='<div><div class="plab">Priorité</div>'+chips("focus",Object.keys(FOCUS).filter(x=>!off(x)).map(x=>[x,FOCUS[x]]),P.focus)+'</div>';
+    h+='<div><div class="plab">Au programme</div><div class="sub">'+Object.keys(DOMS).map(d=>'<button class="chip" data-prog="off:'+d+'" aria-pressed="'+!off(d)+'">'+DOMS[d]+(off(d)?" : retiré":"")+'</button>').join("")+'</div>'
+      +'<p class="lvd">Touche un domaine pour le retirer de tes séances ou l\'y remettre.'+(Object.keys(store.skip||{}).length?' <button class="chip" id="unskip">Remettre les '+Object.keys(store.skip).length+' exercices passés</button>':'')+'</p></div>'}
+  return h+'</div></div>';
+}
+function sessionHTML(){
+  const P=PROG(),b=planSession(),tot=b.reduce((a,x)=>a+x.sec,0),st=streak(),fl=favList();
+  let h="";
+  if(store.last&&store.last.d===today()){
+    const L=store.last,n=Object.values(store.sr).filter(x=>x.due<=plus(1)).length;
+    h+='<div class="card recap"><h3>Bilan de la séance · '+L.min+' min jouées</h3>'
+      +(L.lines.length?'<ul>'+L.lines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>Rien de validé cette fois : c\'est normal sur du neuf. Reprends au même tempo demain.</p>')
+      +'<p class="nx">Demain : '+n+' révision'+(n>1?"s":"")+' prévue'+(n>1?"s":"")+'. C\'est en dormant que le geste se fixe.</p></div>';
+  }
+  const open=progOpen||(!store.prog&&!store.kid);
+  h+='<div class="today"><div class="tmain">';
+  if(open)h+=progEditHTML();
+  h+='<div class="card hero"><div class="hh"><div><div class="lab">'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour · "+WD[new Date().getDay()])+'</div><div class="ht">'+Math.round(tot/60)+' minutes pour toi</div></div>'
+    +'<div class="hchips">'+(store.kid?'':'<span class="chip">'+LVN[P.lvl]+'</span>')+'<span class="chip">'+P.min+' min</span>'+(store.kid?'':'<span class="chip">'+FOCUS[P.focus]+'</span>')
+    +'<button class="chip pen" data-progopen="'+(open?0:1)+'">✎ Mon programme</button></div></div>'
+    +'<div class="list">'+b.map(x=>'<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="k">'+esc(x.n)+'</span><span class="t">'+(x.kind==="review"?esc(x.items.map(i=>TT(i.l)).join(", ")):TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>').join("")+'</div>'
+    +'<button class="go" id="sstart">▶ Commencer la séance</button></div>';
+  const tile=(id,ic,t,d,cls,dis)=>'<button class="tile4'+(cls?" "+cls:"")+'" id="'+id+'"'+(dis?' disabled':'')+'><span class="ic">'+ic+'</span><span class="tt">'+t+'</span><span class="td">'+d+'</span></button>';
+  const ch=pickChain(P.min<=5?2:P.min<=10?3:4);
+  h+='<div class="lab tl">Autres façons de jouer</div><div class="tiles4">'
+    +tile("sexpress","⚡","Express 5 min","Tout de suite, sans réfléchir.")
+    +tile("schain","🧩","Mode rythmes",ch.length+" rythmes, élément par élément, puis enchaînés : "+ch.map(TT).join(", ")+".")
+    +tile("sfav","♥","Séance favoris",fl.length?Math.min(fl.length,Math.max(1,Math.floor(P.min/2.5)))+" favori"+(fl.length>1?"s":"")+", "+P.min+" min.":"Ajoute des favoris avec le cœur ♡ à côté d'un titre.","fav",!fl.length)
+    +tile("sgame","🎮","Pluie de notes","Le jeu, avec ou sans musique.")+'</div>';
+  h+='</div><div class="tside">';
+  h+='<div class="card favc"><div class="ch"><span class="lab">♥ Mes favoris</span><span class="mute">'+fl.length+'</span></div>'
+    +(fl.length?'<div class="list">'+fl.map(l=>'<button class="item" data-id="'+l.id+'" aria-current="false"><span class="num fav">♥</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'+GG(l.g)+' · départ '+B0(l)+' bpm</span></span><span class="ok">'+starTxt(starsOf(l))+'</span></button>').join("")+'</div>'
+      +'<button class="go alt favgo" id="sfav2">♥ Séance favoris · '+P.min+' min</button>'
+      :'<p class="mute">Un exercice te plaît ? Touche le cœur ♡ à côté de son titre, ou dis « favori ». Il apparaîtra ici.</p>')+'</div>';
+  const wd=weekDays(),wm=wd.reduce((a,d)=>a+d.m,0);
+  h+='<div class="card weekc"><span class="lab">Ta semaine</span><div class="wk">'+wd.map(d=>'<div><i class="'+(d.m>=10?"full":d.m?"part":"")+(d.today?" now":"")+'" title="'+d.m+' min"></i><span>'+d.l+'</span></div>').join("")+'</div>'
+    +'<p class="wsum">'+(st>1?'🔥 '+st+' jours de suite · ':'')+wm+' min cette semaine</p>'+domsHTML()+'</div>';
+  return h+'</div></div>';
+}
+/* ---------- Réglages : un menu à gauche, le détail à droite ---------- */
+function settingsHTML(){
+  const on=v=>' aria-pressed="'+!!v+'"';
+  const SEC=[["midi","🥁","Ma batterie"],["cal","🎧","Décalage du son"],["tempo","⏱️","Tempo"],["play","🔊","Pendant le jeu"],["voice","🎙️","Voix"],["prof","👤","Profils"]];
+  let d="";
+  if(setSec==="midi"){
+    const last=MON.find(m=>m.kind==="on"),hc=root.hhCal,mm=Object.keys(root.mmap||{});
+    d+='<div class="card sline"><i class="led'+(midiOn?" on":"")+'"></i><div style="flex:1"><b>'+(midiOn?"Batterie branchée":"Aucune batterie détectée")+'</b><div class="mute">'+(midiOn?(last?'Dernière note : '+last.n+' ('+instName(last.k)+', force '+last.v+')':'Frappe un pad pour vérifier.'):'Branche le câble USB du module, puis touche « Rechercher ».')+'</div></div><button class="chip" data-set="midi">Rechercher à nouveau</button></div>'
+      +'<div class="card padsc"><div><div class="ptl">Vérifier mes pads</div><p>Je te fais frapper chaque élément, un par un : je regarde quelle note MIDI arrive, avec quelle force, et on corrige les associations s\'il le faut. Je règle aussi la pédale du charley. Compte 3 minutes.</p><p class="mute">Dernière vérification : '+(root.padsChecked?root.padsChecked.split("-").reverse().join("/"):"jamais")+' · '+PSTEPS.length+' éléments</p></div><button class="go small" id="padsgo">Commencer →</button></div>'
+      +'<div class="sgrid"><div class="card"><div class="lab">Charley</div><h3>Ouvert ou fermé : suivre la pédale</h3>'
+      +'<p class="mute">'+(hc?'Réglée : fermée vers '+hc.c+', ouverte vers '+hc.o+'. En automatique, la position de la pédale décide si le coup est ouvert ou fermé.':'Pas encore réglé : lance « Vérifier mes pads ». En attendant, je me fie à la note envoyée par le module.')+'</p>'
+      +'<p class="btns"><button class="chip'+(hc&&root.hhMode!=="note"?" gold":"")+'" data-hh="auto"'+(hc?'':' disabled')+'>Automatique</button><button class="chip'+(!hc||root.hhMode==="note"?" gold":"")+'" data-hh="note">Note seule</button></p>'
+      +'<div class="mute" style="margin-top:10px">Pédale maintenant : <b id="hhgt">'+(hhPed===null?"pas de signal":hhPed+"/127")+'</b></div><div class="gauge"><i id="hhg" style="width:'+Math.round((hhPed||0)/127*100)+'%"></i></div></div>'
+      +'<div class="card"><div class="lab">Associations perso</div><h3>Notes rebranchées à la main</h3>'
+      +(mm.length?mm.map(n=>'<div class="assoc"><code>'+n+'</code><span>→</span><b>'+(root.mmap[n]?instName(root.mmap[n]):"ignorée")+'</b><button data-unmap="'+n+'" aria-label="Retirer">✕</button></div>').join(""):'<p class="mute">Aucune pour l\'instant. « Vérifier mes pads » te proposera d\'en ajouter si une note n\'est pas reconnue.</p>')
+      +'<div class="lab" style="margin-top:14px">Test rapide</div><div class="mlog" id="mlog">'+mlogHTML()+'</div></div></div>'
+      +'<details class="card"><summary>Conseils de sensibilité du module (SEN, THREH, XTALK, RETR)</summary><ul><li><b>Coups doux absents</b> (notes fantômes) : monte SEN ou baisse THREH.</li><li><b>Un coup disparaît quand tu frappes deux pads ensemble</b> (charley et caisse claire sur 2 et 4) : baisse XTALK sur ces deux pads.</li><li><b>Coups rapides qui sautent</b> (doubles croches) : baisse RETR.</li><li><b>Un pad déclenche tout seul ou en double</b> : fais l\'inverse, petit à petit.</li></ul><p class="mute">Menu SENSITIVITY du module, pad par pad, puis SAVE.</p></details>';
+  }
+  if(setSec==="cal"){const L=ac?Math.round(lat()*1000):null,set=root.calDone||root.cal;
+    d+='<div class="card"><div class="lab">Décalage du son</div><p class="big">'+(set?msTxt(cal()):"Pas encore réglé")+'</p><p>Le son de la tablette arrive dans ton casque avec un peu de retard, surtout en Bluetooth. Ce réglage mesure ce retard pour que tes coups soient jugés juste. Refais-le si tu changes de casque ou de branchement.</p>'
+     +'<p class="btns"><button class="chip gold" id="calbtn">Mesurer le décalage</button><button class="chip" data-cal="-10">−10 ms</button><button class="chip" data-cal="10">+10 ms</button><button class="chip" data-cal="0">Remettre à zéro</button></p>'
+     +'<p class="mute">À la main : si l\'appli te dit souvent trop tard alors que tu te sens en place, ajoute 10 ms ; souvent trop tôt, retire 10 ms.'+(L!==null?' Retard annoncé par la tablette elle-même : '+L+' ms (déjà compté).':'')+'</p></div>'}
+  if(setSec==="tempo"){const AUTO=[["Fixe","Le tempo ne bouge que si tu le changes (boutons − et +, ou ta voix)."],["Monte seulement","Le tempo monte quand tes boucles sont propres. Il ne redescend jamais tout seul."],["Monte et descend","Le tempo monte quand c'est propre et redescend si ça coince plusieurs boucles de suite."]];
+    d+='<div class="card"><div class="lab">Tempo automatique</div><p class="btns">'+AUTO.map((a,i)=>'<button class="chip'+(opt.auto===i?" gold":"")+'" data-auto="'+i+'"'+on(opt.auto===i)+'>'+a[0]+'</button>').join("")+'</p><p>'+AUTO[opt.auto][1]+'</p><p class="mute">Les boutons − et + changent le tempo de 5 ; maintenus, ils défilent vite. À la voix : « accélère », « ralentis », « tempo 90 ».</p></div>'}
+  if(setSec==="play")d+='<div class="card"><div class="lab">Pendant le jeu</div><p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p><p class="mute">Le décompte joue une mesure de clics avant de commencer. Les mots changent les noms des éléments (charley / hi-hat…).</p></div>';
+  if(setSec==="voice")d+='<div class="card"><div class="lab">Commande vocale</div><p class="btns"><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button></p><p>Activée d\'office au début d\'une séance. Tu peux dire :</p><div class="vgrid">'
+    +[["accélère · ralentis","± 5 bpm (« beaucoup » : ± 10)"],["tempo 90","tempo précis"],["pause · joue","arrêter, reprendre"],["suivant","bloc suivant"],["je le sais déjà","passer un exercice trop facile"],["favori","ajouter aux favoris"],["séance favoris","lancer tes favoris"],["mode rythmes","séance élément par élément"],["pluie de notes","le jeu"],["stop","retour au menu"],["éteins la tablette","éteindre l'écran"]].map(x=>'<div><b>« '+x[0]+' »</b><span>'+x[1]+'</span></div>').join("")+'</div></div>';
+  if(setSec==="prof")d+='<div class="card"><div class="lab">Profils</div><p>Chaque personne a son profil : ses étoiles, son programme, ses favoris. Un profil « enfant » s\'ouvre sur l\'aventure de Boum.</p><p class="btns"><button class="chip gold" data-set="prof">Gérer les profils</button></p></div>';
+  return '<div class="setw"><nav class="setnav">'+SEC.map(s=>'<button data-sec="'+s[0]+'"'+(setSec===s[0]?' class="on"':'')+'><span>'+s[1]+'</span>'+s[2]+'</button>').join("")+'</nav><div class="setd">'+d+'</div></div>';
+}
+
 /* ---------- Commandes ---------- */
 $("play").onclick=()=>playing?stop():start();
 $("tempo").oninput=e=>setBpm(+e.target.value);
@@ -2372,6 +2623,7 @@ function vCmd(t){
   if(/\bpause\b/.test(t))return {pause:1};
   if(/\b(stop|stoppe|stopper|stopp?ez|arrete|arreter|arretez|on arrete|termine|fini)\b/.test(t))return {stop:1};
   if(/mode rythme/.test(t))return {chain:1};
+  if(/seance (des |de mes |mes )?favori/.test(t))return {favsess:1};
   if(/(enleve|retire|supprime|efface|remove).*(favori|favorite)/.test(t))return {fav:-1};
   if(/(favori|favorite|coup de coeur)/.test(t))return {fav:1};
   if(/(pluie de notes|\bjeu\b|on joue au)/.test(t))return {game:1};
@@ -2394,6 +2646,7 @@ function doCmd(c){
   if(c.pause){if(gameS&&gameS.on){gHalt();gView="sel";renderGame()}if(playing)stop();return}
   if(c.stop||c.off){toMenu();if(c.off)setTimeout(()=>{if(window.AndroidPower)AndroidPower.sleep();else toast("Éteindre l'écran : seulement dans l'appli Android")},c.stop?0:1200);return}
   if(c.chain){startSession(false,true);return}
+  if(c.favsess){startSession(false,false,true);return}
   if(c.fav){setFav(c.fav>0);return}
   if(c.game){openGame();return}
   if(!$("game").hidden){if(c.play&&gView!=="play"&&gLast)gStart(gLast);return}
@@ -2467,7 +2720,7 @@ $("midi").onclick=async()=>{
   if(!navigator.requestMIDIAccess){$("verdict").textContent=no;return}
   try{
     const acc=await navigator.requestMIDIAccess();
-    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data;if((d[0]&0xF0)===0x90&&d[2]>0){logMidi(d[1],d[2]);if(GM[d[1]])input(GM[d[1]],m.timeStamp,false,0,true);else unknown(d[1])}}});
+    const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data,c=d[0]&0xF0;if(c===0x90&&d[2]>0)midiNote(d[1],d[2],m.timeStamp);else if(c===0xB0)nativeCC(d[1],d[2])}});
       midiOn=n>0;setTimeout(refreshSet,0);b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
@@ -2477,8 +2730,7 @@ const unknown=n=>{$("mlabel").textContent="note MIDI "+n+" non reconnue"};
 /* Moniteur : les dernières notes reçues du module, avec leur force. */
 const MLOG=[];
 const mlogHTML=()=>MLOG.length?MLOG.map(m=>'<div><span>'+(m.k?NAMES[m.k]||m.k:"inconnue")+'</span><span>note '+m.n+'</span><span class="vb"><i style="width:'+Math.round(m.v/127*100)+'%"></i></span><span>'+m.v+'</span></div>').join(""):'<p>Frappe un pad : chaque note reçue s\'affiche ici, avec sa force (0 à 127).</p>';
-function logMidi(n,v){MLOG.unshift({n,v,k:GM[n]});if(MLOG.length>8)MLOG.length=8;const el=$("mlog");if(el)el.innerHTML=mlogHTML()}
-window.nativeMidi=(note,vel,age)=>{logMidi(note,vel);if(GM[note])input(GM[note],performance.now()-age,false,0,true);else unknown(note)};
+function logMidi(n,v,k){MLOG.unshift({n,v,k:k===undefined?MAP(n):k});if(MLOG.length>8)MLOG.length=8;const el=$("mlog");if(el)el.innerHTML=mlogHTML()}
 window.nativeMidiState=n=>{midiOn=n>0;setTimeout(refreshSet,0);const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
@@ -2548,13 +2800,14 @@ function planChain(min){
     b.push({kind:"mix",l:mx,sec:mixSec,goal:"clean",stage:"all",n:"Enchaînement",why:"Les rythmes à la suite, une mesure chacun. Puis sans l'appli, puis à trous."})}
   return b;
 }
-function startSession(express,chain){
+function startSession(express,chain,fav){
   keepProg();if(sess&&!sess.end)quitSession();
-  sess={blocks:chain?planChain(PROG().min):planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain};
+  if(fav&&!favList().length){toast("Pas encore de favori : touche le cœur ♡ à côté d'un titre");return}
+  sess={blocks:fav?planFav(PROG().min):chain?planChain(PROG().min):planSession(express?{min:5}:null),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain,fav};
   $("profiles").hidden=true;$("library").hidden=true;
   if(store.voice!==false&&!voiceOn)voiceStart();
   sessBlock(0,true);
-  toast((chain?"Mode rythmes : "+sess.blocks.filter(b=>b.goal==="build").map(b=>TT(b.l)).join(", "):express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
+  toast((fav?"Séance favoris : "+sess.blocks.map(b=>TT(b.l)).join(", "):chain?"Mode rythmes : "+sess.blocks.filter(b=>b.goal==="build").map(b=>TT(b.l)).join(", "):express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
 }
 $("express").onclick=()=>startSession(true);
 $("fav").onclick=()=>setFav();
@@ -2581,10 +2834,17 @@ $("panel").addEventListener("click",e=>{
   if(e.target.id==="unskip"){store.skip={};save();renderPanel();toast("Les exercices passés reviennent dans le programme");return}
   const it=e.target.closest(".item");
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
-  if(e.target.id==="sstart"){startSession(false);return}
-  if(e.target.id==="sexpress"){startSession(true);return}
-  if(e.target.id==="schain"){startSession(false,true);return}
-  if(e.target.id==="sgame"){openGame();return}
+  const bid=(e.target.closest("button")||{}).id;
+  if(bid==="sstart"){startSession(false);return}
+  if(bid==="sexpress"){startSession(true);return}
+  if(bid==="schain"){startSession(false,true);return}
+  if(bid==="sfav"||bid==="sfav2"){startSession(false,false,true);return}
+  if(bid==="sgame"){openGame();return}
+  if(bid==="padsgo"){padsOpen();return}
+  const po=e.target.closest("[data-progopen]");if(po){progOpen=po.dataset.progopen==="1";if(!progOpen)keepProg();renderPanel();return}
+  const sc_=e.target.closest("[data-sec]");if(sc_){setSec=sc_.dataset.sec;renderPanel();return}
+  const hh=e.target.closest("[data-hh]");if(hh&&!hh.disabled){root.hhMode=hh.dataset.hh;save();renderPanel();return}
+  const um=e.target.closest("[data-unmap]");if(um){delete root.mmap[um.dataset.unmap];save();renderPanel();toast("Association retirée");return}
   const cb=e.target.closest("[data-cal]");if(cb){root.cal=cb.dataset.cal==="0"?0:clampCal(cal()+cb.dataset.cal/1000);root.calDone=true;save();renderPanel();toast("Décalage : "+msTxt(root.cal));return}
   if(e.target.id==="calbtn"){startCal(true);return}
   const gt=e.target.closest("[data-gotab]");if(gt){tab=gt.dataset.gotab;renderPanel();return}
@@ -2592,6 +2852,7 @@ $("panel").addEventListener("click",e=>{
   const so=e.target.closest("[data-set]");if(so){const k=so.dataset.set;
     if(k==="click"||k==="count")$(k==="click"?"oClick":"oCount").click();
     else if(k==="voice")$("voice").click();else if(k==="midi")$("midi").click();else if(k==="lang")$("lang").click();
+    else if(k==="prof"){$("library").hidden=true;$("who").click();return}
     renderPanel();return}
   const bs=e.target.closest("[data-base]");if(bs){baseIdx=+bs.dataset.base;renderPanel();return}
   if(e.target.id==="reset"){

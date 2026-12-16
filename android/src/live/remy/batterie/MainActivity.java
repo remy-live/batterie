@@ -117,9 +117,11 @@ public class MainActivity extends Activity {
         main.post(new Js("window.nativeMidiState&&nativeMidiState(" + open.size() + ")", 0));
     }
 
-    /** Lit le flux MIDI et ne garde que les débuts de note. */
+    /** Lit le flux MIDI : les débuts de note, et les contrôleurs quand leur valeur change. */
     private class Hits extends MidiReceiver {
         private int status = 0;
+        private final int[] cc = new int[128];
+        { java.util.Arrays.fill(cc, -1); }
         @Override public void onSend(byte[] d, int off, int count, long stamp) {
             int i = off, end = off + count;
             while (i < end) {
@@ -133,6 +135,10 @@ public class MainActivity extends Activity {
                 if (cmd == 0x90) {
                     int vel = d[i + 1] & 0xff;
                     if (vel > 0) main.post(new Js("window.nativeMidi&&nativeMidi(" + b + "," + vel + ",", stamp));
+                }
+                else if (cmd == 0xb0) {   // contrôleurs : la pédale du charley (CC4) dit s'il est ouvert
+                    int val = d[i + 1] & 0xff;
+                    if (cc[b] != val) { cc[b] = val; main.post(new Js("window.nativeCC&&nativeCC(" + b + "," + val + ")", 0)); }
                 }
                 i += need;
             }
