@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Batterie Pas à Pas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Idée : le kit vu du tabouret. Noir caoutchouc, peaux blanches, fûts rouge-orangé.
    Un seul écran, sans défilement : barre du haut, zone de jeu qui se compresse, transport en bas.
@@ -120,9 +120,13 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #gcv{width:100%;height:100%;display:block;touch-action:none;border-radius:12px}
 #gkit{width:100%;height:auto;display:block}
 #gkit .cym{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}#gkit .head{fill:var(--ink);stroke:var(--shell);stroke-width:5}#gkit .ped{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
+#kkit .cym{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}#kkit .head{fill:var(--ink);stroke:var(--shell);stroke-width:5}#kkit .ped{fill:#2b2724;stroke:#5a514a;stroke-width:1.5}
 #gkit .glow{fill:var(--shell);opacity:0;pointer-events:none}#gkit .cymglow{fill:var(--brass)}
+#kkit .glow{fill:var(--shell);opacity:0;pointer-events:none}#kkit .cymglow{fill:var(--brass)}
 #gkit g.due .glow{opacity:.55;fill:var(--brass)}
+#kkit g.due .glow{opacity:.55;fill:var(--brass)}
 #gkit text{font-family:var(--body);font-size:9.5px;font-weight:600;fill:var(--mute);text-anchor:middle}#gkit text.on{fill:#141211}
+#kkit text{font-family:var(--body);font-size:9.5px;font-weight:600;fill:var(--mute);text-anchor:middle}#kkit text.on{fill:#141211}
 #gcount{display:flex;align-items:baseline;gap:7px;font-family:var(--display);font-weight:800;color:#6b625a;flex-wrap:wrap;margin-top:6px}
 #gcount b{font-size:34px}#gcount span{font-size:22px}#gcount .on{color:var(--brass);font-size:52px}
 #game .gsecb{font-weight:700;font-size:17px;margin:4px 0}
@@ -189,6 +193,98 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #game .gser{display:flex;align-items:center;gap:8px}#gflm{transition:font-size .2s;line-height:1}
 #gmul{font-family:var(--display);font-weight:800;font-size:30px;border-radius:10px;padding:0 8px}#gmul.m2{background:#4f9dff;color:#fff}#gmul.m3{background:#c58cff;color:#141211}#gmul.m4{background:#ff6b3d;color:#141211;animation:gbob .4s infinite}
 @media (max-width:760px){#game .gtop .gmasc{width:56px;height:56px}#game .gpill{padding:6px 10px}#game .gpill b{font-size:22px}#game .gendh .gmasc{width:80px;height:80px}}
+
+/* ---------- Mode enfants ---------- */
+.boum{position:relative;display:inline-block;width:1em;height:1em;flex:none;line-height:0}
+.boum svg{width:100%;height:100%;display:block;overflow:visible}
+.boum .ms1{transform-origin:30px 8px;animation:gst1 .9s ease-in-out infinite}.boum .ms2{transform-origin:92px 8px;animation:gst2 .9s ease-in-out infinite .45s}
+.boum .mb{animation:gbob .9s ease-in-out infinite}
+.boum .mo-w,.boum .mo-s,.boum .ej{display:none}
+.boum.wow .mo-h,.boum.oups .mo-h{display:none}.boum.wow .mo-w{display:inline}.boum.oups .mo-s{display:inline}
+.boum.dance .eo{display:none}.boum.dance .ej{display:inline}
+.boum.dance svg{animation:kdance .45s ease-in-out infinite}.boum.oups svg{animation:koups .35s ease-in-out 2}
+.boum .khat{position:absolute;left:50%;top:-.3em;transform:translateX(-50%) rotate(-8deg);font-size:.46em;line-height:1;pointer-events:none}
+@keyframes kdance{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-8%)}}
+@keyframes koups{0%,100%{transform:translateX(0)}30%{transform:translateX(-6%)}70%{transform:translateX(6%)}}
+#game .gmasc{font-size:74px}#game .gendh .gmasc{font-size:110px}
+#game .gboum{display:flex;align-items:center;gap:10px;font-size:64px;background:#2a2340}
+#game .gboum .kbub{font-family:"Fredoka",var(--body);font-size:15px;line-height:1.25;background:#fff;color:#2b2560;border-radius:14px;padding:8px 10px}
+#kids{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;background:#bfeaff;color:#2b2560;font-family:"Fredoka","Baloo 2",var(--body);overflow:hidden}
+#kids button{font-family:inherit;color:inherit}
+#kids .ktop{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;box-shadow:0 3px 0 #0001;flex:none;flex-wrap:wrap}
+#kids .kname{font-weight:700;font-size:22px}
+#kids .kpill{display:inline-flex;align-items:center;gap:6px;background:#f1f4ff;border:2px solid #e2e7fb;border-radius:999px;padding:4px 12px;font-size:20px;line-height:1.2}
+#kids .kpill b{font-weight:700;font-size:20px}#kids .kpill.hot{background:#fff0e3;border-color:#ffc59a;color:#d4560e}#kids .kpill.gold{background:#fff6d6;border-color:#f6d66b;color:#9a6a00}
+#kids .kpar{opacity:.6}
+#kids .kguide{display:flex;align-items:center;gap:12px;padding:16px 16px 8px;flex:none;font-size:70px;background:linear-gradient(#fff,#ffffff00)}
+.kbub{position:relative;font-size:18px;line-height:1.3;background:#fff;border:3px solid #2b2560;border-radius:20px;padding:10px 14px;font-weight:500;max-width:760px;box-shadow:0 4px 0 #2b256022;color:#2b2560;font-family:"Fredoka",var(--body)}
+#kids .kguide .kbub::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid #2b2560;border-left:0}
+.kbub.kin{animation:kpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kpop{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+#kids .kbody{flex:1;overflow:auto;min-height:0;scroll-behavior:smooth}
+#kids .knav{display:flex;background:#fff;flex:none;box-shadow:0 -3px 0 #0001;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+#kids .knav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;font-size:14px;font-weight:600;padding:6px 2px;border-radius:14px;color:#6b6699}
+#kids .knav button span{font-size:28px;line-height:1.15}#kids .knav button.on{background:#e9e6ff;color:#2b2560}
+#kids .kworld{position:relative;padding:10px 0 30px}
+#kids .kwt{position:sticky;top:6px;z-index:3;margin:0 auto;max-width:560px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:8px 16px;box-shadow:0 5px 0 #0002;font-weight:700;font-size:22px;width:calc(100% - 32px)}
+#kids .kwt small{display:block;font-size:14px;color:#8a85b5;font-weight:600}#kids .kwe{font-size:38px}#kids .kwn{margin-left:auto;font-size:18px;background:#e9e6ff;border-radius:999px;padding:2px 10px}
+#kids .kpath{position:relative;max-width:640px;margin:10px auto 0}
+#kids .kpath svg{position:absolute;inset:0;width:100%;height:100%}
+#kids .kdeco{position:absolute;font-size:38px;opacity:.85;transform:translate(-50%,-50%);pointer-events:none}
+#kids .knw{position:absolute;transform:translate(-50%,-42px);display:flex;flex-direction:column;align-items:center;width:150px}
+#kids .kn{width:84px;height:84px;border-radius:50%;font-size:40px;background:#ffcf3f;box-shadow:0 7px 0 #d39a00,0 10px 14px #0003;border:4px solid #fff;display:grid;place-items:center;transition:transform .1s}
+#kids .kn:active{transform:translateY(5px);box-shadow:0 2px 0 #d39a00}
+#kids .kn.done{background:#7ad35b;box-shadow:0 7px 0 #3f9a2a,0 10px 14px #0003}
+#kids .kn.boss{width:100px;height:100px;font-size:48px;background:#ff6fa8;box-shadow:0 7px 0 #c73c74,0 10px 14px #0003}#kids .kn.boss.done{background:#b06bff;box-shadow:0 7px 0 #7a35c9}
+#kids .kn.chest{background:#ffb347;box-shadow:0 7px 0 #c7781a}
+#kids .kn.lock{background:#d9d6ea;box-shadow:0 7px 0 #a9a5c4;font-size:30px}
+#kids .kn.cur{animation:kjump 1.1s ease-in-out infinite;outline:6px solid #fff8;outline-offset:6px}
+@keyframes kjump{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px)}60%{transform:translateY(0) scale(1.06,.94)}}
+#kids .kst{font-size:20px;color:#ffb300;letter-spacing:1px;margin-top:8px;text-shadow:0 2px 0 #fff}#kids .kst i{font-style:normal;color:#0002;text-shadow:none}
+#kids .kst.big{font-size:28px;display:block}
+#kids .kl{font-size:14.5px;font-weight:600;background:#ffffffd9;border-radius:10px;padding:1px 8px;text-align:center;line-height:1.2;margin-top:2px}
+#kids .w2 .kl{background:#ffffffe6}
+#kids .khere{position:absolute;top:6px;font-size:64px}#kids .khere.l{right:calc(100% - 20px)}#kids .khere.r{left:calc(100% - 20px)}
+#kids .kend{text-align:center;font-size:18px;color:#6b6699;padding:20px}
+#kids .kpage{max-width:980px;margin:0 auto;padding:14px 16px 30px}
+#kids .kh{font-size:26px;margin:18px 0 2px}#kids .ksub{margin:0 0 10px;color:#6b6699;font-size:16px}
+#kids .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+#kids .kcard{background:#fff;border-radius:22px;padding:14px;box-shadow:0 5px 0 #0001;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:3px solid transparent}
+#kids .kcard b{font-size:19px}#kids .kcard small{color:#8a85b5;font-size:14px}#kids .kcard p{margin:0;font-size:14.5px;color:#57528a}
+#kids .kbigic{font-size:48px;line-height:1.1}
+#kids .klv,#kids .kpurse{flex-direction:row;text-align:left;align-items:center;gap:16px}#kids .klv b,#kids .kpurse b{display:block;font-size:24px}#kids .klv small,#kids .kpurse small{display:block}
+#kids .kbar{height:14px;border-radius:7px;background:#ece9fb;width:100%;overflow:hidden;margin:4px 0}#kids .kbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#7b5cff,#b48cff)}
+#kids .kpips{display:flex;gap:5px}#kids .kpips i{width:16px;height:16px;border-radius:50%;background:#ece9fb}#kids .kpips i.on{background:#ffb300;box-shadow:0 2px 0 #c78400}
+#kids .kit{cursor:pointer}#kids .kit.on{border-color:#7b5cff}
+#kids .ktag{font-size:15px;font-weight:700;border-radius:999px;padding:2px 12px;background:#e9e6ff}#kids .ktag.ok{background:#dff6d6;color:#2f7a1c}#kids .ktag.gold{background:#fff1bf;color:#8a5d00}
+#kids .kcnt{font-size:16px;background:#e9e6ff;border-radius:999px;padding:0 8px}
+#kids .kstk:not(.on){opacity:.55;border:3px dashed #d0cbee;box-shadow:none}#kids .kstk.on{border-color:#ffcf3f}
+.kbtn{font-family:"Fredoka",var(--body);font-weight:700;font-size:24px;background:#58cc02;color:#fff!important;border-radius:20px;padding:12px 26px;box-shadow:0 6px 0 #3e9a00}
+.kbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #3e9a00}.kbtn.small{font-size:16px;padding:8px 14px;border-radius:14px;box-shadow:0 4px 0 #3e9a00}
+.kbtn.ghost{background:#fff;color:#2b2560!important;box-shadow:0 6px 0 #c9c4ea;border:3px solid #c9c4ea}
+#kmodal{position:absolute;inset:0;background:#1b1640aa;display:grid;place-items:center;z-index:10;padding:14px}
+#kids .ksheet{position:relative;background:#fff;border-radius:28px;padding:18px 20px;width:min(900px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 0 #0003;animation:kpop .3s cubic-bezier(.3,1.6,.5,1)}
+#kids .kx{position:absolute;right:14px;top:12px;width:46px;height:46px;border-radius:50%;background:#f1f4ff;font-size:20px}
+#kids .kshh{display:flex;align-items:center;gap:14px}#kids .kshh b{display:block;font-size:30px;line-height:1.1}#kids .kshh small{color:#8a85b5;font-size:15px}
+#kids .kshb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-top:10px;align-items:center}
+#kids .kkitbox{background:#2a2340;border-radius:20px;padding:10px}#kkit{width:100%;height:auto;display:block}
+#kids .kshr{display:flex;flex-direction:column;gap:10px}
+#kids .klanes{display:flex;flex-wrap:wrap;gap:6px}#kids .klanes span{border-radius:999px;padding:4px 12px;font-weight:600;font-size:16px}
+#kids .klab{font-weight:600;color:#6b6699;font-size:15px}
+#kids .kbons{display:flex;gap:8px;flex-wrap:wrap}
+#kids .kbo{display:flex;flex-direction:column;align-items:center;gap:0;background:#f1f4ff;border:3px solid #e2e7fb;border-radius:16px;padding:6px 10px;font-weight:600;font-size:14px;min-width:92px}
+#kids .kbo span{font-size:30px}#kids .kbo small{color:#8a85b5}#kids .kbo.on{background:#e7ffd9;border-color:#58cc02;transform:translateY(-3px)}#kids .kbo[disabled]{opacity:.4}
+#kids .krow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}#kids .krow .kbtn:last-child{flex:1}
+#kids .kchest{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:min(520px,100%)}#kids .kchest b{font-size:28px}
+#kids .kcbox{font-size:130px;line-height:1.1;cursor:pointer;animation:kjump 1.4s ease-in-out infinite}
+#kids .kcbox.shake{animation:kshake .15s linear infinite}#kids .kcbox.open{animation:kpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#kids .kgot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}#kids .kgot span{background:#fff6d6;border:3px solid #f6d66b;border-radius:16px;padding:8px 14px;font-size:22px;font-weight:700;animation:kpop .4s cubic-bezier(.3,1.6,.5,1) both}
+#game .kend2{display:flex;flex-direction:column;gap:10px;width:100%}
+#game .kend2 .kbub{text-align:left}#game .gpill.kp .gem{filter:none;opacity:1}#game .gpill.kp b{color:#ffd24d}
+@media (max-width:760px){#kids .kguide{font-size:54px}.kbub{font-size:16px}#kids .kpill{font-size:16px;padding:3px 8px}#kids .kpill b{font-size:16px}#kids .kname{font-size:18px}
+ #kids .kshb{grid-template-columns:1fr}#kids .knw{width:120px}#kids .kn{width:72px;height:72px;font-size:34px}#kids .kn.boss{width:86px;height:86px}#kids .khere{font-size:50px}}
+@media (max-height:560px){#kids .kguide{font-size:46px;padding:4px 12px}#kids .knav button span{font-size:22px}}
 #calov{position:fixed;inset:0;z-index:40;background:#141211f8;display:grid;place-items:center;padding:14px;overflow:auto}
 #calov .box{max-width:600px;width:100%;text-align:center}
 #calov h2{font-family:var(--display);font-weight:800;text-transform:uppercase;margin:0 0 4px;font-size:22px}
@@ -462,6 +558,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="profiles" hidden></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <div id="rest" hidden></div>
+<div id="kids" hidden role="main" aria-label="L'aventure de Boum"></div>
 <div id="game" hidden role="dialog" aria-label="Pluie de notes, le jeu"></div>
 <div id="calov" hidden role="dialog" aria-label="Réglage du décalage"></div>
 
@@ -732,7 +829,7 @@ const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
 
 /* ---------- Mémoire locale ---------- */
 const KEY="batterie-pas-a-pas";
-const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null,skip:{},voice:true,game:{},gset:null,gfun:null});
+const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null,skip:{},voice:true,game:{},gset:null,gfun:null,kids:null});
 let root={cur:"p1",profiles:{}},store=null;
 try{
   const old=JSON.parse(localStorage.getItem(KEY)||"{}");
@@ -1074,7 +1171,7 @@ function setLevel(n,quiet){
 }
 function renderWho(){
   $("who").innerHTML=esc(store.name)+" <b>★ "+totalStars()+"</b>";
-  document.body.classList.toggle("kid",!!store.kid);$("gamebtn").hidden=!store.kid;
+  document.body.classList.toggle("kid",!!store.kid);$("gamebtn").hidden=!store.kid;$("gamebtn").textContent=store.kid?"🗺️ Aventure":"Jeu";
 }
 let delArmed=null;
 function renderProfiles(){
@@ -1707,7 +1804,7 @@ function openGame(){
   if(calS)closeCal();if(playing)stop();if(sess&&!sess.end){quitSession();renderStages()}
   audio();$("library").hidden=true;$("profiles").hidden=true;$("game").hidden=false;gView="sel";renderGame();
 }
-function closeGame(){gHalt();$("game").hidden=true;gameS=null;gView="sel"}
+function closeGame(){gHalt();$("game").hidden=true;gameS=null;gView="sel";if(store.kid&&!$("kids").hidden)kRender()}
 function renderGame(){
   const el=$("game"),S=GSET();
   if(gView==="alb"){el.innerHTML=gAlbumHTML();return}
@@ -1731,13 +1828,13 @@ function renderGame(){
   }
   if(gView==="end"){
     const g=gameS,r=g.res,ls=gSongs(),i=ls.findIndex(l=>l.id===g.ch.id),nx=ls[i+1]&&!gLocked(ls,i+1)?ls[i+1]:null;
-    el.innerHTML='<div class="gend"><div class="gendl"><div class="gendh">'+MASCOT+'<div><div class="gsub">'+esc(g.ch.t)+' · terminé</div><h2>'+(r.stars>=3?"Incroyable !":r.stars>=2?"Bravo !":r.stars?"Pas mal !":"Bien essayé !")+'</h2></div></div>'
+    el.innerHTML='<div class="gend"><div class="gendl"><div class="gendh">'+boum("happy","gmasc live")+'<div><div class="gsub">'+esc(g.ch.t)+' · terminé</div><h2>'+(r.stars>=3?"Incroyable !":r.stars>=2?"Bravo !":r.stars?"Pas mal !":"Bien essayé !")+'</h2></div></div>'
       +'<div class="gst" aria-label="'+r.stars+' étoiles sur 3">'+[0,1,2].map(i=>'<i class="'+(i<r.stars?"on":"")+'" style="animation-delay:'+(.3+i*.32)+'s">'+(i<r.stars?"★":"☆")+'</i>').join("")+'</div>'
       +'<div class="gstats"><div><b style="color:var(--brass)">'+r.ok+'</b>notes pile</div><div><b style="color:#ff8a5c">'+r.near+'</b>un peu à côté</div><div><b style="color:var(--mute)">'+r.miss+'</b>oubliées</div><div><b style="color:#4f9dff">'+r.best+'</b>meilleure série</div></div>'
       +'<p class="gtip">'+esc(r.tip)+'</p><div class="row"><button class="gbtn" id="gagain">Rejouer</button>'
-      +(nx?'<button class="gbtn go" data-gsong="'+nx.id+'">Chanson suivante : '+esc(nx.secs?nx.t:TT(nx))+'</button>':'')
-      +'<button class="gbtn" id="gback">Choisir une chanson</button></div></div>'+gEndFun(r)+'</div>';
-    gEndAnim(r);return;
+      +(r.kid?'<button class="gbtn go" id="gkcont">🗺️ Continuer l\'aventure</button>':(nx?'<button class="gbtn go" data-gsong="'+nx.id+'">Chanson suivante : '+esc(nx.secs?nx.t:TT(nx))+'</button>':'')
+      +'<button class="gbtn" id="gback">Choisir une chanson</button>')+'</div></div>'+gEndFun(r)+'</div>';
+    gEndAnim(r);if(r.kid)setTimeout(()=>boumSay(r.kid.line),1500);return;
   }
   // en jeu
   const kit=$("kit").cloneNode(true);kit.id="gkit";kit.removeAttribute("aria-label");kit.setAttribute("aria-hidden","true");
@@ -1746,7 +1843,7 @@ function renderGame(){
     +'<div class="gplay"><div class="gcol gleft"><div class="gcard"><div class="glab">Série</div><div class="gser"><span class="gbig" id="gstreak">0</span><span id="gflm">🔥</span><span id="gmul"></span></div><div>notes pile d\'affilée</div></div>'
     +'<div id="gfb">Pile !</div><div class="gcard gkitc"><div class="glab">Ta batterie</div><div id="gkitbox"></div></div></div>'
     +'<div class="gfield"><canvas id="gcv"></canvas></div>'
-    +'<div class="gcol gside"><div class="gcard"><div class="glab">Compte avec moi</div><div id="gcount"></div></div>'
+    +'<div class="gcol gside">'+(gameS.kb?'<div class="gcard gboum">'+boum("happy","live gbm")+'<div class="kbub">À toi ! Tape quand la note touche la ligne.</div></div>':'')+'<div class="gcard"><div class="glab">Compte avec moi</div><div id="gcount"></div></div>'
     +'<div class="gcard"><div class="glab" id="gsecl">Maintenant</div><div id="gsec" class="gsecb"></div><div id="gnext" class="gsub"></div></div></div></div>';
   $("gkitbox").appendChild(kit);
   const used=new Set(gameS.lanes.flatMap(l=>GL[l].pads));
@@ -1773,7 +1870,7 @@ function gStart(id){
       if(notes.some(x=>x.bi===bi&&x.s===s&&x.ln===ln))continue;
       notes.push({t:t0+(bi*n+s)*sd,ln,k,bi,s,hide:B.hide,v:VEL[c]||1,h:hm[s]&&hm[s][k],res:null})}});
   const lanes=GORD.filter(l=>notes.some(x=>x.ln===l));
-  gameS={ch,n,sd,t0,notes,lanes,on:true,ci:0,ni:0,mb:0,score:0,streak:0,best:0,ok:0,near:0,miss:0,offs:[],fx:{},end:t0+ch.bars.length*n*sd};
+  gameS={ch,n,sd,t0,notes,lanes,on:true,ci:0,ni:0,mb:0,score:0,streak:0,best:0,ok:0,near:0,miss:0,offs:[],fx:{},end:t0+ch.bars.length*n*sd,kb:kNext};kNext=null;
   gView="play";renderGame();gCount();
   gameS.timer=setInterval(gTick,25);gTick();gameS.raf=requestAnimationFrame(gDraw);
 }
@@ -1815,10 +1912,15 @@ function gDraw(){
   const st=g.ch.spb*g.sd;for(let k=Math.ceil((seen-g.t0-.3)/st);;k++){const t=g.t0+k*st,y=hitY-(t-seen)*pps;if(y<0)break;if(t>g.end)break;
     x.strokeStyle=k%4===0?"#4a423b":"#2e2925";x.lineWidth=k%4===0?2:1;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
   // notes oubliées : passées sous la ligne sans être jouées
-  for(const nt of g.notes){if(nt.t>nowH-.18)break;if(!nt.res){nt.res="miss";g.miss++;g.streak=0;if(!nt.hide)gFb("Oups","miss");gHud()}}
+  for(const nt of g.notes){if(nt.t>nowH-.18)break;if(!nt.res){nt.res="miss";g.miss++;if(!gShield(g)){g.streak=0;if(!nt.hide)gFb("Oups","miss");if(g.kb)kMood("oups",700)}gHud()}}
   // notes
+  const SKN=store.kid&&store.kids&&KSKIN[store.kids.skin]&&KSKIN[store.kids.skin].e;
   for(const nt of g.notes){if(nt.res==="ok"||nt.res==="near")continue;const y=hitY-(nt.t-seen)*pps;if(y<-r)break;if(y>H+r)continue;
     if(nt.hide)continue;const i=g.lanes.indexOf(nt.ln),cx=i*lw+lw/2,L=GL[nt.ln];
+    if(SKN){x.globalAlpha=nt.res==="miss"?.25:1;x.fillStyle=L.c;x.globalAlpha*=.45;x.beginPath();x.arc(cx,y,r,0,7);x.fill();x.globalAlpha=nt.res==="miss"?.25:1;
+      x.font=Math.round(r*1.35)+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(SKN[GORD.indexOf(nt.ln)],cx,y+2);
+      if(nt.h&&nt.ln!=="KK"){x.fillStyle="#fff";x.beginPath();x.arc(cx+r*.78,y-r*.72,r*.42,0,7);x.fill();x.fillStyle="#141211";x.font="700 "+Math.round(r*.5)+"px Barlow, sans-serif";x.fillText(lang==="en"?nt.h.replace("D","R").replace("G","L"):nt.h,cx+r*.78,y-r*.7)}
+      x.globalAlpha=1;continue}
     x.globalAlpha=nt.res==="miss"?.25:1;x.fillStyle=L.c;x.beginPath();x.arc(cx,y,r*(nt.v>1.1?1.12:nt.v<.5?.7:1),0,7);x.fill();
     if(nt.k==="HO"){x.strokeStyle="#141211";x.lineWidth=3;x.beginPath();x.arc(cx,y,r*.55,0,7);x.stroke()}
     x.fillStyle=L.t;
@@ -1871,14 +1973,16 @@ function gameHit(inst,ts,extra){
   g.fx[ln]={t:performance.now(),c:GL[ln].c};
   GL[ln].pads.forEach(p=>{const e=document.querySelector('#gkit [data-inst="'+p+'"] .glow');if(e&&e.animate)e.animate([{opacity:.95},{opacity:0}],{duration:260,easing:"ease-out"})});
   if(!best||Math.abs(bd)>win)return;
-  const good=Math.abs(bd)<=Math.max(OKW(),.06);best.res=good?"ok":"near";g.offs.push({d:bd,ln});
-  if(good){g.ok++;g.streak++;g.best=Math.max(g.best,g.streak);g.score+=100*gMul(g.streak);
+  const good=Math.abs(bd)<=Math.max(OKW(),.06)*(g.kb&&g.kb.magnet?1.6:1);best.res=good?"ok":"near";g.offs.push({d:bd,ln});
+  if(good){g.ok++;g.streak++;g.best=Math.max(g.best,g.streak);g.score+=100*gMul(g.streak)*(g.kb&&g.kb.x2?2:1);
     const li=g.lanes.indexOf(ln);(g.parts||(g.parts=[])).push(...Array.from({length:10},()=>({li,a:Math.random()*Math.PI*2,v:60+Math.random()*160,t:performance.now(),c:GL[ln].c})));
+    if(g.streak%10===0&&g.kb)kMood("wow dance",1200);
     if(g.streak%10===0){g.pop={t:performance.now(),txt:CHEER[Math.floor(Math.random()*CHEER.length)],m:gMul(g.streak)};if(ac)[0,1,2].forEach(i=>tone(ac.currentTime+.02+i*.06,1200+i*400,1600+i*400,.18,.05,"sine"))}
     gFb(g.streak>=10&&g.streak%10===0?"Série de "+g.streak+" !":"Pile !")}
-  else{g.near++;g.score+=40;g.streak=0;gFb(bd<0?"Un peu tôt":"Un peu tard","near")}
+  else{g.near++;g.score+=40;if(!gShield(g))g.streak=0;gFb(bd<0?"Un peu tôt":"Un peu tard","near")}
   gHud();
 }
+function gShield(g){if(g.kb&&g.kb.shield>0&&g.streak>0){g.kb.shield--;gFb("🛡️ Bouclier !","near");return true}return false}
 function gEnd(){
   const g=gameS;if(!g||!g.on)return;gHalt();
   for(const nt of g.notes)if(!nt.res){nt.res="miss";g.miss++}
@@ -1890,7 +1994,7 @@ function gEnd(){
     :mean<-.035?"Petit conseil : tu es un peu pressé. Attends bien le clic avant de taper.":mean>.035?"Petit conseil : tu es un peu en retard. Écoute bien le clic et tape avec lui."
     :"Continue comme ça : rejoue-la pour gagner une étoile de plus.";
   const sg=store.game||(store.game={}),p=sg[g.ch.id]||{s:0,b:0};sg[g.ch.id]={s:Math.max(p.s,stars),b:Math.max(p.b,g.score)};save();
-  g.res={stars,ok:g.ok,near:g.near,miss:g.miss,best:g.best,tip,rw:gReward(g,stars,p.s)};gView="end";renderGame();
+  g.res={stars,ok:g.ok,near:g.near,miss:g.miss,best:g.best,tip,rw:gReward(g,stars,p.s)};if(g.kb)g.res.kid=kReward(g,stars,p.s);gView="end";renderGame();
 }
 $("game").addEventListener("click",e=>{
   const t=e.target,S=GSET();
@@ -1901,8 +2005,9 @@ $("game").addEventListener("click",e=>{
   const fs=t.closest("[data-gfast]");if(fs){S.fast=fs.dataset.gfast==="1";save();renderGame();return}
   const gd=t.closest("[data-gguide]");if(gd){S.guide=+gd.dataset.gguide;save();renderGame();return}
   const sg=t.closest("[data-gsong]");if(sg&&!sg.disabled){gStart(sg.dataset.gsong);return}
-  if(t.closest("#gagain")){gStart(gameS.ch.id);return}
-  if(t.closest("#gback")||t.closest("#gquit")){gHalt();gView="sel";renderGame();return}
+  if(t.closest("#gkcont")){closeGame();kOpen();return}
+  if(t.closest("#gagain")){if(gameS.kb)kNext={kid:1,shield:0};boumHush();gStart(gameS.ch.id);return}
+  if(t.closest("#gback")||t.closest("#gquit")){const kd=gameS&&gameS.kb;gHalt();boumHush();if(kd){closeGame();kOpen();return}gView="sel";renderGame();return}
 });
 $("game").addEventListener("input",e=>{if(e.target.id==="gmus"){GSET().mus=+e.target.value;save()}});
 $("game").addEventListener("pointerdown",e=>{
@@ -1942,13 +2047,6 @@ const STK=[
  ["early","🐓","Lève-tôt","Jouer avant 9 h."],
  ["owl","🦉","Hibou","Jouer après 19 h."],
  ["p20","🎁","20 parties","Jouer 20 chansons en tout."]];
-const MASCOT='<svg viewBox="0 0 120 120" class="gmasc" aria-hidden="true"><g class="mb"><ellipse cx="60" cy="96" rx="40" ry="10" fill="#0006"/>'
- +'<path d="M22 44v38c0 9 17 16 38 16s38-7 38-16V44" fill="#e8553a"/><path d="M22 52l12 40M44 58l8 38M76 58l-8 38M98 52l-12 40" stroke="#f2c14e" stroke-width="4"/>'
- +'<ellipse cx="60" cy="44" rx="38" ry="15" fill="#f6efe2" stroke="#f2c14e" stroke-width="5"/>'
- +'<circle cx="46" cy="70" r="6" fill="#141211"/><circle cx="74" cy="70" r="6" fill="#141211"/><circle cx="48" cy="68" r="2" fill="#fff"/><circle cx="76" cy="68" r="2" fill="#fff"/>'
- +'<path d="M50 80q10 9 20 0" stroke="#141211" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="38" cy="80" r="5" fill="#ff9a8a" opacity=".7"/><circle cx="82" cy="80" r="5" fill="#ff9a8a" opacity=".7"/></g>'
- +'<g class="ms1"><path d="M30 8l22 30" stroke="#c9a36a" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="38" r="5" fill="#e6d3ad"/></g>'
- +'<g class="ms2"><path d="M92 8L70 36" stroke="#c9a36a" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="36" r="5" fill="#e6d3ad"/></g></svg>';
 const CHEER=["Super !","Génial !","Bravo !","Waouh !","Trop fort !","Incroyable !","Quel rythme !","Tu déchires !"];
 /* Confettis : une toile par-dessus tout, qui tourne seulement quand il y en a. */
 const CF={p:[],run:false};
@@ -1990,7 +2088,7 @@ function gReward(g,stars,prevStars){
 }
 function gTopHTML(){
   const f=GF(),lv=gLevel(f.xp),fl=gFlame(),gn=Math.min(GGOAL,gGoalN()),nst=Object.keys(f.st).length;
-  return '<div class="gtop">'+MASCOT
+  return '<div class="gtop">'+boum("happy","gmasc")
     +'<div class="glv"><div class="glab">Niveau '+lv.n+'</div><div class="glvn">'+esc(lv.name)+'</div><div class="gxp"><i style="width:'+Math.round(lv.p*100)+'%"></i></div><div class="gsub">'+f.xp+' points'+(GLVL[lv.i+1]?' · encore '+(lv.b-f.xp)+' pour le niveau '+(lv.n+1):'')+'</div></div>'
     +'<div class="gpill'+(fl?' hot':'')+'" title="Jours de suite"><span class="gem">🔥</span><b>'+fl+'</b><span>jour'+(fl>1?'s':'')+' de suite</span></div>'
     +'<div class="gpill gring" style="--p:'+(gn/GGOAL)+'"><span class="gem">'+(gn>=GGOAL?'✅':'🎯')+'</span><b>'+gn+'/'+GGOAL+'</b><span>objectif du jour</span></div>'
@@ -2003,7 +2101,7 @@ function gAlbumHTML(){
     +STK.map(s=>{const on=f.st[s[0]];return '<div class="gstk'+(on?' on':'')+'"><span class="ge">'+(on?s[1]:'❔')+'</span><b>'+esc(s[2])+'</b><span>'+esc(s[3])+'</span></div>'}).join("")+'</div></div>';
 }
 function gEndFun(r){
-  const R=r.rw;let h='<div class="grw">';
+  const R=r.rw;let h='<div class="grw">'+kEndHTML(r);
   h+='<div class="gxpbox"><div class="gxpl"><span class="glab">Niveau '+R.lv1.n+' · '+esc(R.lv1.name)+'</span><b class="gplus">+<span id="gxpn">0</span> points</b></div>'
     +'<div class="gxp big"><i id="gxpbar" style="width:'+Math.round((R.up?0:R.lv0.p)*100)+'%"></i></div></div>';
   h+='<div class="grow2"><div class="gpill'+(R.flame?' hot':'')+'"><span class="gem">🔥</span><b>'+R.flame+'</b><span>jour'+(R.flame>1?'s':'')+' de suite'+(R.firstToday&&R.flame>1?' : la flamme grandit !':'')+'</span></div>'
@@ -2022,6 +2120,215 @@ function gEndAnim(r){
     if(bar)bar.style.width=Math.round((R.up?R.lv1.p*k:R.lv0.p+(R.lv1.p-R.lv0.p)*k)*100)+"%";if(k<1)requestAnimationFrame(step)})();
   if(R.up||R.goalNow||R.stk.length)setTimeout(()=>{fanfare();confetti(120)},1300);
 }
+
+/* ---------- Mode enfants : l'aventure de Boum ----------
+   Une carte à parcourir, Boum le tambour qui guide et parle, des pièces, des bonus, des super-pouvoirs, une boutique.
+   Le jeu lui-même reste Pluie de notes : on ne change que la façon d'y entrer et d'en sortir. */
+const KS=()=>{const k=store.kids||(store.kids={coins:0,inv:{shield:1,x2:1,magnet:1},own:{none:1,round:1},hat:"none",skin:"round",sk:{},chest:{},seenL:{},talk:true,dchest:"",hello:""});
+  for(const f of ["inv","own","sk","chest","seenL"])k[f]=k[f]||{};return k};
+const KW=[
+ {n:"L'île des premiers coups",e:"🏝️",bg:"linear-gradient(180deg,#6fcdfb 0%,#b9ecff 55%,#ffe39a 100%)",deco:["🌴","🐚","⛵","🦀","☀️","🐠","🌊"],nodes:["p2","p1","p3","c:a","p4","p5","m1"]},
+ {n:"La jungle du rock",e:"🌴",bg:"linear-gradient(180deg,#7ed957 0%,#c9f29b 55%,#8fd16a 100%)",deco:["🐒","🦜","🌺","🐍","🌿","🦋","🍌"],nodes:["r1","r2","c:b","r3","r4","r5","m2"]},
+ {n:"La planète des robots",e:"🪐",bg:"linear-gradient(180deg,#2b2370 0%,#5a43c9 55%,#9f7cff 100%)",deco:["🤖","⭐","🛸","🌙","☄️","👾","✨"],nodes:["r7","e1","c:c","e11","e12","r10","m3"]}];
+const KB={shield:["🛡️","Bouclier","3 oublis ne cassent pas ta série.",15],x2:["✨","Points ×2","Double les points et les pièces.",20],magnet:["🧲","Aimant","Les notes « pile » sont plus faciles à attraper.",15]};
+const KHAT={none:["","Sans chapeau",0],bow:["🎀","Nœud",15],flower:["🌸","Fleur",15],cap:["🧢","Casquette",20],balloon:["🎈","Ballon",25],grad:["🎓","Toque de savant",35],top:["🎩","Chapeau magique",40],crown:["👑","Couronne",80]};
+// ordre des couloirs : CR, HH, RD, SN, TT, KK
+const KSKIN={round:{n:"Ronds",p:0,e:null,ic:"🔵"},star:{n:"Étoiles",p:30,e:["🌟","⭐","💫","✨","🌠","⭐"]},fruit:{n:"Fruits",p:40,e:["🍊","🍋","🍏","🍓","🍇","🫐"]},
+  candy:{n:"Bonbons",p:40,e:["🍭","🍬","🍩","🧁","🍪","🍫"]},ball:{n:"Ballons",p:50,e:["🏐","🎾","⚾","⚽","🏀","🏈"]},animal:{n:"Animaux",p:60,e:["🦁","🐥","🐸","🐱","🐵","🐻"]},space:{n:"Espace",p:60,e:["☄️","⭐","🌙","🪐","🚀","🌍"]}};
+const KSK=[["hands","🖐️","Mains de fée","Chaque note pile avec les mains le fait grandir."],["foot","🦶","Pied magique","Les boums de la grosse caisse bien placés."],
+  ["tempo","⏱️","Horloge parfaite","Rester bien avec le clic toute la chanson. La vraie vitesse rapporte plus."],["mem","🧠","Super mémoire","Les notes réussies à la fin « sans les notes »."],
+  ["coord","🐙","Pieuvre","Les étoiles gagnées aux chansons avec 3 instruments ou plus."]];
+const KSKT=[0,40,120,260,480,800];
+const kSkLv=v=>{let i=0;while(i+1<KSKT.length&&v>=KSKT[i+1])i++;return i};
+const KINTRO={HH:"Le charley, ce sont les deux cymbales serrées, à gauche. Tape-le avec la baguette droite : ts, ts.",SN:"La caisse claire, c'est le tambour juste devant toi. Elle fait tchac !",
+  KK:"La grosse caisse, c'est la pédale sous ton pied droit. Elle fait boum !",CR:"La crash, c'est la grande cymbale. Elle fait pschhh, pour les grands moments.",
+  TT:"Les toms, ce sont les tambours ronds au-dessus. Ils font dou, dou, dou.",RD:"La ride, c'est la grande cymbale à droite. Elle fait ding."};
+const BOUMSVG='<svg viewBox="0 0 120 120" aria-hidden="true"><g class="mb"><ellipse cx="60" cy="96" rx="40" ry="10" fill="#0004"/>'
+ +'<path d="M22 44v38c0 9 17 16 38 16s38-7 38-16V44" fill="#e8553a"/><path d="M22 52l12 40M44 58l8 38M76 58l-8 38M98 52l-12 40" stroke="#f2c14e" stroke-width="4"/>'
+ +'<ellipse cx="60" cy="44" rx="38" ry="15" fill="#f6efe2" stroke="#f2c14e" stroke-width="5"/>'
+ +'<g class="eo"><circle cx="46" cy="70" r="6" fill="#141211"/><circle cx="74" cy="70" r="6" fill="#141211"/><circle cx="48" cy="68" r="2" fill="#fff"/><circle cx="76" cy="68" r="2" fill="#fff"/></g>'
+ +'<g class="ej"><path d="M40 71q6-7 12 0M68 71q6-7 12 0" stroke="#141211" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+ +'<path class="mo-h" d="M50 80q10 9 20 0" stroke="#141211" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<ellipse class="mo-w" cx="60" cy="84" rx="7" ry="8" fill="#141211"/><path class="mo-s" d="M51 86q9-7 18 0" stroke="#141211" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="38" cy="80" r="5" fill="#ff9a8a" opacity=".7"/><circle cx="82" cy="80" r="5" fill="#ff9a8a" opacity=".7"/></g>'
+ +'<g class="ms1"><path d="M30 8l22 30" stroke="#c9a36a" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="38" r="5" fill="#e6d3ad"/></g>'
+ +'<g class="ms2"><path d="M92 8L70 36" stroke="#c9a36a" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="36" r="5" fill="#e6d3ad"/></g></svg>';
+function boum(mood,cls){const h=store.kid?KHAT[KS().hat]:null;return '<span class="boum '+(mood||"happy")+' '+(cls||"")+'">'+BOUMSVG+(h&&h[0]?'<span class="khat">'+h[0]+'</span>':'')+'</span>'}
+let kView="map",kMsg="",kArm=null,kNext=null,kBusy=0,kSaid=false,kMoodT=0;
+function kMood(m,ms){clearTimeout(kMoodT);document.querySelectorAll(".boum.live").forEach(e=>{e.classList.remove("happy","wow","oups","dance");m.split(" ").forEach(c=>e.classList.add(c))});
+  if(ms)kMoodT=setTimeout(()=>kMood("happy"),ms)}
+function boumSay(t,quiet){
+  kMsg=t;document.querySelectorAll(".kbub").forEach(e=>{e.textContent=t;e.classList.remove("kin");void e.offsetWidth;e.classList.add("kin")});
+  if(quiet||!KS().talk)return;const s=t.replace(/[«»]/g,"").replace(/×/g,"fois");kBusy=Date.now()+s.length*70+1500;kMood("wow",Math.min(4000,s.length*55));
+  try{if(window.AndroidSay)AndroidSay.say(s);else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="fr-FR";u.pitch=1.4;speechSynthesis.speak(u)}}catch(e){}
+}
+function boumHush(){kBusy=0;try{if(window.AndroidSay)AndroidSay.hush();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function kNodes(){const out=[];KW.forEach((w,wi)=>w.nodes.forEach(id=>{const ch=id.startsWith("c:"),mu=MSONGS.some(m=>m.id===id);
+  const src=ch?null:mu?MSONGS.find(m=>m.id===id):LESSONS.find(l=>l.id===id);if(ch||src)out.push({id,wi,ch,mu,src})}));return out}
+const kDone=n=>n.ch?!!KS().chest[n.id]:gStars(n.id)>=1;
+const kTitle=n=>n.ch?"Coffre au trésor":n.mu?n.src.t:TT(n.src);
+function kRandBonus(){const a=Object.keys(KB);return a[Math.floor(Math.random()*a.length)]}
+const kDailyChest=()=>{const f=GF();return f.goal.d===today()&&f.goal.n>=GGOAL&&KS().dchest!==today()};
+function kOpen(v){
+  if(calS)closeCal();if(playing)stop();if(sess&&!sess.end){quitSession();renderStages()}
+  $("kids").hidden=false;$("library").hidden=true;$("profiles").hidden=true;kView=v||"map";kRender();
+  const k=KS();
+  if(kDailyChest()){kChest("day");return}
+  if(!kSaid){kSaid=true;const fl=gFlame(),first=k.hello!==today();k.hello=today();save();
+    boumSay(first?"Coucou "+store.name+" ! "+(fl>1?"Ça fait "+fl+" jours de suite, ta flamme brûle fort ! ":"")+"On continue l'aventure ? Touche le rond qui saute."
+      :"Re-coucou ! Touche le rond qui saute pour continuer l'aventure.")}
+}
+function kClose(){$("kids").hidden=true;boumHush();$("library").hidden=false;tab="s";renderPanel()}
+function kRender(){
+  const el=$("kids"),k=KS(),f=GF(),gn=Math.min(GGOAL,gGoalN()),N=kNodes(),stars=N.reduce((a,n)=>a+(n.ch?0:gStars(n.id)),0);
+  const nav=[["map","🗺️","Aventure"],["skills","⚡","Pouvoirs"],["shop","🛍️","Boutique"],["album","📒","Autocollants"],["free","🎵","Jeu libre"]];
+  el.innerHTML='<div class="ktop"><button class="kpill kme" id="ktalk" aria-label="Boum parle : '+(k.talk?"oui":"non")+'">'+(k.talk?"🔊":"🔇")+'</button>'
+    +'<span class="kname">'+esc(store.name)+'</span><span style="flex:1"></span>'
+    +'<span class="kpill'+(gFlame()?' hot':'')+'" title="Jours de suite">🔥 <b>'+gFlame()+'</b></span>'
+    +'<span class="kpill" title="Étoiles">⭐ <b>'+stars+'</b></span>'
+    +'<span class="kpill gold" title="Pièces">🪙 <b id="kcoins">'+k.coins+'</b></span>'
+    +'<span class="kpill" title="Objectif du jour">'+(gn>=GGOAL?'✅':'🎯')+' <b>'+gn+'/'+GGOAL+'</b></span>'
+    +'<button class="kpill kpar" id="kpar" title="Pour les parents : garder appuyé">⚙️</button></div>'
+    +'<div class="kguide">'+boum("happy","live")+'<div class="kbub">'+esc(kMsg||"Coucou ! Je suis Boum, ton tambour. Touche le rond qui saute !")+'</div></div>'
+    +'<div class="kbody" id="kbody">'+(kView==="skills"?kSkillsHTML():kView==="shop"?kShopHTML():kView==="album"?kAlbumHTML():kMapHTML())+'</div>'
+    +'<nav class="knav">'+nav.map(n=>'<button data-kv="'+n[0]+'"'+(kView===n[0]?' class="on"':'')+'><span>'+n[1]+'</span>'+n[2]+'</button>').join("")+'</nav>'
+    +'<div id="kmodal" hidden></div>';
+  if(kView==="map"){const c=$("kcur");if(c)c.scrollIntoView({block:"center"})}
+}
+function kMapHTML(){
+  const N=kNodes(),cur=N.findIndex(n=>!kDone(n));let h="",gi=0;
+  KW.forEach((w,wi)=>{
+    const ns=N.map((n,i)=>[n,i]).filter(x=>x[0].wi===wi),RH=168,H=ns.length*RH+30,pts=[];let rows="";
+    ns.forEach(([n,i],j)=>{const x=50+30*Math.sin(gi++*1.1),y=56+j*RH;pts.push(x.toFixed(1)+","+y);
+      const done=kDone(n),open=done||cur<0||i<=cur,st=i===cur?"cur":done?"done":open?"open":"lock",s=n.ch?0:gStars(n.id);
+      const ic=st==="lock"?"🔒":n.ch?(done?"✨":"🎁"):n.mu?"🎸":done&&s>=3?"🏆":"🥁";
+      rows+='<div class="knw" style="left:'+x+'%;top:'+y+'px"'+(i===cur?' id="kcur"':'')+'><button class="kn '+st+(n.ch?' chest':n.mu?' boss':'')+'" data-kn="'+i+'" aria-label="'+esc(kTitle(n))+'">'+ic+'</button>'
+        +(n.ch?'':'<span class="kst">'+"★".repeat(s)+'<i>'+"★".repeat(3-s)+'</i></span>')
+        +'<span class="kl">'+(n.mu?'Concert : ':'')+esc(kTitle(n))+'</span>'
+        +(i===cur?'<span class="khere '+(x>50?"l":"r")+'">'+boum("happy","")+'</span>':'')+'</div>'});
+    let deco="";for(let d=0;d<ns.length*2;d++){const side=d%2,y=20+d*RH/2+((d*37)%40),x=side?84+((d*13)%10):4+((d*17)%10);deco+='<span class="kdeco" style="left:'+x+'%;top:'+y+'px">'+w.deco[d%w.deco.length]+'</span>'}
+    const dn=ns.filter(x=>kDone(x[0])).length;
+    h+='<section class="kworld w'+wi+'" style="background:'+w.bg+'"><div class="kwt"><span class="kwe">'+w.e+'</span><div><small>Monde '+(wi+1)+'</small>'+esc(w.n)+'</div><span class="kwn">'+dn+'/'+ns.length+'</span></div>'
+      +'<div class="kpath" style="height:'+H+'px"><svg viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+pts.join(" ")+'" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 22" vector-effect="non-scaling-stroke"/></svg>'
+      +deco+rows+'</div></section>'});
+  return h+'<p class="kend">D\'autres mondes arrivent bientôt…</p>';
+}
+function kSkillsHTML(){
+  const k=KS(),f=GF(),lv=gLevel(f.xp);
+  return '<div class="kpage"><div class="kcard klv"><div class="kbigic">🥁</div><div style="flex:1"><small>Niveau '+lv.n+'</small><b>'+esc(lv.name)+'</b><div class="kbar"><i style="width:'+Math.round(lv.p*100)+'%"></i></div><small>'+f.xp+' points'+(GLVL[lv.i+1]?' · encore '+(lv.b-f.xp)+' pour le niveau '+(lv.n+1):'')+'</small></div></div>'
+    +'<h3 class="kh">Mes super-pouvoirs</h3><p class="ksub">Ils grandissent tout seuls quand tu joues. À chaque nouveau niveau de pouvoir, tu gagnes un bonus !</p><div class="kgrid">'
+    +KSK.map(s=>{const v=k.sk[s[0]]||0,l=kSkLv(v),a=KSKT[l],b=KSKT[l+1];
+      return '<div class="kcard ksk"><div class="kbigic">'+s[1]+'</div><b>'+esc(s[2])+'</b><div class="kpips">'+[1,2,3,4,5].map(i=>'<i'+(i<=l?' class="on"':'')+'></i>').join("")+'</div>'
+        +'<div class="kbar"><i style="width:'+(b?Math.round((v-a)/(b-a)*100):100)+'%"></i></div><small>'+(b?'Niveau '+l+' · encore '+(b-v)+' pour le niveau '+(l+1):'Niveau max !')+'</small><p>'+esc(s[3])+'</p></div>'}).join("")
+    +'</div></div>';
+}
+function kShopHTML(){
+  const k=KS(),item=(kind,id,ic,n,p,owned,on)=>'<button class="kcard kit'+(on?' on':'')+'" data-kbuy="'+kind+':'+id+'"><span class="kbigic">'+(ic||'🙂')+'</span><b>'+esc(n)+'</b>'
+    +(on?'<span class="ktag">Mis</span>':owned?'<span class="ktag ok">À toi</span>':'<span class="ktag gold">🪙 '+p+'</span>')+'</button>';
+  return '<div class="kpage"><div class="kcard kpurse"><span class="kbigic">🪙</span><div><b>'+k.coins+' pièces</b><small>Gagne des pièces en jouant, et dans les coffres.</small></div></div>'
+    +'<h3 class="kh">Mes bonus</h3><p class="ksub">Choisis-les avant une chanson, sur la carte. Un bonus sert une fois.</p><div class="kgrid">'
+    +Object.keys(KB).map(id=>{const b=KB[id];return '<div class="kcard kbon"><span class="kbigic">'+b[0]+'</span><b>'+b[1]+' <span class="kcnt">×'+(k.inv[id]||0)+'</span></b><p>'+esc(b[2])+'</p><button class="kbtn small" data-kbuy="bonus:'+id+'">Acheter · 🪙 '+b[3]+'</button></div>'}).join("")+'</div>'
+    +'<h3 class="kh">Chapeaux pour Boum</h3><div class="kgrid">'+Object.keys(KHAT).map(id=>{const h=KHAT[id];return item("hat",id,h[0]||"🙂",h[1],h[2],k.own[id],k.hat===id)}).join("")+'</div>'
+    +'<h3 class="kh">Habits des notes</h3><p class="ksub">Les notes qui tombent prennent ce costume. La lettre D ou G reste dans un petit rond.</p><div class="kgrid">'
+    +Object.keys(KSKIN).map(id=>{const s=KSKIN[id];return item("skin",id,s.e?s.e.slice(1,4).join(""):"🔵🟠🔴",s.n,s.p,k.own[id],k.skin===id)}).join("")+'</div></div>';
+}
+function kAlbumHTML(){
+  const f=GF();
+  return '<div class="kpage"><h3 class="kh">Mes autocollants</h3><p class="ksub">Il en reste '+(STK.length-Object.keys(f.st).length)+' à trouver !</p><div class="kgrid">'
+    +STK.map(s=>{const on=f.st[s[0]];return '<div class="kcard kstk'+(on?' on':'')+'"><span class="kbigic">'+(on?s[1]:'❔')+'</span><b>'+esc(s[2])+'</b><small>'+esc(s[3])+'</small></div>'}).join("")+'</div></div>';
+}
+function kBuy(kind,id){
+  const k=KS();
+  if(kind==="bonus"){const p=KB[id][3];if(k.coins<p){boumSay("Il te manque "+(p-k.coins)+" pièces. Joue encore un peu !");return}
+    k.coins-=p;k.inv[id]=(k.inv[id]||0)+1;save();kRender();boumSay("Et voilà, un bonus "+KB[id][1]+" de plus !");coinSnd();return}
+  const tbl=kind==="hat"?KHAT:KSKIN,p=kind==="hat"?tbl[id][2]:tbl[id].p,name=kind==="hat"?tbl[id][1]:tbl[id].n;
+  if(!k.own[id]){if(k.coins<p){boumSay("Il te manque "+(p-k.coins)+" pièces. Joue encore un peu !");return}k.coins-=p;k.own[id]=1;coinSnd();confetti(60)}
+  k[kind]=id;save();kRender();
+  boumSay(kind==="hat"?(id==="none"?"Sans chapeau, c'est bien aussi !":"Waouh, j'adore mon "+name.toLowerCase()+" !"):"Tes notes sont maintenant des "+name.toLowerCase()+" !");
+}
+function coinSnd(){if(!ac)return;const t=ac.currentTime+.02;tone(t,988,988,.12,.12,"square");tone(t+.08,1319,1319,.3,.12,"square")}
+function kIntro(i){
+  const N=kNodes(),n=N[i],cur=N.findIndex(x=>!kDone(x));if(!n)return;
+  if(!kDone(n)&&cur>=0&&i>cur){boumSay("Celui-là est encore fermé. Gagne d'abord une étoile au rond qui saute !");const b=document.querySelector('[data-kn="'+i+'"]');if(b&&b.animate)b.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:300,iterations:2});return}
+  if(n.ch){kChest(n.id);return}
+  const k=KS(),src=n.src,lanes=gLanesOf(src),nw=lanes.filter(l=>!k.seenL[l]),s=gStars(n.id);
+  const say=(nw.length?"Nouveau ! "+nw.map(l=>KINTRO[l]).join(" ")+" ":"")+(n.mu?"C'est un concert, avec la musique ! "+src.d+" Le dernier refrain se fait de mémoire.":(KID[n.id]||src.tip||""));
+  kArm={shield:false,x2:false,magnet:false};
+  const m=$("kmodal");m.hidden=false;
+  m.innerHTML='<div class="ksheet"><button class="kx" id="kmx" aria-label="Fermer">✕</button>'
+    +'<div class="kshh"><span class="kbigic">'+(n.mu?"🎸":"🥁")+'</span><div><small>'+(n.mu?"Concert · Monde "+(n.wi+1):"Monde "+(n.wi+1))+'</small><b>'+esc(kTitle(n))+'</b><span class="kst big">'+"★".repeat(s)+'<i>'+"★".repeat(3-s)+'</i></span></div></div>'
+    +'<div class="kshb"><div class="kkitbox" id="kkitbox"></div><div class="kshr"><div class="klanes">'+lanes.map(l=>'<span style="background:'+GL[l].c+';color:'+GL[l].t+'">'+esc(GL[l].n)+(nw.includes(l)?' · nouveau !':'')+'</span>').join("")+'</div>'
+    +'<div class="klab">Mes bonus pour cette chanson</div><div class="kbons">'+Object.keys(KB).map(id=>'<button class="kbo" data-karm="'+id+'"'+((k.inv[id]||0)<1?' disabled':'')+'><span>'+KB[id][0]+'</span>'+KB[id][1]+'<small>×'+(k.inv[id]||0)+'</small></button>').join("")+'</div>'
+    +'<div class="krow"><button class="kbtn ghost" id="kdemo">👂 Écouter</button><button class="kbtn" id="kgo" data-kid="'+n.id+'">🥁 C\'est parti !</button></div></div></div></div>';
+  const kit=$("kit").cloneNode(true);kit.id="kkit";kit.removeAttribute("aria-label");kit.setAttribute("aria-hidden","true");$("kkitbox").appendChild(kit);
+  const used=new Set(lanes.flatMap(l=>GL[l].pads));kit.querySelectorAll("[data-inst]").forEach(e=>{if(!used.has(e.dataset.inst))e.style.opacity=".2";else e.classList.add("due")});
+  setTimeout(()=>kit.querySelectorAll(".due").forEach(e=>e.classList.remove("due")),1600);
+  boumSay(say);
+}
+function kDemo(id){
+  audio();boumHush();const src=MSONGS.find(m=>m.id===id)||LESSONS.find(l=>l.id===id);if(!src)return;
+  const ch=gChart(src),n=ch.spb*4,sd=60/ch.bpm/ch.spb,t0=ac.currentTime+.15,bars=ch.bars.filter(b=>!b.hide&&!b.end).slice(0,2);
+  bars.forEach((B,bi)=>{const tb0=t0+bi*n*sd;if(ch.music)gBar(tb0,B,{sd,ch},.6);
+    for(let s=0;s<n;s++){const tb=tb0+s*sd;if(s%ch.spb===0)hit("CL",tb,s===0?1.2:.8);
+      for(const key in B.tr){const c=B.tr[key][s];if(!c||c==="-"||!GLANE[key])continue;hit(key,tb,VEL[c]||1);
+        setTimeout(()=>GL[GLANE[key]].pads.forEach(p=>{const e=document.querySelector('#kkit [data-inst="'+p+'"]');if(e){e.classList.add("due");setTimeout(()=>e.classList.remove("due"),150)}}),(tb-ac.currentTime)*1000)}}});
+  kMood("happy dance",bars.length*n*sd*1000);
+}
+function kPlay(id){
+  const k=KS(),a=kArm||{};for(const b in a)if(a[b]&&k.inv[b]>0)k.inv[b]--;else a[b]=false;
+  const src=MSONGS.find(m=>m.id===id)||LESSONS.find(l=>l.id===id);gLanesOf(src).forEach(l=>k.seenL[l]=1);save();
+  kNext={kid:1,shield:a.shield?3:0,x2:!!a.x2,magnet:!!a.magnet};boumHush();$("kmodal").hidden=true;
+  if(playing)stop();audio();$("game").hidden=false;gStart(id);
+}
+function kChest(id){
+  const m=$("kmodal");if(!m)return;m.hidden=false;const day=id==="day";
+  m.innerHTML='<div class="ksheet kchest"><div class="kcbox" id="kcbox">'+(day?"🎁":"🧰")+'</div><b>'+(day?"Le coffre du jour !":"Un coffre au trésor !")+'</b><p class="ksub">Touche-le pour l\'ouvrir !</p><div id="kcres"></div></div>';
+  boumSay(day?"Bravo, tu as réussi l'objectif du jour ! Tu as gagné un coffre. Touche-le vite !":"Un coffre au trésor ! Touche-le pour l'ouvrir !");
+  $("kcbox").onclick=e=>{const b=e.currentTarget;if(b.dataset.open)return;b.dataset.open=1;b.classList.add("shake");
+    setTimeout(()=>{const k=KS(),coins=day?20+Math.floor(Math.random()*16):30,bon=[kRandBonus()].concat(day?[]:[kRandBonus()]);
+      k.coins+=coins;bon.forEach(x=>k.inv[x]=(k.inv[x]||0)+1);if(day)k.dchest=today();else k.chest[id]=1;save();
+      b.classList.remove("shake");b.classList.add("open");const sb=b.parentNode.querySelector(".ksub");if(sb)sb.hidden=true;b.textContent="✨";fanfare();confetti(140);
+      $("kcres").innerHTML='<div class="kgot"><span>🪙 +'+coins+'</span>'+bon.map(x=>'<span>'+KB[x][0]+' '+KB[x][1]+'</span>').join("")+'</div><button class="kbtn" id="kcok">Super !</button>';
+      boumSay("Waouh ! "+coins+" pièces et "+(bon.length>1?"deux bonus":"un bonus")+" ! Tu peux les utiliser avant une chanson.");
+      document.querySelectorAll("#kcoins").forEach(e=>e.textContent=k.coins)},900)};
+}
+/* Bilan enfant d'une partie : pièces et pouvoirs. Le reste (points, flamme, autocollants) vient de gReward. */
+function kReward(g,stars,prev){
+  const k=KS(),okN=g.notes.filter(n=>n.res==="ok"),acc=okN.length/Math.max(1,g.notes.length);
+  let coins=Math.round(okN.length/4)+stars*5+(stars>prev?10:0);if(g.kb.x2)coins*=2;k.coins+=coins;
+  const o=g.offs.map(x=>Math.abs(x.d)),mabs=o.length?o.reduce((a,b)=>a+b,0)/o.length:1;
+  const gain={hands:okN.filter(n=>n.ln!=="KK").length,foot:okN.filter(n=>n.ln==="KK").length*2,mem:okN.filter(n=>n.hide).length*3,
+    tempo:(mabs<.035&&acc>=.7?15:0)+(GSET().fast?stars*10:0),coord:g.lanes.length>=3?stars*12:0};
+  const ups=[];for(const s of KSK){const a=k.sk[s[0]]||0,b=a+(gain[s[0]]||0);k.sk[s[0]]=b;const lb=kSkLv(b);if(lb>kSkLv(a)){const bn=kRandBonus();k.inv[bn]=(k.inv[bn]||0)+1;ups.push({s,lv:lb,bn})}}
+  save();
+  const L=stars>=3?["Incroyable ! Trois étoiles ! Je danse de joie !","Tu es une vraie star de la batterie !"]:stars===2?["Bravo ! Encore un petit effort pour la troisième étoile.","Super ! Tu deviens vraiment fort !"]
+    :stars===1?["Bien joué ! Tu as ouvert la suite de l'aventure !","Une étoile ! On peut avancer sur la carte."]:["Pas grave ! Même les grands batteurs recommencent. On réessaie ?","Presque ! Écoute bien le clic, et on recommence."];
+  let line=L[Math.floor(Math.random()*L.length)]+" Tu gagnes "+coins+" pièces.";
+  if(ups.length)line+=" Ton pouvoir "+ups[0].s[2]+" passe au niveau "+ups[0].lv+" !";
+  return {coins,ups,line,day:kDailyChest()};
+}
+function kEndHTML(r){
+  const K=r.kid;if(!K)return "";
+  return '<div class="kend2"><div class="kbub kin">'+esc(K.line)+'</div><div class="grow2"><div class="gpill kp"><span class="gem">🪙</span><b>+'+K.coins+'</b><span>pièces</span></div>'
+    +K.ups.map(u=>'<div class="gpill kp"><span class="gem">'+u.s[1]+'</span><b>'+u.lv+'</b><span>'+esc(u.s[2])+' monte ! +'+KB[u.bn][0]+'</span></div>').join("")
+    +(K.day?'<div class="gpill hot"><span class="gem">🎁</span><span>Coffre du jour gagné ! Ouvre-le sur la carte.</span></div>':'')+'</div></div>';
+}
+$("kids").addEventListener("click",e=>{
+  const t=e.target;
+  const v=t.closest("[data-kv]");if(v){const w=v.dataset.kv;if(w==="free"){openGame();return}kView=w;kRender();
+    if(w==="skills")boumSay("Voici tes super-pouvoirs. Plus tu joues, plus ils grandissent !",true);
+    if(w==="shop")boumSay("Bienvenue dans ma boutique ! Avec tes pièces, tu peux m'acheter un chapeau, ou habiller tes notes.");return}
+  if(t.closest("#ktalk")){const k=KS();k.talk=!k.talk;save();if(!k.talk)boumHush();kRender();if(k.talk)boumSay("Je parle de nouveau !");return}
+  if(t.closest("#kpar")){toast("Pour les parents : garde le doigt appuyé 2 secondes.");return}
+  const n=t.closest("[data-kn]");if(n){audio();kIntro(+n.dataset.kn);return}
+  if(t.closest("#kmx")||t.closest("#kcok")||t.id==="kmodal"){$("kmodal").hidden=true;boumHush();kRender();return}
+  const ar=t.closest("[data-karm]");if(ar&&!ar.disabled){const id=ar.dataset.karm;kArm[id]=!kArm[id];ar.classList.toggle("on",kArm[id]);if(kArm[id])boumSay(KB[id][1]+" : "+KB[id][2],false);return}
+  if(t.closest("#kdemo")){kDemo($("kgo").dataset.kid);return}
+  if(t.closest("#kgo")){kPlay(t.closest("#kgo").dataset.kid);return}
+  const by=t.closest("[data-kbuy]");if(by){const [kind,id]=by.dataset.kbuy.split(":");kBuy(kind,id);return}
+});
+{let pt=0;$("kids").addEventListener("pointerdown",e=>{if(!e.target.closest("#kpar"))return;clearTimeout(pt);pt=setTimeout(()=>{kClose();toast("Espace parents. Le bouton « Aventure » en haut ramène à la carte.")},1800)});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("kids").addEventListener(ev,()=>clearTimeout(pt)))}
 
 /* ---------- Commandes ---------- */
 $("play").onclick=()=>playing?stop():start();
@@ -2057,7 +2364,9 @@ function vCmd(t){
 function toMenu(){
   if(calS)closeCal();if(!$("game").hidden)closeGame();stop();
   if(sess&&!sess.end){if(sess.played>=60)endSession();else{quitSession();renderStages()}}
-  $("rest").hidden=true;$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel();
+  $("rest").hidden=true;$("profiles").hidden=true;tab="s";
+  if(store.kid){kOpen();return}
+  $("library").hidden=false;renderPanel();
 }
 function doCmd(c){
   if(c.bpm){setBpm(c.bpm);toast("Tempo "+bpm);return}
@@ -2072,6 +2381,7 @@ function doCmd(c){
   if(c.play&&!playing)start();
 }
 window.voiceText=(t,fin)=>{
+  if(Date.now()<kBusy)return; // Boum parle : on n'écoute pas sa voix
   if(!vDone)for(const alt of String(t).split("|")){const c=vCmd(alt);if(c){vDone=true;doCmd(c);break}}
   if(fin)vDone=false;
 };
@@ -2228,7 +2538,7 @@ function startSession(express,chain){
   toast((chain?"Mode rythmes : "+sess.blocks.filter(b=>b.goal==="build").map(b=>TT(b.l)).join(", "):express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
 }
 $("express").onclick=()=>startSession(true);
-$("gamebtn").onclick=()=>openGame();
+$("gamebtn").onclick=()=>store.kid?kOpen():openGame();
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
 const keepProg=()=>{if(!store.prog){store.prog=PROG();save()}};
@@ -2270,7 +2580,7 @@ $("panel").addEventListener("click",e=>{
   }
 });
 document.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!calS&&$("game").hidden&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}
+  if(e.code==="Space"&&!calS&&$("game").hidden&&$("kids").hidden&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();if(voiceOn&&!window.AndroidVoice)voiceStop()}});
 
@@ -2282,6 +2592,7 @@ function boot(s){
   for(const x of LL())if(!x.edit&&starsOf(x)===3&&!store.sr[x.id])store.sr[x.id]={b:0,due:today()};
   const l=LESSONS.find(x=>x.id===(s&&s.id))||frontier()||LESSONS[0];tab=(s&&s.tab)||"s";load(l.id);
   $("library").hidden=!!store.prog||!!store.kid||!!(s&&s.id);if(!$("library").hidden)renderPanel();
+  kSaid=false;if(store.kid)kOpen();else $("kids").hidden=true;
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({id:cur.id,tab}));

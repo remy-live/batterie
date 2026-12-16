@@ -21,6 +21,8 @@ import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -41,6 +43,8 @@ public class MainActivity extends Activity {
     private final Map<Integer, MidiDevice> open = new HashMap<>();
     private SpeechRecognizer rec;
     private boolean listen;
+    private TextToSpeech tts;
+    private boolean ttsOk;
 
     private final MidiManager.DeviceCallback callback = new MidiManager.DeviceCallback() {
         @Override public void onDeviceAdded(MidiDeviceInfo info) { openDevice(info); }
@@ -63,6 +67,16 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidMidi");
         web.addJavascriptInterface(new Voice(), "AndroidVoice");
         web.addJavascriptInterface(new Power(), "AndroidPower");
+        web.addJavascriptInterface(new Say(), "AndroidSay");
+        try {
+            tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int st) {
+                    if (st != TextToSpeech.SUCCESS) return;
+                    try { tts.setLanguage(Locale.FRANCE); tts.setPitch(1.3f); tts.setSpeechRate(1.0f); } catch (Exception ignored) { }
+                    ttsOk = true;
+                }
+            });
+        } catch (Exception ignored) { }
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) { report(); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -283,6 +297,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** La voix de Boum, la mascotte du mode enfants : synthèse vocale d'Android. */
+    private class Say {
+        @JavascriptInterface public boolean ok() { return ttsOk; }
+        @JavascriptInterface public void say(final String t) {
+            main.post(new Runnable() { public void run() {
+                if (tts != null && ttsOk) try { tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "boum"); } catch (Exception ignored) { }
+            } });
+        }
+        @JavascriptInterface public void hush() {
+            main.post(new Runnable() { public void run() { if (tts != null) try { tts.stop(); } catch (Exception ignored) { } } });
+        }
+    }
+
     /** Éteindre l'écran : verrouillage, avec l'autorisation « administrateur » demandée la première fois. */
     private class Power {
         @JavascriptInterface public void sleep() { main.post(new Sleep()); }
@@ -310,6 +337,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         listen = false; unhush();
+        if (tts != null) try { tts.shutdown(); } catch (Exception ignored) { }
         if (rec != null) try { rec.destroy(); } catch (Exception ignored) { }
         if (midi != null) midi.unregisterDeviceCallback(callback);
         for (MidiDevice d : open.values()) try { d.close(); } catch (Exception ignored) { }
