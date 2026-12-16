@@ -36,6 +36,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .brand b{color:var(--shell)}
 .titles{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}
 .eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow{display:flex;align-items:center;gap:6px;min-width:0}
+.favb{flex:none;font-size:26px;line-height:1;color:var(--mute);padding:0 4px}.favb[aria-pressed="true"]{color:#ff5a6e}
+.fav{color:#ff5a6e;margin-right:4px}
 h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margin:0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topr{display:flex;gap:6px;margin-left:auto}
 .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--mute);white-space:nowrap}
@@ -327,7 +330,7 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .edit .c{cursor:pointer}
 
 /* Placement */
-.mrow{display:grid;grid-template-columns:1fr auto 1fr;font-size:12px;color:var(--mute)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);font-size:12px;color:var(--mute)}
 .mrow span:last-child{text-align:right}
 #mlabel{color:var(--ink);font-weight:600}
 .strip{position:relative;height:18px;border-radius:5px;background:linear-gradient(90deg,#2a2622 0 33.3%,#3d362f 33.3% 66.7%,#2a2622 66.7%)}
@@ -338,7 +341,9 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 #loops{display:flex;gap:3px;flex:none}
 #loops i{width:11px;height:11px;border-radius:3px;background:#3d362f}
 #loops i.ok{background:var(--brass)} #loops i.mid{background:#9a6a2c} #loops i.bad{background:var(--shell)}
-#verdict{margin:0;font-size:13.5px;color:#cfc7bd;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#verdict{margin:0;font-size:13.5px;line-height:1.35;height:2.7em;color:#cfc7bd;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:1;min-width:0}
+#fixcal{max-height:34px;padding-top:2px;padding-bottom:2px;flex:none;white-space:nowrap}
+#mlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:40;max-width:min(92vw,640px);background:var(--brass);color:#141211;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;text-transform:uppercase;text-align:center;padding:14px 22px;border-radius:14px;box-shadow:0 14px 50px #000c;pointer-events:none;animation:pop .35s ease-out}
 #toast.big{background:var(--shell);font-size:38px;padding:20px 28px}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.85);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
@@ -483,7 +488,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
   #panel[data-tab="r"] .m,#panel[data-tab="e"] .m,#panel[data-tab="r"] .todo,#panel[data-tab="e"] .todo{display:none}
   #panel[data-tab="r"] .item,#panel[data-tab="e"] .item{padding:5px 8px;margin-bottom:3px;font-size:13.5px}
   #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  #verdict{-webkit-line-clamp:1}
+  #verdict{-webkit-line-clamp:1;height:1.35em}.vrow{height:30px}#fixcal{max-height:28px}
   #play{width:46px;height:46px;font-size:13px}#bpm{font-size:36px}
 }
 </style>
@@ -492,7 +497,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="app">
   <header class="topbar">
     <div class="brand">Batterie <b>pas à pas</b></div>
-    <div class="titles"><span class="eyebrow" id="eyebrow"></span><h1 id="title"></h1></div>
+    <div class="titles"><span class="eyebrow" id="eyebrow"></span><div class="trow"><h1 id="title"></h1><button id="fav" class="favb" aria-pressed="false" aria-label="Ajouter aux favoris" title="Favori">♡</button></div></div>
     <div class="topr">
       <button class="chip" id="express" title="Séance express : 5 minutes, tout de suite"><span class="lg">Express </span>5'</button>
       <button class="chip" id="gamebtn" hidden>Jeu</button>
@@ -829,7 +834,7 @@ const PAD={HO:"HH",RM:"SN"}; // sur quel pad du dessin la note s'allume
 
 /* ---------- Mémoire locale ---------- */
 const KEY="batterie-pas-a-pas";
-const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null,skip:{},voice:true,game:{},gset:null,gfun:null,kids:null});
+const BLANK=()=>({name:"Moi",kid:false,done:{},bpm:{},days:{},libre:null,lang:"fr",stage:{},seen:{},sess:{},lvl:{},top:{},prog:null,sr:{},gap:{},last:null,skip:{},fav:{},voice:true,game:{},gset:null,gfun:null,kids:null});
 let root={cur:"p1",profiles:{}},store=null;
 try{
   const old=JSON.parse(localStorage.getItem(KEY)||"{}");
@@ -1141,7 +1146,18 @@ function renderMaster(){
 }
 function renderHead(){
   $("eyebrow").textContent=W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g)+(cur.lvl?" · niveau "+cur.lvl:"");
-  $("title").textContent=TT(curBase);
+  $("title").textContent=TT(curBase);renderFav();
+}
+const isFav=l=>!!(store.fav&&store.fav[l.id]);
+function renderFav(){const b=$("fav"),on=!!curBase&&isFav(curBase);b.hidden=!curBase||!!curBase.hide;b.setAttribute("aria-pressed",on);b.textContent=on?"♥":"♡";
+  b.setAttribute("aria-label",on?"Retirer des favoris":"Ajouter aux favoris")}
+function setFav(v){if(!curBase||curBase.hide)return;store.fav=store.fav||{};const on=v===undefined?!store.fav[curBase.id]:v;
+  if(on)store.fav[curBase.id]=Date.now();else delete store.fav[curBase.id];save();renderFav();
+  toast(on?"♥ Ajouté aux favoris":"Retiré des favoris");if(!$("library").hidden)renderPanel()}
+function favHTML(){const f=store.fav||{},ls=Object.keys(f).sort((a,b)=>f[b]-f[a]).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean);
+  if(!ls.length)return '<p class="lvd">♡ Un exercice te plaît ? Touche le cœur à côté de son titre (ou dis « favori ») : il apparaîtra ici.</p>';
+  return '<h2><span>♥ Mes favoris</span><span>'+ls.length+'</span></h2><div class="list">'+ls.map(l=>{const d=starsOf(l);
+    return '<button class="item" data-id="'+l.id+'" aria-current="false"><span class="num fav">♥</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'+GG(l.g)+' · départ '+B0(l)+' bpm</span></span>'+(d?'<span class="ok">'+starTxt(d)+'</span>':'<span class="todo">☆☆☆</span>')+'</button>'}).join("")+'</div>';
 }
 function renderLevel(){
   const m=cur?maxLvl(curBase):0,l=cur?cur.lvl:0,h=$("harder");
@@ -1201,7 +1217,7 @@ function renderPanel(){
       const inG=items.filter(x=>x.g===grp&&!x.edit),dn=inG.filter(known).length;
       h+="<h2><span>"+GG(grp)+"</span>"+(inG.length?"<span>"+dn+" / "+inG.length+"</span>":"")+'</h2><div class="list">'}
     n++;const d=starsOf(l);
-    h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+TT(l)+'</span><br><span class="m">'
+    h+='<button class="item" data-id="'+l.id+'" aria-current="'+(cur&&cur.id===l.id)+'"><span class="num">'+(l.edit?"+":n)+'</span><span><span class="t">'+(isFav(l)?'<span class="fav">♥</span>':'')+TT(l)+'</span><br><span class="m">'
       +(l.edit?"Ta grille, enregistrée sur cet appareil":LVN[l.lv]+" · "+(l.spb===3?"ternaire · ":"")+"départ "+B0(l)+" · objectif "+GOAL(l)+" bpm")+'</span></span>'
       +(l.edit?"":due(l)?'<span class="todo rev">à réviser</span>':d?'<span class="ok">'+starTxt(d)+'</span>':skipped(l)?'<span class="todo">passé</span>':placed(l)?'<span class="todo">à vérifier</span>':'<span class="todo">☆☆☆</span>')+'</button>';
   }
@@ -1303,7 +1319,7 @@ function sessionHTML(){
   h+='</div>'+domsHTML();
   h+='<h2><span>'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour")+'</span><span>'+Math.round(tot/60)+' min</span></h2><div class="list">';
   for(const x of b)h+='<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="t">'+x.n+(x.kind==="review"?"":" · "+TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>';
-  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button><button class="go alt" id="schain">Mode rythmes · élément par élément</button><button class="go alt" id="sgame">Pluie de notes · le jeu</button><p class="lvd">Mode rythmes : '+pickChain(PROG().min<=5?2:PROG().min<=10?3:4).map(TT).join(", ")+'. Chacun se construit membre par membre, puis tu les enchaînes.</p>';
+  return h+'</div><button class="go" id="sstart">Commencer la séance</button><button class="go alt" id="sexpress">Séance express · 5 min</button><button class="go alt" id="schain">Mode rythmes · élément par élément</button><button class="go alt" id="sgame">Pluie de notes · le jeu</button><p class="lvd">Mode rythmes : '+pickChain(PROG().min<=5?2:PROG().min<=10?3:4).map(TT).join(", ")+'. Chacun se construit membre par membre, puis tu les enchaînes.</p>'+favHTML();
 }
 let sess=null;
 const curBlk=()=>{const b=sess&&!sess.end&&sess.blocks[sess.idx];return b&&curBase&&b.l.id===curBase.id?b:null};
@@ -2356,6 +2372,8 @@ function vCmd(t){
   if(/\bpause\b/.test(t))return {pause:1};
   if(/\b(stop|stoppe|stopper|stopp?ez|arrete|arreter|arretez|on arrete|termine|fini)\b/.test(t))return {stop:1};
   if(/mode rythme/.test(t))return {chain:1};
+  if(/(enleve|retire|supprime|efface|remove).*(favori|favorite)/.test(t))return {fav:-1};
+  if(/(favori|favorite|coup de coeur)/.test(t))return {fav:1};
   if(/(pluie de notes|\bjeu\b|on joue au)/.test(t))return {game:1};
   if(/\b(joue|vas y|go|commence|on y va|play|start|lance)\b/.test(t))return {play:1};
   return null;
@@ -2376,6 +2394,7 @@ function doCmd(c){
   if(c.pause){if(gameS&&gameS.on){gHalt();gView="sel";renderGame()}if(playing)stop();return}
   if(c.stop||c.off){toMenu();if(c.off)setTimeout(()=>{if(window.AndroidPower)AndroidPower.sleep();else toast("Éteindre l'écran : seulement dans l'appli Android")},c.stop?0:1200);return}
   if(c.chain){startSession(false,true);return}
+  if(c.fav){setFav(c.fav>0);return}
   if(c.game){openGame();return}
   if(!$("game").hidden){if(c.play&&gView!=="play"&&gLast)gStart(gLast);return}
   if(c.play&&!playing)start();
@@ -2441,7 +2460,7 @@ $("sess").addEventListener("click",e=>{
 $("rest").addEventListener("click",e=>{if(e.target.id==="rskip")endRest()
 });
 /* Batterie électronique en USB : notes General MIDI (vérifiées sur la notice du module Donner DED-200 : crash 2 = 57, bord 52). */
-const GM={35:"KK",36:"KK",37:"RM",38:"SN",40:"SN",42:"HH",22:"HH",46:"HO",26:"HO",44:"HP",48:"T1",50:"T1",45:"T2",47:"T2",43:"FT",41:"FT",49:"CR",55:"CR",52:"C2",57:"C2",51:"RD",53:"RD",59:"RD"};
+const GM={23:"HH",21:"HH",35:"KK",36:"KK",37:"RM",38:"SN",40:"SN",42:"HH",22:"HH",46:"HO",26:"HO",44:"HP",48:"T1",50:"T1",45:"T2",47:"T2",43:"FT",41:"FT",49:"CR",55:"CR",52:"C2",57:"C2",51:"RD",53:"RD",59:"RD"};
 $("midi").onclick=async()=>{
   const b=$("midi"),no="Le MIDI est bloqué dans cette page. Il faudra ouvrir le fichier dans Chrome ou passer par l'APK pour brancher la batterie.";
   if(window.AndroidMidi){AndroidMidi.rescan();return}
@@ -2538,6 +2557,7 @@ function startSession(express,chain){
   toast((chain?"Mode rythmes : "+sess.blocks.filter(b=>b.goal==="build").map(b=>TT(b.l)).join(", "):express?"Séance express : 5 minutes":"C'est parti")+(store.voice!==false?" · dis « stop », « suivant », « accélère »…":""));
 }
 $("express").onclick=()=>startSession(true);
+$("fav").onclick=()=>setFav();
 $("gamebtn").onclick=()=>store.kid?kOpen():openGame();
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
