@@ -396,6 +396,19 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .c{min-height:0;background:#221f1c;border-radius:3px;display:grid;place-items:center}
 .c.beat{background:#2c2824}
 .c.now{background:#4a413a}
+.bar.hasst{grid-template-rows:var(--sh)}
+.staff{min-width:0;overflow:visible;position:relative}.staff svg{display:block;overflow:visible}
+.staff .sl{stroke:#5d554f;stroke-width:1}.staff .sb{stroke:#8a8079;stroke-width:1.2}.staff .sc{fill:#8a8079}
+.staff .ts{fill:var(--ink);font-family:var(--display);font-weight:800;text-anchor:middle}
+.staff .st{stroke:#d9d1c7;stroke-width:1.2}.staff .bm{fill:#d9d1c7}.staff .fl{stroke:#d9d1c7;stroke-width:1.4;fill:none}
+.staff .rs{stroke:#b3a99f;stroke-width:1.6;fill:none;stroke-linejoin:round}.staff .rd{fill:#b3a99f}
+.staff .hd{fill:var(--shell)}.staff .hd.foot{fill:var(--brass)}.staff .hd.cymb{fill:var(--ink)}
+.staff .hx{stroke:var(--ink);stroke-width:1.6;fill:none}.staff .hx.foot{stroke:var(--brass)}
+.staff .dim{opacity:.35}.staff .gh{fill:#b3a99f;text-anchor:middle;font-family:var(--body)}
+.staff .ac{stroke:#d9d1c7;stroke-width:1.3;fill:none}.staff .op{stroke:#d9d1c7;stroke-width:1.2;fill:none}
+.staff .tp{fill:var(--mute);text-anchor:middle;font-weight:700;font-family:var(--body)}
+.staff .nz.now .hd,.staff .nz.now .hx{filter:drop-shadow(0 0 3px #fff)}.staff .nz.now .hd{fill:#fff}.staff .nz.now .hx{stroke:#fff}
+#grid.veil .staff .mus{visibility:hidden}
 .c::after{content:"";border-radius:50%;aspect-ratio:1}
 .c.x::after{height:min(10px,70%);background:var(--note)}
 .c.X::after{height:min(15px,95%);background:var(--note);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--note)}
@@ -591,18 +604,17 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 
   <main id="stage">
     <div class="kitbox">
-    <svg id="kit" viewBox="0 0 360 262" role="group" aria-label="Ton kit vu du dessus. Touche un pad pour l'entendre.">
+    <svg id="kit" viewBox="0 0 360 222" role="group" aria-label="Ton kit vu du dessus. Touche un pad pour l'entendre.">
       <g data-inst="CR"><circle class="cym" cx="112" cy="46" r="35"/><circle class="glow cymglow" cx="112" cy="46" r="35"/><circle class="bell" cx="112" cy="46" r="5"/><text x="112" y="66" data-w="cr"></text></g>
       <g data-inst="RD"><circle class="cym" cx="258" cy="44" r="37"/><circle class="glow cymglow" cx="258" cy="44" r="37"/><circle class="bell" cx="258" cy="44" r="5"/><text x="258" y="64" data-w="rd"></text></g>
       <g data-inst="C2"><circle class="cym" cx="318" cy="114" r="32"/><circle class="glow cymglow" cx="318" cy="114" r="32"/><circle class="bell" cx="318" cy="114" r="5"/><text x="318" y="134" data-w="c2"></text></g>
-      <g data-inst="HP"><path class="ped" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><path class="glow cymglow" d="M41 140h18l5 62a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z"/><text x="50" y="218" data-w="hp1"></text><text x="50" y="229" data-w="hp2"></text></g>
+      <g data-inst="HP"><path class="ped" d="M41 140h18l3 32a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4z"/><path class="glow cymglow" d="M41 140h18l3 32a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4z"/><text x="50" y="188" data-w="hp1"></text><text x="50" y="199" data-w="hp2"></text></g>
       <g data-inst="HH"><circle class="cym" cx="50" cy="104" r="32"/><circle class="glow cymglow" cx="50" cy="104" r="32"/><circle class="bell" cx="50" cy="104" r="5"/><text x="50" y="124" data-w="hh"></text></g>
       <g data-inst="T1"><circle class="head" cx="152" cy="96" r="25"/><circle class="glow" cx="152" cy="96" r="25"/><text x="152" y="99" class="on" data-w="t1"></text></g>
       <g data-inst="T2"><circle class="head" cx="212" cy="96" r="25"/><circle class="glow" cx="212" cy="96" r="25"/><text x="212" y="99" class="on" data-w="t2"></text></g>
       <g data-inst="SN"><circle class="head" cx="112" cy="166" r="30"/><circle class="glow" cx="112" cy="166" r="30"/><text x="112" y="164" class="on" data-w="sn1"></text><text x="112" y="175" class="on" data-w="sn2"></text></g>
       <g data-inst="FT"><circle class="head" cx="270" cy="166" r="30"/><circle class="glow" cx="270" cy="166" r="30"/><text x="270" y="164" class="on" data-w="ft1"></text><text x="270" y="175" class="on" data-w="ft2"></text></g>
-      <g data-inst="KK"><path class="ped" d="M179 160h18l5 60a4 4 0 0 1-4 4h-20a4 4 0 0 1-4-4z"/><circle class="head kick" cx="188" cy="148" r="17"/><path class="glow" d="M179 160h18l5 60a4 4 0 0 1-4 4h-20a4 4 0 0 1-4-4z"/><circle class="glow" cx="188" cy="148" r="17"/><text x="188" y="238" data-w="kk1"></text><text x="188" y="249" data-w="kk2"></text></g>
-      <g><path d="M96 262a30 30 0 0 1 60 0z" fill="none" stroke="#5a514a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="126" y="256" data-w="st"></text></g>
+      <g data-inst="KK"><path class="ped" d="M179 160h18l3 30a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4z"/><circle class="head kick" cx="188" cy="148" r="17"/><path class="glow" d="M179 160h18l3 30a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4z"/><circle class="glow" cx="188" cy="148" r="17"/><text x="188" y="206" data-w="kk1"></text><text x="188" y="217" data-w="kk2"></text></g>
     </svg>
     </div>
     <div class="work">
@@ -629,6 +641,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     <div class="opts">
       <button class="chip" id="oClick" aria-pressed="true">Métronome</button>
       <button class="chip" id="oCount" aria-pressed="true">Décompte</button>
+      <button class="chip" id="oStaff" aria-pressed="true" title="Afficher la partition au-dessus de la grille">Partition</button>
       <button class="chip" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
       <button class="chip" id="easier" hidden>− Simplifier</button>
       <button class="chip" id="harder" hidden>Corser +</button>
@@ -1169,10 +1182,11 @@ function renderGrid(){
   const L=cur,n=L.spb*4,bars=L.len/n,act=stage().act;let h="";
   HM=handsOf(L);const hasH=HM.some(m=>Object.keys(m).length);
   const count=store.kid?["","","+",""]:L.spb===4?["","e","+","a"]:["","·","·"];
-  const per=innerWidth>innerHeight?2:1;
+  const per=innerWidth>innerHeight?2:1,so=staffOn();
+  $("grid").style.setProperty("--sh",staffH()+"px");$("oStaff").setAttribute("aria-pressed",so);
   for(let b=0;b<bars;b++){
     if(b%per===0)h+=(b?'</div>':'')+'<div class="barrow">';
-    h+='<div class="bar" style="--n:'+n+'"><div class="row"><span></span>';
+    h+='<div class="bar'+(so?' hasst':'')+'" style="--n:'+n+'">'+(so?'<div class="staff"></div>':'')+'<div class="row"><span></span>';
     for(let s=0;s<n;s++){const i=b*n+s,bt=s%L.spb===0;
       h+='<span class="cnt'+(bt?" beat":"")+'" data-i="'+i+'">'+(bt?(s/L.spb+1):count[s%L.spb])+'</span>'}
     h+='</div>';
@@ -1198,13 +1212,97 @@ function renderGrid(){
 function fitGrid(){
   const g=$("grid"),st=$("stage");if(!g.firstChild)return;
   const wide=innerWidth>innerHeight,H=st.clientHeight;
-  let rows=0;g.querySelectorAll(".barrow").forEach(r=>{rows+=r.firstChild.children.length});
+  let rows=0,stf=0;g.querySelectorAll(".barrow").forEach(r=>{const st=r.firstChild.querySelector(".staff");rows+=r.firstChild.children.length-(st?1:0);if(st)stf+=staffH()+2});
   const gapsIn=rows*2,gapsOut=(g.children.length-1)*parseFloat(getComputedStyle(g).rowGap||0);
   const gap=parseFloat(getComputedStyle(st).rowGap||0);
-  let others=0;["stages","hint","meter"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
+  let others=stf;["stages","hint","meter"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
   const keep=wide?0:Math.min(170,H*.3)+gap;
+  const nst=stf?stf/(staffH()+2):0;
+  if(nst){const free=H-(others-stf)-keep-gapsIn-gapsOut-rows*20-nst*2;
+    SSP=Math.max(4.5,Math.min(9,Math.floor(free/nst/12.7*2)/2));g.style.setProperty("--sh",staffH()+"px");others=others-stf+nst*(staffH()+2)}
   const rh=Math.max(10,Math.min(24,Math.floor((H-others-keep-gapsIn-gapsOut)/rows)));
   g.style.setProperty("--rh",rh+"px");
+  renderStaff();
+}
+/* ---------- Partition au-dessus de la grille ----------
+   Chaque mesure de la grille reçoit sa portée de batterie : même mesure, mêmes colonnes,
+   la note écrite tombe juste au-dessus de sa case. Mains en haut (hampes vers le haut), pieds en bas. */
+const STF={CR:-2,RD:0,HO:-1,HH:-1,T1:1,T2:2,SN:3,RM:3,FT:5,KK:7,HP:9};   // demi-interligne depuis la ligne du haut
+const STX={CR:1,RD:1,HO:1,HH:1,RM:1,HP:1};                                // têtes en croix
+const staffOn=()=>store.staff===undefined?!store.kid:!!store.staff;
+let SSP=6;
+function staffSp(){return SSP}
+function staffH(){return Math.round(12.7*staffSp())}
+function renderStaff(){
+  const g=$("grid");if(!cur||!g.firstChild)return;
+  const L=cur,n=L.spb*4,sp=staffSp(),act=stage().act,y0=5*sp,hw=.62*sp,stem=2.9*sp;
+  const Y=p=>y0+p*sp/2,f=v=>Math.round(v*10)/10;
+  g.querySelectorAll(".bar").forEach((bar,b)=>{
+    const box=bar.querySelector(".staff"),row=bar.querySelector(".row");if(!box||!row)return;
+    const br=bar.getBoundingClientRect(),W=br.width,H=staffH();
+    const cells=[...row.children].slice(1).map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2-br.left});
+    if(cells.length<n)return;
+    const lab=row.children[0].getBoundingClientRect(),x0=lab.left-br.left;
+    let o='<svg width="'+f(W)+'" height="'+H+'" viewBox="0 0 '+f(W)+' '+H+'" aria-hidden="true">';
+    for(let l=0;l<5;l++)o+='<line class="sl" x1="'+f(x0)+'" x2="'+f(W)+'" y1="'+f(y0+l*sp)+'" y2="'+f(y0+l*sp)+'"/>';
+    o+='<line class="sb" x1="'+f(W-.5)+'" x2="'+f(W-.5)+'" y1="'+f(y0)+'" y2="'+f(y0+4*sp)+'"/>';
+    o+='<rect class="sc" x="'+f(x0+5)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/><rect class="sc" x="'+f(x0+5+1.1*sp)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/>';
+    if(b===0)o+='<text class="ts" x="'+f(x0+5+3.6*sp)+'" y="'+f(y0+2*sp-1)+'" font-size="'+f(2.4*sp)+'">4</text><text class="ts" x="'+f(x0+5+3.6*sp)+'" y="'+f(y0+4*sp-1)+'" font-size="'+f(2.4*sp)+'">4</text>';
+    o+='<g class="mus">';
+    for(const up of [true,false]){
+      const keys=ORDER.filter(k=>L.tr[k]&&(up?!(k==="KK"||k==="HP"):(k==="KK"||k==="HP")));
+      const ev=[];let any=false;
+      for(let s=0;s<n;s++){const hs=keys.filter(k=>L.tr[k][b*n+s]&&L.tr[k][b*n+s]!=="-").map(k=>({k,ch:L.tr[k][b*n+s]}));ev.push(hs);if(hs.length)any=true}
+      if(!any)continue;
+      const restY=up?Y(1.5):Y(6.5);
+      for(let j=0;j<4;j++){
+        const base=j*L.spb,on=[];for(let p=0;p<L.spb;p++)if(ev[base+p].length)on.push(p);
+        const rest=(p,d)=>{const x=cells[base+p],q4=L.spb===4?d===4:d>=2;
+          if(q4)o+='<path class="rs" d="M'+f(x-.3*sp)+' '+f(restY-1.4*sp)+'l'+f(.75*sp)+' '+f(.9*sp)+'l'+f(-.8*sp)+' '+f(.8*sp)+'l'+f(.8*sp)+' '+f(.9*sp)+'q'+f(-1.2*sp)+' -1 '+f(-.4*sp)+' '+f(1*sp)+'"/>';
+          else{const r16=L.spb===4&&d===1;
+            o+='<circle class="rd" cx="'+f(x-.2*sp)+'" cy="'+f(restY-.5*sp)+'" r="'+f(.3*sp)+'"/><path class="rs" d="M'+f(x-.2*sp)+' '+f(restY-.5*sp)+'q'+f(.6*sp)+' '+f(.35*sp)+' '+f(.95*sp)+' '+f(-.15*sp)+'l'+f(-.75*sp)+' '+f(2*sp)+'"/>';
+            if(r16)o+='<circle class="rd" cx="'+f(x-.45*sp)+'" cy="'+f(restY+.4*sp)+'" r="'+f(.3*sp)+'"/><path class="rs" d="M'+f(x-.45*sp)+' '+f(restY+.4*sp)+'q'+f(.6*sp)+' '+f(.35*sp)+' '+f(.95*sp)+' '+f(-.15*sp)+'"/>';
+            if(L.spb===4&&d===3)o+='<circle class="rd" cx="'+f(x+1*sp)+'" cy="'+f(restY-.6*sp)+'" r="'+f(.22*sp)+'"/>'}};
+        if(!on.length){rest(0,L.spb);continue}
+        if(on[0]>0)rest(0,on[0]);
+        const grp=on.map((p,ix)=>{const d=(ix+1<on.length?on[ix+1]:L.spb)-p,hs=ev[base+p],ys=hs.map(h=>Y(STF[h.k]));
+          const bm=L.spb===4?(d===1?2:d===4?0:1):(d===1?1:0);
+          return {p,d,bm,hs,x:cells[base+p],top:Math.min(...ys),bot:Math.max(...ys),dot:L.spb===4&&d===3}});
+        const beamed=grp.filter(e=>e.bm>0),long=beamed.length>1;
+        const by=up?Math.min(...grp.map(e=>e.top))-stem:Math.max(...grp.map(e=>e.bot))+stem;
+        for(const e of grp){
+          const i=b*n+base+e.p,sx=up?e.x+hw-.6:e.x-hw+.6;
+          const ey=e.bm>0&&long?by:(up?e.top-stem:e.bot+stem);
+          o+='<g class="nz" data-i="'+i+'">';
+          for(const h of e.hs){const y=Y(STF[h.k]),dim=!act.has(h.k)||muted[h.k],cl=FAMILY[h.k]+(dim?" dim":"");
+            if(STF[h.k]<=-2)o+='<line class="sl" x1="'+f(e.x-1.4*hw)+'" x2="'+f(e.x+1.4*hw)+'" y1="'+f(Y(-2))+'" y2="'+f(Y(-2))+'"/>';
+            if(STX[h.k])o+='<path class="hx '+cl+'" d="M'+f(e.x-hw*.8)+' '+f(y-hw*.8)+'L'+f(e.x+hw*.8)+' '+f(y+hw*.8)+'M'+f(e.x-hw*.8)+' '+f(y+hw*.8)+'L'+f(e.x+hw*.8)+' '+f(y-hw*.8)+'"/>';
+            else o+='<ellipse class="hd '+cl+'" cx="'+f(e.x)+'" cy="'+f(y)+'" rx="'+f(hw)+'" ry="'+f(.46*sp)+'" transform="rotate(-20 '+f(e.x)+' '+f(y)+')"/>';
+            if(h.ch==="o")o+='<text class="gh" x="'+f(e.x-1.5*hw)+'" y="'+f(y+.45*sp)+'" font-size="'+f(1.5*sp)+'">(</text><text class="gh" x="'+f(e.x+1.5*hw)+'" y="'+f(y+.45*sp)+'" font-size="'+f(1.5*sp)+'">)</text>';
+            if(e.dot)o+='<circle class="rd" cx="'+f(e.x+1.9*hw)+'" cy="'+f(y-.25*sp)+'" r="'+f(.22*sp)+'"/>';
+          }
+          o+='<line class="st" x1="'+f(sx)+'" x2="'+f(sx)+'" y1="'+f(up?e.bot:e.top)+'" y2="'+f(ey)+'"/>';
+          let mk=up?ey-.8*sp:ey+1.4*sp;
+          if(e.hs.some(h=>h.ch==="X")){o+='<path class="ac" d="M'+f(e.x-.6*sp)+' '+f(mk-.45*sp)+'l'+f(1.2*sp)+' '+f(.4*sp)+'l'+f(-1.2*sp)+' '+f(.4*sp)+'"/>';mk+=up?-1.1*sp:1.1*sp}
+          if(e.hs.some(h=>h.k==="HO"))o+='<circle class="op" cx="'+f(e.x)+'" cy="'+f(mk)+'" r="'+f(.38*sp)+'"/>';
+          if(e.bm>0&&!long)for(let q=0;q<e.bm;q++){const fy=ey+(up?1:-1)*q*.75*sp;o+='<path class="fl" d="M'+f(sx)+' '+f(fy)+'q'+f(.9*sp)+' '+f((up?1:-1)*.8*sp)+' '+f(.8*sp)+' '+f((up?1:-1)*2*sp)+'"/>'}
+          o+='</g>';
+        }
+        if(long){
+          const a=beamed[0],z=beamed[beamed.length-1],ax=up?a.x+hw-1.2:a.x-hw,zx=up?z.x+hw:z.x-hw+1.2,th=.5*sp,dy=up?0:-th;
+          o+='<rect class="bm" x="'+f(ax)+'" y="'+f(by+dy)+'" width="'+f(zx-ax)+'" height="'+f(th)+'"/>';
+          const y2=up?by+.75*sp:by-.75*sp-th;
+          beamed.forEach((e,ix)=>{if(e.bm<2)return;const ex=up?e.x+hw-1.2:e.x-hw,nx=beamed[ix+1],pv=beamed[ix-1];
+            if(nx&&nx.bm===2){const nxx=up?nx.x+hw:nx.x-hw+1.2;o+='<rect class="bm" x="'+f(ex)+'" y="'+f(y2)+'" width="'+f(nxx-ex)+'" height="'+f(th)+'"/>'}
+            else if(!(pv&&pv.bm===2)){const len=.9*sp,sx2=nx?ex:ex-len;o+='<rect class="bm" x="'+f(sx2)+'" y="'+f(y2)+'" width="'+f(len+1.2)+'" height="'+f(th)+'"/>'}});
+          if(L.spb===3&&!(grp.length===1&&grp[0].p===0))o+='<text class="tp" x="'+f((ax+zx)/2)+'" y="'+f(up?by-.6*sp:by+1.6*sp)+'" font-size="'+f(1.35*sp)+'">3</text>';
+        }else if(L.spb===3&&on.length&&!(on.length===1&&on[0]===0)){const e=grp[0];o+='<text class="tp" x="'+f((cells[base]+cells[base+2])/2)+'" y="'+f(up?Math.min(...grp.map(e=>e.top))-stem-.6*sp:by+1.6*sp)+'" font-size="'+f(1.35*sp)+'">3</text>'}
+      }
+    }
+    o+='</g></svg>';box.innerHTML=o;
+  });
+  cols=[];g.querySelectorAll("[data-i]").forEach(el=>{(cols[el.dataset.i]=cols[el.dataset.i]||[]).push(el)});
+  if(lit>=0&&cols[lit])cols[lit].forEach(e=>e.classList.add("now"));
 }
 let lit=-1;
 function light(i){
@@ -2837,6 +2935,8 @@ function startSession(express,chain,fav){
 }
 $("express").onclick=()=>startSession(true);
 $("fav").onclick=()=>setFav();
+$("oStaff").onclick=()=>{store.staff=!staffOn();save();renderGrid();toast(staffOn()?"Partition affichée au-dessus de la grille":"Partition masquée")};
+$("grid").addEventListener("click",()=>{if(cur&&cur.edit)setTimeout(renderStaff)});
 $("gamebtn").onclick=()=>store.kid?kOpen():openGame();
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
