@@ -68,7 +68,7 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .stg[aria-current="true"]{background:var(--ink);color:#141211;border-color:var(--ink)}
 #hint{order:2;flex:none;margin:0;font-weight:500;border-left:3px solid var(--shell);padding-left:10px;max-width:75ch}
 .kid #hint{font-size:16.5px}
-.kitbox{order:6;flex:1 1 0;min-height:0;background:var(--panel);border-radius:14px;overflow:hidden}
+.kitbox{order:7;flex:1 1 0;min-height:0;background:var(--panel);border-radius:14px;overflow:hidden}
 #grid{order:4;flex:none;display:flex;flex-direction:column;gap:8px;--rh:24px}
 #meter{order:5;flex:none;background:var(--panel);border-radius:12px;padding:6px 12px;display:grid;gap:3px}
 @media (orientation:landscape){
@@ -520,7 +520,19 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .slide{flex:1 1 170px;display:grid;grid-template-columns:36px 1fr 36px;gap:6px;align-items:center}
 .step{height:36px;border-radius:8px;border:1px solid var(--line);font-size:19px;font-weight:600}
 input[type=range]{width:100%;accent-color:var(--shell);height:26px;margin:0}
-.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts{display:flex;flex-wrap:nowrap;gap:5px;flex:1 1 100%;min-width:0}
+.opts .chip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.opts .chip::before{content:attr(data-ic);font-size:15px;line-height:1}
+.opts .chip[hidden]{display:none}
+@media (orientation:landscape){.opts{flex:1 1 480px}}
+.libtop{flex:none;display:flex;align-items:center;gap:8px}.libtop .sp{flex:1}.libtop .chip{color:var(--ink)}
+#library .brand{display:block}
+#home{flex:none;color:var(--ink)}
+#grip{order:6;flex:none;touch-action:none;cursor:row-resize;display:flex;align-items:center;justify-content:center;height:18px;margin:-4px 0}
+#grip::before{content:"";flex:1;height:1px;background:var(--line)}#grip::after{content:"";flex:1;height:1px;background:var(--line)}
+#grip i{width:64px;height:7px;border-radius:4px;background:#8a8079;box-shadow:0 0 0 4px #2c2824;margin:0 10px}
+#grip.drag i{background:var(--brass)}
+@media (orientation:landscape){#grip{order:1;flex-direction:column;width:18px;height:auto;margin:0 -6px;cursor:col-resize}#grip::before,#grip::after{width:1px;height:auto;flex:1}#grip i{width:7px;height:64px;margin:10px 0}.work{order:2}}
 
 /* Profils */
 #profiles{position:fixed;top:48px;right:12px;width:min(380px,calc(100% - 24px));z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 12px 40px #000c}
@@ -628,16 +640,14 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <body>
 <div id="app">
   <header class="topbar">
-    <div class="brand">Batterie <b>pas à pas</b></div>
+    <button class="chip" id="home" title="Retour à l'accueil : séance du jour, leçons, réglages">← Accueil</button>
     <div class="titles"><span class="eyebrow" id="eyebrow"></span><div class="trow"><h1 id="title"></h1><button id="fav" class="favb" aria-pressed="false" aria-label="Ajouter aux favoris" title="Favori">♡</button></div></div>
     <div class="topr">
-      <button class="chip" id="express" title="Séance express : 5 minutes, tout de suite"><span class="lg">Express </span>5'</button>
       <button class="chip" id="gamebtn" hidden>Jeu</button>
-      <button class="chip" id="today">Aujourd'hui</button>
-      <button class="chip" id="gear" title="Réglages : décalage du son, tempo, batterie" aria-label="Réglages">⚙<span class="lg"> Réglages</span></button>
-      <button class="chip" id="open">Leçons</button>
-      <button class="chip" id="who" aria-expanded="false" aria-controls="profiles"></button>
-      <button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button>
+      <button class="chip" id="easier" hidden>− Simplifier</button>
+      <button class="chip" id="harder" hidden>Corser +</button>
+      <button class="chip gold" id="master"></button>
+      <span hidden><button id="express"></button><button id="today"></button><button id="open"></button></span>
     </div>
   </header>
   <div id="sess" hidden></div>
@@ -657,6 +667,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <g data-inst="KK"><path class="ped" d="M179 160h18l3 30a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4z"/><circle class="head kick" cx="188" cy="148" r="17"/><path class="glow" d="M179 160h18l3 30a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4z"/><circle class="glow" cx="188" cy="148" r="17"/><text x="188" y="206" data-w="kk1"></text><text x="188" y="217" data-w="kk2"></text></g>
     </svg>
     </div>
+    <div id="grip" role="separator" aria-label="Glisse pour agrandir ou réduire la batterie (double appui : taille normale)" title="Glisse pour agrandir ou réduire la batterie"><i></i></div>
     <div class="work">
       <div class="songbar" id="songbar" hidden></div>
       <div class="stages" id="stages" aria-label="Étapes de travail"></div>
@@ -681,17 +692,14 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     </div>
     <span id="status"></span>
     <div class="opts">
-      <button class="chip" id="oClick" aria-pressed="true">Métronome</button>
-      <button class="chip" id="oCount" aria-pressed="true">Décompte</button>
-      <button class="chip" id="oStaff" aria-pressed="true" title="Afficher la partition au-dessus de la grille">Partition</button>
-      <button class="chip" id="oPdf" hidden aria-pressed="true" title="Afficher l'extrait de la partition PDF">📄 PDF</button>
-      <button class="chip" id="oRamp" aria-pressed="false" title="Le tempo monte tout seul toutes les quelques boucles. Réglages → Tempo pour choisir">⏩ Accélère</button>
-      <button class="chip" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
-      <button class="chip" id="easier" hidden>− Simplifier</button>
-      <button class="chip" id="harder" hidden>Corser +</button>
-      <button class="chip" id="voice" aria-pressed="false" title="Dis : accélère, ralentis, stop, joue, tempo 90">Voix</button>
-      <button class="chip" id="midi" aria-pressed="false">Batterie USB</button>
-      <button class="chip gold" id="master"></button>
+      <button class="chip" data-ic="🥁" id="oClick" aria-pressed="true">Métronome</button>
+      <button class="chip" data-ic="3·2·1" id="oCount" aria-pressed="true">Décompte</button>
+      <button class="chip" data-ic="♩" id="oStaff" aria-pressed="true" title="Afficher la partition au-dessus de la grille">Partition</button>
+      <button class="chip" data-ic="📄" id="oPdf" hidden aria-pressed="true" title="Afficher l'extrait de la partition PDF">PDF</button>
+      <button class="chip" data-ic="⏩" id="oRamp" aria-pressed="false" title="Le tempo monte tout seul toutes les quelques boucles. Réglages → Tempo pour choisir">Accélère</button>
+      <button class="chip" data-ic="↗" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
+      <button class="chip" data-ic="🎙" id="voice" aria-pressed="false" title="Dis : accélère, ralentis, stop, joue, tempo 90">Voix</button>
+      <button class="chip" data-ic="🔌" id="midi" aria-pressed="false">USB</button>
     </div>
   </footer>
 </div>
@@ -706,6 +714,10 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="pdfv" hidden role="dialog" aria-label="Partition PDF"></div>
 
 <section id="library" aria-label="Leçons" hidden>
+  <div class="libtop"><div class="brand">Batterie <b>pas à pas</b></div><span class="sp"></span>
+    <button class="chip" id="who" aria-expanded="false" aria-controls="profiles"></button>
+    <button class="chip" id="lang" aria-label="Changer la langue du vocabulaire"></button>
+    <button class="chip" id="gear" title="Réglages : décalage du son, tempo, batterie" aria-label="Réglages">⚙ Réglages</button></div>
   <div class="libhead">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="s" aria-selected="true"></button>
@@ -716,7 +728,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <button class="tab" role="tab" data-tab="m" aria-selected="false"></button>
       <button class="tab" role="tab" data-tab="g" aria-selected="false"></button>
     </div>
-    <button class="chip" id="close">Fermer</button>
+    <button class="chip" id="close" title="Revenir à l'exercice en cours">Exercice →</button>
   </div>
   <div id="panel"></div>
   <input type="file" id="songfile" hidden>
@@ -1604,12 +1616,37 @@ async function renderPdfx(){
   }catch(e){el.hidden=false;el.className="pdfx none";el.textContent=e.message}
   fitGrid();
 }
+/* Taille de la batterie, réglée à la poignée ; retenue à part pour le portrait et le paysage. */
+const isWide=()=>innerWidth>innerHeight;
+const kitFrac=()=>{const v=isWide()?store.kitL:store.kitP;return typeof v==="number"?v:0};
+const kitBig=()=>{const f=kitFrac();return isWide()?f>.5:f>.42};
+const perRow=()=>isWide()&&!kitBig()?2:1;
+const winRows=()=>kitBig()?1:2;
+function applyKit(){
+  const k=document.querySelector(".kitbox"),f=kitFrac(),st=$("stage");
+  if(!f){k.style.flex="";return}
+  if(isWide())k.style.flex="0 0 "+(f*100).toFixed(1)+"%";
+  else k.style.flex=(kitBig()?"1 0 ":"0 0 ")+Math.round(st.clientHeight*f)+"px";
+}
+let gripD=null;
+function gripMove(e){
+  if(!gripD)return;const r=$("stage").getBoundingClientRect(),w=isWide();
+  let f=w?(e.clientX-r.left)/r.width:(r.bottom-e.clientY)/r.height;
+  f=Math.max(w?.25:.14,Math.min(w?.72:.66,f));
+  const big0=kitBig();if(w)store.kitL=f;else store.kitP=f;applyKit();
+  if(kitBig()!==big0)renderGrid();else fitGrid();
+}
+$("grip").addEventListener("pointerdown",e=>{gripD=1;$("grip").classList.add("drag");try{$("grip").setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+$("grip").addEventListener("pointermove",gripMove);
+$("grip").addEventListener("pointerup",()=>{if(!gripD)return;gripD=null;$("grip").classList.remove("drag");save()});
+$("grip").addEventListener("dblclick",()=>{if(isWide())delete store.kitL;else delete store.kitP;save();applyKit();renderGrid();toast("Taille normale de la batterie")});
 function renderGrid(){
+  applyKit();
   const L=cur,n=L.spb*4,bars=L.len/n,act=stage().act;let h="";
   HM=handsOf(L);const hasH=HM.some(m=>Object.keys(m).length);
   const count=store.kid?["","","+",""]:L.spb===4?["","e","+","a"]:["","·","·"];
-  const per=innerWidth>innerHeight?2:1,so=staffOn(),win=bars>per*2;
-  if(!win||winB>=bars)winB=0;const b0=win?winB:0,b1=win?Math.min(bars,winB+per*2):bars;
+  const per=perRow(),so=staffOn(),wr=winRows(),win=bars>per*wr;
+  if(!win||winB>=bars)winB=0;const b0=win?winB:0,b1=win?Math.min(bars,winB+per*wr):bars;
   $("grid").style.setProperty("--sh",staffH()+"px");$("oStaff").setAttribute("aria-pressed",so);
   for(let b=b0;b<b1;b++){
     if((b-b0)%per===0)h+=(b>b0?'</div>':'')+'<div class="barrow">';
@@ -1643,7 +1680,7 @@ function fitGrid(){
   const gapsIn=rows*2,gapsOut=(g.children.length-1)*parseFloat(getComputedStyle(g).rowGap||0);
   const gap=parseFloat(getComputedStyle(st).rowGap||0);
   let others=stf;["stages","hint","meter","songbar","pdfx"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
-  const keep=wide?0:Math.min(170,H*.3)+gap;
+  const kp=kitFrac();const keep=wide?0:(kp?Math.round(H*kp):Math.min(170,H*.3))+gap+18;
   const nst=stf?stf/(staffH()+2):0;
   if(nst){const free=H-(others-stf)-keep-gapsIn-gapsOut-rows*20-nst*2;
     SSP=Math.max(4.5,Math.min(9,Math.floor(free/nst/12.7*2)/2));g.style.setProperty("--sh",staffH()+"px");others=others-stf+nst*(staffH()+2)}
@@ -1733,8 +1770,8 @@ function renderStaff(){
 }
 let lit=-1;
 function light(i){
-  if(i>=0&&cur){const n=cur.spb*4,bars=cur.len/n,per=innerWidth>innerHeight?2:1;
-    if(bars>per*2){const b=Math.floor(i/n),r=b-b%per;if(r!==winB){winB=r;lit=-1;renderGrid();if(cur.song&&cur.kind!=="sec")renderPdfx()}}}
+  if(i>=0&&cur){const n=cur.spb*4,bars=cur.len/n,per=perRow();
+    if(bars>per*winRows()){const b=Math.floor(i/n),r=b-b%per;if(r!==winB){winB=r;lit=-1;renderGrid();if(cur.song&&cur.kind!=="sec")renderPdfx()}}}
   if(lit>=0&&cols[lit])cols[lit].forEach(e=>e.classList.remove("now"));
   lit=i;if(i>=0&&cols[i])cols[i].forEach(e=>e.classList.add("now"));
 }
@@ -2159,7 +2196,7 @@ function rampTick(played,clean){
   if(!top||bpm>=top){if(!run.rampTop){run.rampTop=1;toast("⏩ "+(cur.song?"Tempo du morceau":"Objectif")+" atteint : "+bpm+" bpm")}return false}
   run.nextBpm=Math.min(top,bpm+R.step);run.ignore=loops;toast("⏩ Tempo "+run.nextBpm+(run.nextBpm>=top&&R.lim?" · objectif":""));return true;
 }
-function renderRamp(){const b=$("oRamp");if(!b)return;const R=RAMP();b.setAttribute("aria-pressed",R.on);b.textContent=R.on?"⏩ +"+R.step+" / "+R.every+" boucles":"⏩ Accélère"}
+function renderRamp(){const b=$("oRamp");if(!b)return;const R=RAMP();b.setAttribute("aria-pressed",R.on);b.textContent=R.on?"+"+R.step+" / "+R.every+" b.":"Accélère"}
 function evalLoop(l){
   const S=stage();
   if(S.k==="listen"){
@@ -3272,7 +3309,7 @@ window.voiceText=(t,fin)=>{
 };
 window.voiceState=s=>{
   setTimeout(refreshSet,0);
-  voiceOn=s==="on";const b=$("voice");b.setAttribute("aria-pressed",voiceOn);b.textContent=voiceOn?"Voix : écoute":"Voix";
+  voiceOn=s==="on";const b=$("voice");b.setAttribute("aria-pressed",voiceOn);b.textContent=voiceOn?"J'écoute":"Voix";
   if(s==="on"&&!sess)toast("Dis : accélère, ralentis, stop, joue");
   if(s==="denied")toast("Micro refusé : autorise-le dans les réglages d'Android");
   if(s==="none")toast("Reconnaissance vocale indisponible ici");
@@ -3294,7 +3331,7 @@ $("voice").onclick=()=>{store.voice=!voiceOn;save();voiceOn?voiceStop():voiceSta
 for(const [id,k] of [["oClick","click"],["oCount","count"]])
   $(id).onclick=e=>{opt[k]=!opt[k];e.currentTarget.setAttribute("aria-pressed",opt[k])};
 /* Tempo auto, trois réglages : monte et redescend (2), monte seulement (1), fixe (0). */
-const AUTO_TXT=["Tempo fixe","Tempo : monte seulement","Tempo auto"],AUTO_TOAST=["Le tempo ne bouge plus tout seul","Le tempo monte quand c'est propre, il ne redescend jamais","Le tempo monte quand c'est propre et redescend si ça coince"];
+const AUTO_TXT=["Tempo fixe","Tempo monte","Tempo auto"],AUTO_TOAST=["Le tempo ne bouge plus tout seul","Le tempo monte quand c'est propre, il ne redescend jamais","Le tempo monte quand c'est propre et redescend si ça coince"];
 function renderAuto(){const b=$("oAuto");b.textContent=AUTO_TXT[opt.auto];b.setAttribute("aria-pressed",opt.auto>0)}
 function setAuto(v){opt.auto=v;store.auto=v;store.autoV=2;save();renderAuto();toast(AUTO_TOAST[v])}
 $("oAuto").onclick=()=>setAuto((opt.auto+2)%3);
@@ -3334,7 +3371,7 @@ $("midi").onclick=async()=>{
   try{
     const acc=await navigator.requestMIDIAccess();
     const bind=()=>{let n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=m=>{const d=m.data,c=d[0]&0xF0;if(c===0x90&&d[2]>0)midiNote(d[1],d[2],m.timeStamp);else if(c===0xB0)nativeCC(d[1],d[2])}});
-      midiOn=n>0;setTimeout(refreshSet,0);b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
+      midiOn=n>0;setTimeout(refreshSet,0);b.textContent=n?"Branchée":"Pas de batterie";b.title=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
     acc.onstatechange=bind;bind();
   }catch(err){$("verdict").textContent=no}
 };
@@ -3344,7 +3381,7 @@ const unknown=n=>{$("mlabel").textContent="note MIDI "+n+" non reconnue"};
 const MLOG=[];
 const mlogHTML=()=>MLOG.length?MLOG.map(m=>'<div><span>'+(m.k?NAMES[m.k]||m.k:"inconnue")+'</span><span>note '+m.n+'</span><span class="vb"><i style="width:'+Math.round(m.v/127*100)+'%"></i></span><span>'+m.v+'</span></div>').join(""):'<p>Frappe un pad : chaque note reçue s\'affiche ici, avec sa force (0 à 127).</p>';
 function logMidi(n,v,k){MLOG.unshift({n,v,k:k===undefined?MAP(n):k});if(MLOG.length>8)MLOG.length=8;const el=$("mlog");if(el)el.innerHTML=mlogHTML()}
-window.nativeMidiState=n=>{midiOn=n>0;setTimeout(refreshSet,0);const b=$("midi");b.textContent=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
+window.nativeMidiState=n=>{midiOn=n>0;setTimeout(refreshSet,0);const b=$("midi");b.textContent=n?"Branchée":"Pas de batterie";b.title=n?"Batterie branchée":"Aucune batterie détectée";b.setAttribute("aria-pressed",n>0)};
 const KEYS={KeyX:"KK",KeyS:"SN",KeyH:"HH",KeyO:"HO",KeyC:"CR",KeyR:"RD",KeyT:"T1",KeyY:"T2",KeyF:"FT",KeyP:"HP"};
 document.addEventListener("keydown",e=>{if(KEYS[e.code]&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&e.target.tagName!=="INPUT")input(KEYS[e.code],e.timeStamp,true)});
 $("grid").addEventListener("click",e=>{
@@ -3441,6 +3478,7 @@ $("oPdf").onclick=()=>{store.pdfx=!pdfxOn();save();renderPdfx()};
 $("songbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!songOf(cur))return;const S=songOf(cur);
   if(b.dataset.splan){songSel=S.id;songNew=null;tab="m";$("library").hidden=false;renderPanel();return}
   if(b.dataset.sbsec!==undefined)songLoad(S,"sec",+b.dataset.sbsec)});
+$("home").onclick=()=>{stop();$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
 $("close").onclick=()=>{keepProg();$("library").hidden=true};
 let wasWide=innerWidth>innerHeight;
 addEventListener("resize",()=>{const w=innerWidth>innerHeight;if(w!==wasWide){wasWide=w;renderGrid()}else fitGrid()});
