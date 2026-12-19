@@ -1626,7 +1626,7 @@ const cal=()=>root.cal||0;
 const NEED=()=>store.kid?3:4, CLEAN=()=>store.kid?.7:.85;
 const anyIn=()=>midiOn||(sc&&sc.n+sc.extra>0);
 const LS=l=>lst[l]||(lst[l]={exp:0,ok:0,near:0,extra:0,abs:0,n:0});
-function newRun(){sc={n:0,ok:0,sum:0,abs:0,miss:0,extra:0,used:{},opMiss:0,opStuck:0};lst={};pend=[];run={streak:0,pills:[],listen:0,playLoop:0,ignore:-1,nextBpm:0,cal:[],low:0,offs:[],lost:0,lastC:{}}}
+function newRun(){sc={n:0,ok:0,sum:0,abs:0,miss:0,extra:0,used:{},opMiss:0,opStuck:0};lst={};pend=[];run={streak:0,pills:[],listen:0,playLoop:0,ignore:-1,nextBpm:0,cal:[],low:0,offs:[],lost:0,lastC:{},raw:[],hist:[]}}
 function schedule(){
   const L=cur,n=L.spb*4,S=stage(),silent=S.k==="solo"||S.k==="gap"||S.k==="recall";
   while(nextT<ac.currentTime+.2){
@@ -1639,7 +1639,7 @@ function schedule(){
       ev.need=new Set();ev.got={};ev.rk={};
       for(const k in L.tr){const ch=L.tr[k][step];
         if(ch!=="-"&&S.act.has(k)){ if(!muted[k]&&!silent)hit(k,nextT,VEL[ch]);ev.ins.push(k);const c=canon(k);ev.need.add(c);ev.rk[c]=k}}
-      if(ev.need.size&&S.k!=="listen"){exp.push(ev);LS(loops).exp+=ev.need.size}
+      if(ev.need.size&&S.k!=="listen"){exp.push(ev);LS(loops).exp+=ev.need.size;run.hist.push(ev);if(run.hist.length>160)run.hist.shift()}
     }
     queue.push(ev);
     nextT+=60/bpm/L.spb;step++;
@@ -1675,7 +1675,7 @@ function input(inst,ts,sound,extra,isMidi){
   for(const e of exp)if(e.need.has(c)&&!e.got[c]){const d=t-e.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=e}}
   if(sc.used[c]===undefined)sc.used[c]=t;
   if(best&&Math.abs(bd)<=win){
-    best.got[c]=1;const good=Math.abs(bd)<=OKW();run.lastC[c]=t;
+    best.got[c]=1;const good=Math.abs(bd)<=OKW();run.lastC[c]=t;rawHit(t,c);
     sc.n++;sc.sum+=bd;sc.abs+=Math.abs(bd);if(good)sc.ok++;
     const s=LS(best.loop);if(good)s.ok++;else s.near++;s.abs+=Math.abs(bd);s.n++;
     run.offs.push(bd);if(run.offs.length>40)run.offs.shift();
@@ -1687,6 +1687,7 @@ function input(inst,ts,sound,extra,isMidi){
   }
   else if(step>=0&&c!=="HP"){
     if(t-(run.lastC[c]??-9)<.045){MST.dbl++;if(MON[0])MON[0].dbl=true;return}   // double déclenchement d'un pad : ce n'est pas un coup en trop
+    run.lastC[c]=t;rawHit(t,c);
     if(best&&Math.abs(bd)<=.3){run.offs.push(bd);if(run.offs.length>40)run.offs.shift()}
     sc.extra++;LS(run.playLoop).extra++;
     const S=stage();let note=null;
@@ -1732,7 +1733,7 @@ function evalLoop(l){
   const acc=Math.max(0,s.ok/(s.exp+s.extra)),clean=acc>=CLEAN();
   run.pills.push(acc);if(run.pills.length>8)run.pills.shift();
   run.streak=clean?run.streak+1:0;run.low=played&&(s.ok+s.near)/(s.exp+s.extra)<.6?run.low+1:0;
-  renderLoops(acc,l);checkDrift();
+  renderLoops(acc,l);if(acc<.6&&lagFix())return;checkDrift();
   if(run.streak>=need()){progress();return}
   // Très propre sur une étape partielle : inutile d'attendre, on ajoute le membre suivant.
   if(!rev&&S.k==="layer"&&run.streak>=2&&run.pills.slice(-2).every(a=>a>=.95)){progress();return}
@@ -1745,6 +1746,23 @@ function evalLoop(l){
 /* Tous les coups du même côté, avec peu d'écart entre eux : c'est le retard du son, pas le batteur.
    On propose de corriger le décalage plutôt que de ralentir. */
 let drift=0;
+/* Gros retard du son (Bluetooth) : au-delà d'une demi-subdivision, chaque coup est rattaché à la mauvaise note
+   et les écarts semblent au hasard. On cherche donc le décalage qui fait tomber le plus de coups sur une note. */
+function rawHit(t,c){if(c==="HP")return;run.raw.push({t,c});if(run.raw.length>48)run.raw.shift()}
+function lagFix(){
+  const R=run.raw,H=run.hist;if(R.length<16||!H.length||cur.edit)return false;
+  const w=OKW()*1.2;
+  const near=(h,L)=>{const tt=h.t-L;let bd=null;for(const e of H){if(e.t>tt+w)break;if(e.t>=tt-w&&e.need.has(h.c)&&(bd===null||Math.abs(tt-e.t)<Math.abs(bd)))bd=tt-e.t}return bd};
+  const score=L=>{let k=0;for(const h of R)if(near(h,L)!==null)k++;return k};
+  const s0=score(0);let bL=0,bS=s0;
+  for(let i=-60;i<=140;i++){const L=i*.005,v=score(L);if(v>bS||(v===bS&&Math.abs(L)<Math.abs(bL))){bS=v;bL=L}}
+  if(Math.abs(bL)<.045||bS<R.length*.7||bS-s0<R.length*.35)return false;
+  const ds=R.map(h=>near(h,bL)).filter(d=>d!==null).sort((x,y)=>x-y),L=bL+ds[ds.length>>1];
+  root.cal=clampCal(cal()+L);root.calDone=true;save();run.raw=[];run.offs=[];run.lost=0;hideFix();
+  toast("Le son t'arrivait avec "+Math.abs(Math.round(L*1000))+" ms de "+(L>0?"retard":"avance")+" (Bluetooth ?) : décalage corrigé, "+msTxt(root.cal)+". Rejoue comme tu le sens.");
+  $("verdict").textContent="Décalage du son corrigé tout seul. Tes coups devraient maintenant tomber en place.";
+  return true;
+}
 function checkDrift(){
   const o=run.offs;if(o.length<16||cur.edit||drift==="cal")return;
   const a=o.slice().sort((x,y)=>x-y),med=a[a.length>>1];
@@ -2524,6 +2542,14 @@ function midiNote(n,v,ts){
   MST.ok++;if(v<20)MST.soft++;input(k,ts,false,0,true);
 }
 window.nativeMidi=(n,v,age)=>midiNote(n,v,performance.now()-(age||0));
+/* Horloge Android ↔ horloge de la page : on mesure l'écart (aller-retour le plus court sur quelques essais).
+   Un coup garde ainsi sa vraie heure même s'il arrive en retard dans la page. */
+let jOff=null,jAt=0;
+function jSync(){try{if(!window.AndroidMidi||!AndroidMidi.clock)return;let best=1e9,off=null;
+  for(let k=0;k<6;k++){const a=performance.now(),j=+AndroidMidi.clock(),b=performance.now();if(b-a<best){best=b-a;off=(a+b)/2-j}}
+  if(best<8){jOff=off;jAt=performance.now()}}catch(e){}}
+window.nativeMidiAt=(n,v,T)=>{const now=performance.now();if(jOff===null||now-jAt>20000)jSync();
+  let ts=jOff===null?now:T+jOff;if(ts>now||now-ts>1500)ts=now;midiNote(n,v,ts)};
 window.nativeCC=(c,v)=>{
   if(c===4){hhPed=v;const g=$("hhg");if(g){g.style.width=Math.round(v/127*100)+"%";const t=$("hhgt");if(t)t.textContent=v+"/127"}if(PS)padsPed()}
   const now=performance.now();if(now-monCC>150||c!==4){monCC=now;monPush({kind:"cc",n:c,v})}

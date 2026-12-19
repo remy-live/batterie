@@ -121,7 +121,15 @@ public class MainActivity extends Activity {
     private class Hits extends MidiReceiver {
         private int status = 0;
         private final int[] cc = new int[128];
+        private final boolean[] ccWait = new boolean[128];
         { java.util.Arrays.fill(cc, -1); }
+        private class Cc implements Runnable {
+            private final int n; Cc(int n) { this.n = n; }
+            @Override public void run() {
+                int v; synchronized (cc) { v = cc[n]; ccWait[n] = false; }
+                web.evaluateJavascript("window.nativeCC&&nativeCC(" + n + "," + v + ")", null);
+            }
+        }
         @Override public void onSend(byte[] d, int off, int count, long stamp) {
             int i = off, end = off + count;
             while (i < end) {
@@ -134,11 +142,20 @@ public class MainActivity extends Activity {
                 if (i + need > end) break;
                 if (cmd == 0x90) {
                     int vel = d[i + 1] & 0xff;
-                    if (vel > 0) main.post(new Js("window.nativeMidi&&nativeMidi(" + b + "," + vel + ",", stamp));
+                    // Heure absolue du coup (horloge System.nanoTime, en ms) : la page la convertit dans la sienne,
+                    // donc un coup qui attend dans la file reste à sa vraie place dans le temps.
+                    long t = stamp > 0 ? stamp : System.nanoTime();
+                    String pre = "";   // la position de pédale en attente passe avant le coup : charley ouvert ou fermé, au bon moment
+                    synchronized (cc) { if (ccWait[4] && cc[4] >= 0) pre = "window.nativeCC&&nativeCC(4," + cc[4] + ");"; }
+                    if (vel > 0) main.post(new Js(pre + "window.nativeMidiAt?nativeMidiAt(" + b + "," + vel + "," + (t / 1000) / 1000.0 + "):window.nativeMidi&&nativeMidi(" + b + "," + vel + ",", stamp));
                 }
                 else if (cmd == 0xb0) {   // contrôleurs : la pédale du charley (CC4) dit s'il est ouvert
                     int val = d[i + 1] & 0xff;
-                    if (cc[b] != val) { cc[b] = val; main.post(new Js("window.nativeCC&&nativeCC(" + b + "," + val + ")", 0)); }
+                    // La pédale envoie des dizaines de valeurs par seconde : une seule mise à jour en attente à la fois,
+                    // avec la dernière valeur, pour ne jamais encombrer la page pendant qu'on joue.
+                    synchronized (cc) {
+                        if (cc[b] != val) { cc[b] = val; if (!ccWait[b]) { ccWait[b] = true; main.postDelayed(new Cc(b), 40); } }
+                    }
                 }
                 i += need;
             }
@@ -163,6 +180,8 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public void rescan() { main.post(new Rescan()); }
+        /** Horloge des coups MIDI (System.nanoTime, en ms), pour que la page cale la sienne dessus. */
+        @JavascriptInterface public double clock() { return System.nanoTime() / 1e6; }
     }
 
     /* ---------- Commandes à la voix ----------
