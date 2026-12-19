@@ -68,7 +68,7 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .stg[aria-current="true"]{background:var(--ink);color:#141211;border-color:var(--ink)}
 #hint{order:2;flex:none;margin:0;font-weight:500;border-left:3px solid var(--shell);padding-left:10px;max-width:75ch}
 .kid #hint{font-size:16.5px}
-.kitbox{order:3;flex:1 1 0;min-height:0;background:var(--panel);border-radius:14px;overflow:hidden}
+.kitbox{order:6;flex:1 1 0;min-height:0;background:var(--panel);border-radius:14px;overflow:hidden}
 #grid{order:4;flex:none;display:flex;flex-direction:column;gap:8px;--rh:24px}
 #meter{order:5;flex:none;background:var(--panel);border-radius:12px;padding:6px 12px;display:grid;gap:3px}
 @media (orientation:landscape){
@@ -400,6 +400,8 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .splan .item{grid-template-columns:8px 1fr auto;padding:9px 12px}
 .splan .item .sbar{align-self:stretch;border-radius:4px}
 .splan .srest{opacity:.6}
+.splan .srow{display:flex;gap:6px;align-items:stretch;margin-bottom:5px}.splan .srow .item{margin:0;flex:1}
+.splan .swhole{flex:none;align-self:center;color:var(--ink)}.splan .swhole.done{color:var(--brass);border-color:var(--brass)}
 .splan .sgo{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.splan .sgo .go{flex:1 1 240px;margin:0}
 .songbar{order:0;flex:none;display:flex;gap:6px;align-items:center}
 .songbar .sbplan{flex:none;color:var(--ink)}
@@ -409,6 +411,20 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .songbar .sbs.on{outline:2px solid var(--ink);outline-offset:1px}
 .songbar .sbs.rest{color:transparent}
 .bno{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;align-self:center}
+#pdfx{order:3;flex:none;display:flex;justify-content:center;position:relative;background:#fff;border-radius:10px;overflow:hidden}
+#pdfx.none{background:none;justify-content:flex-start}
+#pdfx canvas{display:block}#pdfx .pxo{position:absolute;right:6px;top:6px;background:#141211cc;color:var(--ink);padding:3px 9px}
+#pdfv{position:fixed;inset:0;z-index:60;background:#141211;display:flex;flex-direction:column}
+#pdfv .pvh{flex:none;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#pdfv .pvt{flex:1;min-width:0}#pdfv .pvm{font-size:15px}#pdfv .pvm b{color:var(--brass)}
+#pdfv .lab{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+#pdfv .pvb{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+#pdfv .pvp{position:relative;background:#fff;line-height:0}
+#pdfv .ptag{position:absolute;left:0;transform:translateY(-50%);font:700 12px/1 var(--display,sans-serif);color:#141211;padding:4px 8px;border-radius:0 6px 6px 0;line-height:1}
+.splan .spdf .ch{display:flex;justify-content:space-between;gap:10px}
+.splan .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.splan .thumb{flex:none;position:relative;background:#fff;border-radius:6px;overflow:hidden;line-height:0;min-width:70px;min-height:96px}
+.splan .thumb canvas{width:70px;height:auto}.splan .thumb span{position:absolute;right:4px;bottom:4px;line-height:1;font-size:11px;font-weight:700;color:#141211;background:#fffc;padding:1px 4px;border-radius:4px}
 .altp{margin-top:12px}.altp .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .barrow{display:flex;gap:14px}
 .bar{flex:1 1 0;min-width:0;display:grid;gap:2px;grid-auto-rows:var(--rh)}
@@ -645,6 +661,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <div class="songbar" id="songbar" hidden></div>
       <div class="stages" id="stages" aria-label="Étapes de travail"></div>
       <p id="hint"></p>
+      <div id="pdfx" hidden></div>
       <div id="grid"></div>
       <div id="meter">
         <div class="mrow"><span>trop tôt</span><span id="mlabel">en place</span><span>trop tard</span></div>
@@ -667,6 +684,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <button class="chip" id="oClick" aria-pressed="true">Métronome</button>
       <button class="chip" id="oCount" aria-pressed="true">Décompte</button>
       <button class="chip" id="oStaff" aria-pressed="true" title="Afficher la partition au-dessus de la grille">Partition</button>
+      <button class="chip" id="oPdf" hidden aria-pressed="true" title="Afficher l'extrait de la partition PDF">📄 PDF</button>
       <button class="chip" id="oRamp" aria-pressed="false" title="Le tempo monte tout seul toutes les quelques boucles. Réglages → Tempo pour choisir">⏩ Accélère</button>
       <button class="chip" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
       <button class="chip" id="easier" hidden>− Simplifier</button>
@@ -685,6 +703,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 <div id="kids" hidden role="main" aria-label="L'aventure de Boum"></div>
 <div id="game" hidden role="dialog" aria-label="Pluie de notes, le jeu"></div>
 <div id="calov" hidden role="dialog" aria-label="Réglage du décalage"></div>
+<div id="pdfv" hidden role="dialog" aria-label="Partition PDF"></div>
 
 <section id="library" aria-label="Leçons" hidden>
   <div class="libhead">
@@ -1121,7 +1140,7 @@ const GROUPS=[["CR","RD","HO","HH"],["T1","T2","SN","RM","FT"],["KK","HP"]];
 function buildStages(L){
   const all=new Set(Object.keys(L.tr)),st=[{k:"listen",act:all}];
   if(L.edit)return st;
-  if(L.song&&L.kind!=="sec"){st.push({k:"all",act:all,add:[...all],first:true,single:true},{k:"solo",act:all});return st}
+  if(L.song&&L.kind!=="sec"&&L.kind!=="whole"){st.push({k:"all",act:all,add:[...all],first:true,single:true},{k:"solo",act:all});return st}
   let gs=GROUPS.map(g=>g.filter(k=>all.has(k))).filter(g=>g.length);
   if(all.has("CR")&&gs.length>1)gs=[gs[0].concat(gs[1]),...gs.slice(2)];
   let acc=[];
@@ -1225,7 +1244,7 @@ const GMN={35:"Grosse caisse 2",36:"Grosse caisse",37:"Side stick",31:"Baguettes
   49:"Crash",57:"Crash 2",52:"China",55:"Splash",51:"Ride",59:"Ride 2",53:"Cloche de ride",56:"Cloche (cowbell)",54:"Tambourin",
   33:"Clic de métronome",34:"Cloche de métronome",58:"Vibraslap",60:"Bongo aigu",61:"Bongo grave",62:"Conga",63:"Conga",64:"Conga grave",69:"Cabasa",70:"Maracas",75:"Claves",76:"Wood-block",77:"Wood-block",81:"Triangle"};
 const KITN={KK:"Grosse caisse",RM:"Cercle de caisse claire",SN:"Caisse claire",FT:"Tom basse",T2:"Tom 2",T1:"Tom 1",HH:"Charley",HP:"Pédale de charley",HO:"Charley ouvert",CR:"Crash",RD:"Ride"};
-const SONGFILE=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.mid,.midi";
+const SONGFILE=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.mid,.midi,.pdf";
 
 let atP=null;
 function loadAT(){
@@ -1340,9 +1359,15 @@ async function songImport(file){
   toast("Lecture de « "+file.name+" »…");
   try{
     const buf=new Uint8Array(await file.arrayBuffer()),ext=(file.name.split(".").pop()||"").toLowerCase();
+    const tgt=songAttach&&SONGS()[songAttach];songAttach=null;
+    if(ext==="pdf"||(buf[0]===0x25&&buf[1]===0x50&&buf[2]===0x44&&buf[3]===0x46)){
+      const S=tgt||pdfOnly(file.name),title=await pdfAttach(S,file,buf.buffer);
+      if(!tgt&&title)S.t=title;SONGS()[S.id]=S;save();songSel=S.id;songNew=null;tab="m";$("library").hidden=false;renderPanel();
+      toast(tgt?"Partition ajoutée : repère maintenant les parties":"Partition PDF ajoutée",true);return}
     const isMid=ext==="mid"||ext==="midi"||(buf[0]===0x4d&&buf[1]===0x54&&buf[2]===0x68&&buf[3]===0x64);
     const core=isMid?midiCore(buf,file.name):scoreCore(await loadAT(),buf,file.name);
     const S=songCore(core,file.name);
+    if(tgt){S.id=tgt.id;if(tgt.pdf)S.pdf=tgt.pdf;if(!tgt.seq.length&&tgt.t)S.t=tgt.t;for(const k in SONGL)if(k.startsWith("S:"+S.id+":"))delete SONGL[k]}
     SONGS()[S.id]=S;save();songSel=S.id;songNew=S.id;tab="m";$("library").hidden=false;renderPanel();
     toast("« "+S.t+" » : "+S.secs.filter(s=>!s.rest).length+" parties à apprendre",true);
   }catch(e){toast(e&&e.message?e.message:"Ce fichier n'a pas pu être lu.");console.warn(e)}
@@ -1359,20 +1384,28 @@ function songTr(S,a,b){
 function secLoop(S,s){   // le motif le plus court qui se répète dans la partie
   const q=S.seq.slice(s.a,s.b+1),L=q.length;
   for(const p of [1,2,4])if(p<L&&L%p===0&&q.every((u,i)=>u===q[i%p]))return {a:s.a,b:s.a+p-1,p,k:L/p};
+  if(L>4){   // pas tout à fait répétitif : on boucle le motif principal, la partie entière vient ensuite
+    let run=1;while(run<L&&q[run]===q[0])run++;
+    if(run>=3)return {a:s.a,b:s.a,p:1,k:run,part:1};
+    if(q[2]===q[0]&&q[3]===q[1])return {a:s.a,b:s.a+1,p:2,k:2,part:1};
+    return {a:s.a,b:s.a+3,p:4,k:1,part:1};
+  }
   return {a:s.a,b:s.b,p:L,k:1};
 }
 function songLesson(S,kind,i){
+  if(!S.secs.length)return null;
   const id="S:"+S.id+":"+kind+":"+i;if(SONGL[id])return SONGL[id];
   const n=S.spb*4,start=Math.max(50,Math.min(S.tempo,Math.round(S.tempo*.7/5)*5));
   let a,b,t,tip,need;
   if(kind==="sec"){const s=S.secs[i],lp=secLoop(S,s),L=s.b-s.a+1;a=lp.a;b=lp.b;t=s.n;
     const fill=lp.k===1&&L>1&&S.seq[s.b]!==S.seq[s.b-1];
-    tip=L+" mesure"+(L>1?"s":"")+(lp.k>1?" : un motif de "+lp.p+" mesure"+(lp.p>1?"s":"")+" joué "+lp.k+" fois. On le travaille en boucle.":fill?", avec un fill à la fin.":".")+" Instruments : "+Object.keys(songTr(S,a,b)).map(k=>NAMES[k]).join(", ")+".";
+    tip=L+" mesure"+(L>1?"s":"")+(lp.part?" : on boucle d'abord le motif principal ("+lp.p+" mesure"+(lp.p>1?"s":"")+"). Ensuite, « partie entière » dans le plan.":lp.k>1?" : un motif de "+lp.p+" mesure"+(lp.p>1?"s":"")+" joué "+lp.k+" fois. On le travaille en boucle.":fill?", avec un fill à la fin.":".")+" Instruments : "+Object.keys(songTr(S,a,b)).map(k=>NAMES[k]).join(", ")+".";
     need=lp.p<=2?NEED():lp.p<=4?3:2}
+  else if(kind==="whole"){const s=S.secs[i];a=s.a;b=s.b;t=s.n+" · partie entière";tip=(b-a+1)+" mesures, telles qu'elles sont jouées dans le morceau, variantes et fills compris. Deux fois propre d'affilée.";need=2}
   else{const k=kind==="full"?S.secs.length-1:i,f=kind==="full"?0:S.secs.findIndex(s=>!s.rest);a=S.secs[Math.max(0,f)].a;b=S.secs[k].b;
     t=kind==="full"?"Tout le morceau":"Enchaîner jusqu'à « "+S.secs[k].n+" »";
     tip=(b-a+1)+" mesures d'affilée, sans boucle"+(kind==="full"?", du début à la fin":"")+". Une seule fois propre suffit.";need=1}
-  const L={id,c:"s",g:S.t,t,bpm:start,goal:S.tempo,spb:S.spb,tr:songTr(S,a,b),lv:2,d:"ry",tip,need,song:S.id,kind,si:i};
+  const L={id,a,c:"s",g:S.t,t,bpm:start,goal:S.tempo,spb:S.spb,tr:songTr(S,a,b),lv:2,d:"ry",tip,need,song:S.id,kind,si:i};
   L.len=Object.values(L.tr)[0].length;SONGL[id]=L;return L;
 }
 function songLoad(S,kind,i){const L=songLesson(S,kind,i);keepProg();load(L.id);$("library").hidden=true}
@@ -1381,14 +1414,16 @@ function songsHTML(){
   const all=Object.values(SONGS()).sort((a,b)=>a.t.localeCompare(b.t)),S=songSel&&SONGS()[songSel];
   if(S)return songPlanHTML(S);
   let h='<div class="card simp"><div class="lab">Importer un morceau</div><p>Un fichier <b>Guitar Pro</b> (.gp, .gpx, .gp5, .gp4, .gp3), <b>MusicXML</b> (.musicxml, .mxl) ou <b>MIDI</b> (.mid) avec une piste batterie. L\'appli la découpe en parties et t\'aide à les apprendre une par une.</p>'
-    +'<p class="btns"><button class="chip gold" id="songpick">📂 Choisir un fichier</button></p><p class="mute">Les PDF ne sont pas lisibles : ce ne sont que des dessins. Cherche plutôt le même morceau en Guitar Pro. Tout reste sur cet appareil.</p></div>';
+    +'<p class="btns"><button class="chip gold" id="songpick">📂 Choisir un fichier</button></p><p class="mute">Une partition <b>PDF</b> s\'importe aussi, pour la lire en jouant ; comme ce n\'est qu\'un dessin, ajoute-lui le Guitar Pro ou le MIDI du morceau pour que l\'appli t\'écoute. Tout reste sur cet appareil.</p></div>';
   if(all.length){h+='<h2><span>Mes morceaux</span><span>'+all.length+'</span></h2><div class="list">'+all.map(S=>{const pl=S.secs.map((s,i)=>i).filter(i=>!S.secs[i].rest),dn=pl.filter(i=>songStars(S,i)===3).length;
-      return '<button class="item" data-song="'+S.id+'"><span class="num">♪</span><span><span class="t">'+esc(S.t)+'</span><br><span class="m">'+(S.a?esc(S.a)+' · ':'')+pl.length+' parties · '+S.tempo+' bpm</span></span><span class="ok">'+dn+' / '+pl.length+'</span></button>'}).join("")+'</div>'}
+      return '<button class="item" data-song="'+S.id+'"><span class="num">♪</span><span><span class="t">'+esc(S.t)+'</span><br><span class="m">'+(S.a?esc(S.a)+' · ':'')+(pl.length?pl.length+' parties · '+S.tempo+' bpm':'partition PDF seule')+(S.pdf&&pl.length?' · 📄':'')+'</span></span><span class="ok">'+(pl.length?dn+' / '+pl.length:'📄')+'</span></button>'}).join("")+'</div>'}
   return h;
 }
 const SCOL=["#4f9dff","#8b7cf6","#ff4a1c","#e879f9","#2dd4bf","#f472b6","#facc15","#94a3b8","#7bd389","#ff9d3d"];
 function songPlanHTML(S){
   const pl=S.secs.map((s,i)=>i).filter(i=>!S.secs[i].rest),st=i=>songStars(S,i),tot=S.seq.length;
+  if(!pl.length)return '<div class="splan"><div class="card shead"><button class="chip" id="songback">← Mes morceaux</button><div class="sht"><div class="lab">Partition PDF</div><div class="ht">'+esc(S.t)+'</div></div></div>'+pdfCardHTML(S)
+    +'<p class="btns"><button class="chip" id="songdel">'+(delSong===S.id?"Confirmer la suppression":"Supprimer ce morceau")+'</button></p></div>';
   const front=pl.find(i=>st(i)<3);
   let h='<div class="splan"><div class="card shead"><button class="chip" id="songback">← Mes morceaux</button><div class="sht"><div class="lab">'+esc(S.a||"Morceau importé")+'</div><div class="ht">'+esc(S.t)+'</div>'
     +'<div class="mute">'+tot+' mesures · '+S.tempo+' bpm · '+(S.spb===3?"ternaire · ":"")+'piste « '+esc(S.track||"batterie")+' »</div></div>'
@@ -1398,11 +1433,14 @@ function songPlanHTML(S){
       +(S.adapt.length?'<p><b>Adapté à ta batterie :</b> '+S.adapt.map(x=>esc(x[0])+' → '+esc(x[1])).join(" · ")+'</p>':'<p>Tous les instruments existent sur ta batterie.</p>')
       +(S.drop.length?'<p class="mute">Non joués (pas de pad pour eux) : '+S.drop.map(x=>esc(x[0])+' ('+x[1]+')').join(", ")+'.</p>':'')
       +S.warn.map(w=>'<p class="mute">'+esc(w)+'</p>').join("")+'</div>'}
+  h+=pdfCardHTML(S);
   h+='<div class="list slist">'+S.secs.map((s,i)=>{const L=s.b-s.a+1,c=s.rest?"#4a423d":SCOL[i%SCOL.length];
     if(s.rest)return '<div class="item srest"><span class="sbar" style="background:'+c+'"></span><span><span class="t">'+esc(s.n)+'</span><br><span class="m">mes. '+(s.a+1)+'-'+(s.b+1)+' · '+L+' mesure'+(L>1?"s":"")+' sans batterie : tu comptes et tu attends</span></span><span></span></div>';
     const lp=secLoop(S,s),k=st(i);
-    return '<button class="item" data-ssec="'+i+'"'+(i===front?' aria-current="true"':'')+'><span class="sbar" style="background:'+c+'"></span><span><span class="t">'+esc(s.n)+'</span><br><span class="m">mes. '+(s.a+1)+'-'+(s.b+1)+' · '+(lp.k>1?lp.p+' mesure'+(lp.p>1?"s":"")+' × '+lp.k:L+' mesure'+(L>1?"s":""))+'</span></span>'
-      +'<span class="'+(k?"ok":"todo")+'">'+(i===front?'Apprendre':starTxt(k))+'</span></button>'}).join("")+'</div>';
+    const wk=lp.part?starsOf(songLesson(S,"whole",i)):0;
+    return '<div class="srow"><button class="item" data-ssec="'+i+'"'+(i===front?' aria-current="true"':'')+'><span class="sbar" style="background:'+c+'"></span><span><span class="t">'+esc(s.n)+'</span><br><span class="m">mes. '+(s.a+1)+'-'+(s.b+1)+' · '+(lp.part?'motif de '+lp.p+' mesure'+(lp.p>1?"s":"")+' puis les '+L:lp.k>1?lp.p+' mesure'+(lp.p>1?"s":"")+' × '+lp.k:L+' mesure'+(L>1?"s":""))+'</span></span>'
+      +'<span class="'+(k?"ok":"todo")+'">'+(i===front?'Apprendre':starTxt(k))+'</span></button>'
+      +(lp.part?'<button class="chip swhole'+(wk?" done":"")+'" data-swhole="'+i+'" title="Les '+L+' mesures telles qu\'elles sont jouées">'+(wk?starTxt(wk):'Partie entière')+'</button>':'')+'</div>'}).join("")+'</div>';
   const chainTo=front===undefined?pl[pl.length-1]:front;
   h+='<div class="sgo">'+(pl.length>1?'<button class="go alt" data-schain="'+chainTo+'">Enchaîner jusqu\'à « '+esc(S.secs[chainTo].n)+' »</button>':'')
     +'<button class="go" id="sfull">▶ Tout le morceau</button></div>'
@@ -1420,10 +1458,15 @@ function songClick(e){
   if(b.id==="songback"){songSel=null;songNew=null;renderPanel();return true}
   if(!S)return false;
   if(b.dataset.ssec!==undefined){songLoad(S,"sec",+b.dataset.ssec);return true}
+  if(b.dataset.swhole!==undefined){songLoad(S,"whole",+b.dataset.swhole);return true}
   if(b.dataset.schain!==undefined){songLoad(S,"chain",+b.dataset.schain);return true}
   if(b.id==="sfull"){songLoad(S,"full",0);return true}
+  if(b.id==="pdfadd"||b.id==="songnotes"){songAttach=S.id;$("songfile").click();return true}
+  if(b.id==="pdfmark"){pdfOpen(S,1,true);return true}
+  if(b.dataset.pdfopen){pdfOpen(S,+b.dataset.pdfopen);return true}
+  if(b.id==="pdfdel"){if(delPdf!==S.id){delPdf=S.id;renderPanel();return true}delPdf=null;delete S.pdf;IDB.del("pdf:"+S.id).catch(()=>{});save();renderPanel();toast("PDF retiré");return true}
   if(b.id==="songdel"){if(delSong!==S.id){delSong=S.id;renderPanel();return true}
-    delete SONGS()[S.id];save();songSel=null;delSong=null;renderPanel();toast("Morceau supprimé");return true}
+    IDB.del("pdf:"+S.id).catch(()=>{});delete SONGS()[S.id];save();songSel=null;delSong=null;renderPanel();toast("Morceau supprimé");return true}
   return false;
 }
 /* Bandeau des parties sur l'écran de jeu */
@@ -1434,7 +1477,133 @@ function renderSongBar(){
     return '<button class="sbs'+(on?" on":"")+(s.rest?" rest":"")+'" data-sbsec="'+i+'"'+(s.rest?" disabled":"")+' style="flex:'+(s.b-s.a+1)+';--c:'+(s.rest?"#4a423d":SCOL[i%SCOL.length])+';opacity:'+(on||k||s.rest?1:.55)+'" title="'+esc(s.n)+'"><span>'+esc(s.n)+'</span></button>'}).join("")+'</div>';
 }
 function songById(id){const m=/^S:([^:]+):(\w+):(\d+)$/.exec(id||"");if(!m)return null;const S=SONGS()[m[1]];if(!S)return null;
-  if(m[2]==="sec"&&!S.secs[+m[3]])return null;return songLesson(S,m[2],+m[3])}
+  if((m[2]==="sec"||m[2]==="whole")&&!S.secs[+m[3]])return null;return songLesson(S,m[2],+m[3])}
+/* ---------- Partition PDF d'un morceau ----------
+   Un PDF ne contient pas les notes, seulement le dessin des pages : on l'affiche pour lire.
+   Le fichier reste sur l'appareil (IndexedDB). Tu touches sur la page le début de chaque partie ;
+   en jouant, l'extrait de la partie en cours s'affiche au-dessus de la grille. pdf.js (Mozilla, Apache-2.0) l'affiche. */
+let songAttach=null,pdfV=null;
+const IDB={db:null,
+  open(){return this.db||(this.db=new Promise((ok,ko)=>{try{const r=indexedDB.open("batterie",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))},
+  async req(mode,f){const db=await this.open();return new Promise((ok,ko)=>{const t=db.transaction("files",mode),r=f(t.objectStore("files"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})},
+  // repli si IndexedDB manque (certaines WebView) : stockage local en base64, pour des fichiers raisonnables
+  lsK:k=>"batt-file:"+k,
+  lsPut(k,v){const u=new Uint8Array(v);let t="";for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+    try{localStorage.setItem(this.lsK(k),btoa(t))}catch(e){throw new Error("Plus de place sur l'appareil pour garder ce PDF.")}},
+  lsGet(k){const t=localStorage.getItem(this.lsK(k));if(!t)return undefined;const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer},
+  async get(k){try{const v=await this.req("readonly",s=>s.get(k));if(v!==undefined)return v}catch(e){}return this.lsGet(k)},
+  async put(k,v){try{await this.req("readwrite",s=>s.put(v,k));return}catch(e){}this.lsPut(k,v)},
+  async del(k){try{localStorage.removeItem(this.lsK(k))}catch(e){}try{await this.req("readwrite",s=>s.delete(k))}catch(e){}}};
+let pjsP=null;
+function loadPDFJS(){
+  if(window.pdfjsLib&&window.pdfjsWorker)return Promise.resolve(window.pdfjsLib);
+  const ld=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  // le « worker » est chargé dans la page : pas de Worker séparé, ça marche aussi depuis l'appli Android
+  return pjsP||(pjsP=ld("pdf.worker.min.js").then(()=>ld("pdf.min.js")).then(()=>window.pdfjsLib)
+    .catch(()=>{pjsP=null;throw new Error("Le lecteur de PDF n'a pas pu se charger.")}));
+}
+const pdfDocs={},pdfCan={};
+function pdfDoc(sid){
+  return pdfDocs[sid]||(pdfDocs[sid]=Promise.all([loadPDFJS(),IDB.get("pdf:"+sid)]).then(([L,buf])=>{
+    if(!buf)throw new Error("Le PDF de ce morceau n'est plus sur cet appareil.");
+    return L.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise}).catch(e=>{delete pdfDocs[sid];throw e}));
+}
+async function pdfPage(sid,p,w){   // une page rendue à la largeur w (pixels écran), gardée en cache
+  const k=sid+":"+p+":"+w;if(pdfCan[k])return pdfCan[k];
+  return pdfCan[k]=(async()=>{const d=await pdfDoc(sid),pg=await d.getPage(p),v0=pg.getViewport({scale:1}),dpr=Math.min(2,window.devicePixelRatio||1);
+    const v=pg.getViewport({scale:w/v0.width*dpr}),c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;return c})();
+}
+async function pdfAttach(S,file,buf){
+  const L=await loadPDFJS(),d=await L.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;
+  let title="";try{const m=await d.getMetadata();title=(m.info&&m.info.Title||"").trim()}catch(e){}
+  await IDB.put("pdf:"+S.id,buf);delete pdfDocs[S.id];for(const k in pdfCan)if(k.startsWith(S.id+":"))delete pdfCan[k];
+  S.pdf={n:d.numPages,name:file.name,marks:S.pdf&&S.pdf.marks||{}};return title;
+}
+function pdfOnly(name){return {id:"s"+Date.now().toString(36),t:name.replace(/\.pdf$/i,""),a:"",file:"",track:"",tempo:0,spb:4,keys:[],ub:[],seq:[],secs:[],adapt:[],drop:[],warn:[],added:today()}}
+function pdfCardHTML(S){
+  if(!S.pdf)return '<div class="card spdf0"><div class="lab">📄 Partition PDF</div><p>Ajoute le PDF du morceau pour le lire pendant que tu joues : l\'extrait de la partie en cours s\'affichera au-dessus de la grille.</p><p class="btns"><button class="chip" id="pdfadd">📄 Ajouter le PDF</button></p></div>';
+  const pl=S.secs.filter(s=>!s.rest),nm=pl.filter(s=>S.pdf.marks[s.n]).length;
+  return '<div class="card spdf"><div class="ch"><span class="lab">📄 Partition · '+S.pdf.n+' page'+(S.pdf.n>1?"s":"")+'</span><span class="mute">'+esc(S.pdf.name)+'</span></div>'
+    +'<div class="thumbs">'+Array.from({length:S.pdf.n},(_,i)=>'<button class="thumb" data-pdfopen="'+(i+1)+'"><canvas data-pdfthumb="'+(i+1)+'"></canvas><span>'+(i+1)+'</span></button>').join("")+'</div>'
+    +(pl.length?'<p>'+(nm?nm+' partie'+(nm>1?"s":"")+' sur '+pl.length+' repérée'+(nm>1?"s":"")+' sur la partition.':'Repère sur la partition où commence chaque partie : l\'appli te montrera le bon passage en jouant.')+'</p>'
+      :'<p>Ce PDF est une image : l\'appli ne peut pas en lire les notes. Pour qu\'elle t\'écoute et te guide partie par partie, ajoute le même morceau en <b>Guitar Pro</b>, <b>MusicXML</b> ou <b>MIDI</b>.</p>')
+    +'<p class="btns">'+(pl.length?'<button class="chip gold" id="pdfmark">'+(nm?"Revoir le repérage":"📍 Repérer les parties")+'</button>':'<button class="chip gold" id="songnotes">🎼 Ajouter le Guitar Pro / MIDI</button>')
+    +'<button class="chip" data-pdfopen="1">Lire la partition</button><button class="chip" id="pdfdel">'+(delPdf===S.id?"Confirmer":"Retirer le PDF")+'</button></p></div>';
+}
+let delPdf=null;
+function pdfThumbs(S){
+  if(!S||!S.pdf)return;
+  document.querySelectorAll("[data-pdfthumb]").forEach(async c=>{try{const src=await pdfPage(S.id,+c.dataset.pdfthumb,140);
+    c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0)}catch(e){c.parentNode.classList.add("bad")}});
+}
+/* Lecteur plein écran ; en repérage, chaque toucher marque le début de la partie demandée. */
+function pdfOpen(S,page,mark){
+  const el=$("pdfv"),pl=S.secs.map((s,i)=>i).filter(i=>!S.secs[i].rest);
+  pdfV={S,mark:!!mark,q:pl,qi:0};
+  el.hidden=false;
+  el.innerHTML='<div class="pvh"><div class="pvt"><div class="lab">'+esc(S.t)+'</div><div class="pvm" id="pvm"></div></div>'
+    +(mark?'<button class="chip" id="pvskip">Passer</button><button class="chip" id="pvback">↶</button>':'')+'<button class="chip gold" id="pvclose">'+(mark?"Terminer":"Fermer")+'</button></div>'
+    +'<div class="pvb" id="pvb">'+Array.from({length:S.pdf.n},(_,i)=>'<div class="pvp" data-pvp="'+(i+1)+'"><canvas></canvas></div>').join("")+'</div>';
+  pdfVMsg();
+  const w=Math.min(900,innerWidth-24);
+  el.querySelectorAll("[data-pvp]").forEach(async d=>{try{const src=await pdfPage(S.id,+d.dataset.pvp,w),c=d.firstChild;
+    c.width=src.width;c.height=src.height;c.style.width=w+"px";c.getContext("2d").drawImage(src,0,0);pdfVTags()}catch(e){d.textContent=e.message}});
+  setTimeout(()=>{const p=el.querySelector('[data-pvp="'+(page||1)+'"]');if(p&&page>1)p.scrollIntoView()},300);
+}
+function pdfVMsg(){
+  const v=pdfV,m=$("pvm");if(!v||!m)return;
+  if(!v.mark){m.textContent=v.S.pdf.n+" page"+(v.S.pdf.n>1?"s":"");return}
+  const i=v.q[v.qi];m.innerHTML=i===undefined?"Toutes les parties sont repérées. Touche « Terminer ».":"Touche sur la partition le début de <b>« "+esc(v.S.secs[i].n)+" »</b> ("+(v.qi+1)+" / "+v.q.length+")";
+  pdfVTags();
+}
+function pdfVTags(){
+  const v=pdfV;if(!v)return;document.querySelectorAll("#pvb .ptag").forEach(e=>e.remove());
+  v.S.secs.forEach((s,i)=>{const m=v.S.pdf.marks[s.n];if(!m)return;const d=document.querySelector('#pvb [data-pvp="'+m.p+'"]');if(!d)return;
+    const t=document.createElement("span");t.className="ptag";t.style.top=(m.y*100)+"%";t.style.background=SCOL[i%SCOL.length];t.textContent=s.n;d.appendChild(t)});
+}
+function pdfClose(){$("pdfv").hidden=true;$("pdfv").innerHTML="";const S=pdfV&&pdfV.S;pdfV=null;save();if(!$("library").hidden)renderPanel();if(S&&songOf(cur)===S)renderPdfx()}
+function pdfVClick(e){
+  const v=pdfV;if(!v)return;const b=e.target.closest("button");
+  if(b){if(b.id==="pvclose")pdfClose();
+    else if(b.id==="pvskip"){v.qi++;pdfVMsg()}
+    else if(b.id==="pvback"&&v.qi>0){v.qi--;delete v.S.pdf.marks[v.S.secs[v.q[v.qi]].n];pdfVMsg()}
+    return}
+  const pg=e.target.closest("[data-pvp]");if(!v.mark||!pg)return;
+  const i=v.q[v.qi];if(i===undefined)return;
+  const r=pg.getBoundingClientRect(),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  v.S.pdf.marks[v.S.secs[i].n]={p:+pg.dataset.pvp,y:Math.max(0,y-.012)};save();v.qi++;pdfVMsg();
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+/* Extrait au-dessus de la grille : du repère de la partie jusqu'au repère suivant (ou une ligne de partition). */
+const pdfxOn=()=>store.pdfx!==false;
+function pdfRange(S,si){
+  const m=S.pdf.marks[S.secs[si].n];if(!m)return null;
+  let nx=1;for(const s of S.secs){const n=S.pdf.marks[s.n];if(n&&n.p===m.p&&n.y>m.y+.03)nx=Math.min(nx,n.y)}
+  const end=nx<1?Math.min(nx,m.y+.3):Math.min(1,m.y+.16);
+  return {p:m.p,y0:m.y,y1:Math.max(end,m.y+.06)};
+}
+function songSecAt(S,bar){return S.secs.findIndex(s=>bar>=s.a&&bar<=s.b)}
+let pdfxKey="";
+async function renderPdfx(){
+  const el=$("pdfx"),S=songOf(cur),btn=$("oPdf");
+  btn.hidden=!(S&&S.pdf);btn.setAttribute("aria-pressed",pdfxOn());
+  if(!S||!S.pdf||!pdfxOn()){if(!el.hidden){el.hidden=true;pdfxKey="";fitGrid()}return}
+  let si=cur.kind==="sec"||cur.kind==="whole"?cur.si:songSecAt(S,(cur.a||0)+winB);
+  let rg=si>=0?pdfRange(S,si):null;
+  if(!rg){const has=Object.keys(S.pdf.marks).length;el.hidden=false;el.className="pdfx none";
+    el.innerHTML='<button class="chip" data-pdfmark="1">📍 '+(has?"Repère « "+esc(si>=0?S.secs[si].n:"cette partie")+" » sur la partition":"Repère les parties sur la partition")+'</button>';pdfxKey="";fitGrid();return}
+  const W=$("grid").clientWidth||innerWidth-24,key=S.id+rg.p+rg.y0+rg.y1+W;if(key===pdfxKey&&!el.hidden)return;pdfxKey=key;
+  try{const src=await pdfPage(S.id,rg.p,Math.round(W));
+    const sy=Math.round(rg.y0*src.height),sh=Math.max(10,Math.round((rg.y1-rg.y0)*src.height));
+    const maxH=Math.max(90,Math.round($("stage").clientHeight*(innerWidth>innerHeight?.3:.22))),h=Math.min(maxH,Math.round(sh/src.width*W));
+    el.hidden=false;el.className="pdfx";el.innerHTML='<canvas></canvas><button class="chip pxo" data-pdfopen="'+rg.p+'" title="Ouvrir la partition">⤢</button>';
+    const c=el.firstChild,dpr=src.width/W;
+    const cw=Math.round(Math.min(W,h*src.width/sh));c.width=Math.round(cw*dpr);c.height=Math.round(h*dpr);c.style.width=cw+"px";c.style.height=h+"px";
+    c.getContext("2d").drawImage(src,0,sy,src.width,sh,0,0,c.width,c.height);
+  }catch(e){el.hidden=false;el.className="pdfx none";el.textContent=e.message}
+  fitGrid();
+}
 function renderGrid(){
   const L=cur,n=L.spb*4,bars=L.len/n,act=stage().act;let h="";
   HM=handsOf(L);const hasH=HM.some(m=>Object.keys(m).length);
@@ -1473,7 +1642,7 @@ function fitGrid(){
   let rows=0,stf=0;g.querySelectorAll(".barrow").forEach(r=>{const st=r.firstChild.querySelector(".staff");rows+=r.firstChild.children.length-(st?1:0);if(st)stf+=staffH()+2});
   const gapsIn=rows*2,gapsOut=(g.children.length-1)*parseFloat(getComputedStyle(g).rowGap||0);
   const gap=parseFloat(getComputedStyle(st).rowGap||0);
-  let others=stf;["stages","hint","meter","songbar"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
+  let others=stf;["stages","hint","meter","songbar","pdfx"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
   const keep=wide?0:Math.min(170,H*.3)+gap;
   const nst=stf?stf/(staffH()+2):0;
   if(nst){const free=H-(others-stf)-keep-gapsIn-gapsOut-rows*20-nst*2;
@@ -1565,7 +1734,7 @@ function renderStaff(){
 let lit=-1;
 function light(i){
   if(i>=0&&cur){const n=cur.spb*4,bars=cur.len/n,per=innerWidth>innerHeight?2:1;
-    if(bars>per*2){const b=Math.floor(i/n),r=b-b%per;if(r!==winB){winB=r;lit=-1;renderGrid()}}}
+    if(bars>per*2){const b=Math.floor(i/n),r=b-b%per;if(r!==winB){winB=r;lit=-1;renderGrid();if(cur.song&&cur.kind!=="sec")renderPdfx()}}}
   if(lit>=0&&cols[lit])cols[lit].forEach(e=>e.classList.remove("now"));
   lit=i;if(i>=0&&cols[i])cols[i].forEach(e=>e.classList.add("now"));
 }
@@ -1583,7 +1752,7 @@ function renderMaster(){
   b.textContent=starTxt(n)+(n<3?" · prochaine à "+t[n]+" bpm":" · maîtrisé")+(top?" · niveau "+top:"");
 }
 function renderHead(){
-  renderSongBar();
+  renderSongBar();setTimeout(renderPdfx);
   $("eyebrow").textContent=cur.song?"Morceau · "+cur.g:W(cur.c==="r"?"beat":"ex")+" · "+GG(cur.g)+(cur.lvl?" · niveau "+cur.lvl:"");
   $("title").textContent=TT(curBase);renderFav();
 }
@@ -1649,7 +1818,7 @@ function renderPanel(){
   if(tab==="s"){p.innerHTML=sessionHTML();return}
   if(tab==="b"){p.innerHTML=basesHTML();return}
   if(tab==="g"){p.innerHTML=settingsHTML();return}
-  if(tab==="m"){p.innerHTML=songsHTML();return}
+  if(tab==="m"){p.innerHTML=songsHTML();if(songSel)pdfThumbs(SONGS()[songSel]);return}
   let h="",grp="",n=0;
   const items=LL().filter(l=>l.c===tab);
   for(const l of items){
@@ -3265,6 +3434,10 @@ $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=fa
 const keepProg=()=>{if(!store.prog){store.prog=PROG();save()}};
 $("songfile").setAttribute("accept",SONGFILE);
 $("songfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";songImport(f)});
+$("pdfv").addEventListener("click",pdfVClick);
+$("pdfx").addEventListener("click",e=>{const S=songOf(cur),b=e.target.closest("button");if(!S||!b)return;stop();
+  if(b.dataset.pdfmark)pdfOpen(S,1,true);else if(b.dataset.pdfopen)pdfOpen(S,+b.dataset.pdfopen)});
+$("oPdf").onclick=()=>{store.pdfx=!pdfxOn();save();renderPdfx()};
 $("songbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!songOf(cur))return;const S=songOf(cur);
   if(b.dataset.splan){songSel=S.id;songNew=null;tab="m";$("library").hidden=false;renderPanel();return}
   if(b.dataset.sbsec!==undefined)songLoad(S,"sec",+b.dataset.sbsec)});
