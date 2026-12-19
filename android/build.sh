@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 BT="$ANDROID_HOME/build-tools/35.0.0"; JAR="$ANDROID_HOME/platforms/android-34/android.jar"
 : "${KEYSTORE:?indique KEYSTORE}"; : "${KEYPASS:=android}"
 rm -rf out && mkdir -p out/classes out/assets out/dex
-cp ../index.html out/assets/
+cp ../index.html ../alphaTab.min.js out/assets/
 "$BT/aapt2" compile --dir res -o out/res.zip
 "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml -A out/assets out/res.zip
 javac -nowarn --release 8 -cp "$JAR" -d out/classes $(find src -name '*.java')

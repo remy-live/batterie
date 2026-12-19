@@ -28,6 +28,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +40,7 @@ import java.util.Map;
  *  et transmet chaque coup à la page. */
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> fileCb;   // « Choisir un fichier » (import de morceaux)
     private MidiManager midi;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<Integer, MidiDevice> open = new HashMap<>();
@@ -86,6 +89,19 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                // Android ne connaît pas le type des fichiers Guitar Pro : on montre tout, l'appli trie.
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try { startActivityForResult(Intent.createChooser(i, "Choisir un morceau"), 9); }
+                catch (Exception e) { fileCb = null; cb.onReceiveValue(null); return false; }
+                return true;
+            }
+        });
         web.loadUrl("file:///android_asset/index.html");
 
         if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_MIDI)) {
@@ -352,6 +368,11 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == 9) {
+            if (fileCb != null) fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCb = null;
+            return;
+        }
         if (code != 8) return;
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (dpm.isAdminActive(new ComponentName(this, Admin.class))) dpm.lockNow();
