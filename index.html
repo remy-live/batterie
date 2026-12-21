@@ -440,6 +440,7 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .c.beat{background:#2c2824}
 .c.now{background:#4a413a}
 .bar.hasst{grid-template-rows:var(--sh)}
+#grid.read .bar>.row~.row{display:none}#grid.read .bar>.row .cnt.now{background:var(--shell);color:#141211;border-radius:3px}
 .staff{min-width:0;overflow:visible;position:relative}.staff svg{display:block;overflow:visible}
 .staff .sl{stroke:#5d554f;stroke-width:1}.staff .sb{stroke:#8a8079;stroke-width:1.2}.staff .sc{fill:#8a8079}
 .staff .ts{fill:var(--ink);font-family:var(--display);font-weight:800;text-anchor:middle}
@@ -473,6 +474,10 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .strip i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--brass)}
 .strip i.bad{background:var(--shell)}
 .vrow{display:flex;gap:8px;align-items:center;min-width:0}
+#meter.open #verdict{height:auto;display:block;-webkit-line-clamp:unset;overflow:visible}#meter.open .vrow{height:auto;align-items:flex-start}
+#verdict b{color:var(--brass)}#dgbtn{flex:none;white-space:nowrap}
+.dgleg{color:var(--mute);white-space:nowrap}.dgleg i{display:inline-block;width:11px;height:11px;border-radius:2px;background:#2c2824;vertical-align:-1px}
+.dgleg i.m,.c.dgm{box-shadow:inset 0 0 0 2px #ff4a1c}.dgleg i.e,.c.dge{box-shadow:inset 4px 0 0 #5aa9ff}.dgleg i.l,.c.dgl{box-shadow:inset -4px 0 0 #ff8a3d}
 #loops{display:flex;gap:3px;flex:none}
 #loops i{width:11px;height:11px;border-radius:3px;background:#3d362f}
 #loops i.ok{background:var(--brass)} #loops i.mid{background:#9a6a2c} #loops i.bad{background:var(--shell)}
@@ -496,6 +501,11 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .recap{break-inside:avoid;margin-bottom:12px;border:1px solid var(--brass)}
 .recap h3{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.03em;color:var(--brass)}
 .recap .nx{margin-top:8px;font-size:13px;color:var(--mute)}
+.rtiles{display:flex;gap:8px;margin:4px 0 10px}.rtiles>div{flex:1;background:#262220;border-radius:10px;padding:8px 10px}.rtiles b{display:block;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1}.rtiles span{font-size:12px;color:var(--mute)}
+.rsec{margin-top:8px}.rsec .rh{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--mute);margin-bottom:3px}.rsec.up .rh{color:#5fd068}.rsec.st .rh{color:#ff8a3d}
+.rl{display:flex;gap:4px 10px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #2b2623;font-size:13.5px}.rl b{font-weight:600}.rl span{color:#cfc7bd;flex:1 1 240px}
+.curve{background:var(--panel);border-radius:12px;padding:10px 12px}.curve .spark{width:100%;height:110px;display:block}.curve .cx{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.lcurves .item{grid-template-columns:1fr 120px auto}.lcurves .spark{align-self:center}
 #panel[data-tab="s"] .item{grid-template-columns:44px 1fr auto}
 #panel[data-tab="s"] .item .num{font-size:17px}
 #rest{position:fixed;inset:0;z-index:35;background:#141211f2;display:grid;place-items:center;padding:20px}
@@ -680,7 +690,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <div id="meter">
         <div class="mrow"><span>trop tôt</span><span id="mlabel">en place</span><span>trop tard</span></div>
         <div class="strip" id="strip"></div>
-        <div class="vrow"><span id="loops"></span><button class="chip gold" id="fixcal" hidden></button><p id="verdict"></p></div>
+        <div class="vrow"><span id="loops"></span><button class="chip gold" id="fixcal" hidden></button><p id="verdict"></p><button class="chip gold" id="dgbtn" hidden></button></div>
       </div>
     </div>
   </main>
@@ -699,6 +709,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
       <button class="chip" data-ic="3·2·1" id="oCount" aria-pressed="true">Décompte</button>
       <button class="chip" data-ic="♩" id="oStaff" aria-pressed="true" title="Afficher la partition au-dessus de la grille">Partition</button>
       <button class="chip" data-ic="📄" id="oPdf" hidden aria-pressed="true" title="Afficher l'extrait de la partition PDF">PDF</button>
+      <button class="chip" data-ic="🎸" id="oBand" aria-pressed="false" title="Une basse et des accords t'accompagnent. Réglages → Pendant le jeu pour choisir le style">Musique</button>
       <button class="chip" data-ic="⏩" id="oRamp" aria-pressed="false" title="Le tempo monte tout seul toutes les quelques boucles. Réglages → Tempo pour choisir">Accélère</button>
       <button class="chip" data-ic="↗" id="oAuto" aria-pressed="true" title="Touche pour changer : le tempo monte et descend, monte seulement, ou ne bouge pas">Tempo auto</button>
       <button class="chip" data-ic="🎙" id="voice" aria-pressed="false" title="Dis : accélère, ralentis, stop, joue, tempo 90">Voix</button>
@@ -1623,7 +1634,7 @@ async function renderPdfx(){
 const isWide=()=>innerWidth>innerHeight;
 const kitFrac=()=>{const v=isWide()?store.kitL:store.kitP;return typeof v==="number"?v:0};
 const kitBig=()=>{const f=kitFrac();return isWide()?f>.5:f>.42};
-const perRow=()=>isWide()&&!kitBig()?2:1;
+const perRow=()=>isWide()&&!kitBig()&&!(typeof readOn==="function"&&readOn())?2:1;
 const winRows=()=>kitBig()?1:2;
 function applyKit(){
   const k=document.querySelector(".kitbox"),f=kitFrac(),st=$("stage");
@@ -1643,6 +1654,98 @@ $("grip").addEventListener("pointerdown",e=>{gripD=1;$("grip").classList.add("dr
 $("grip").addEventListener("pointermove",gripMove);
 $("grip").addEventListener("pointerup",()=>{if(!gripD)return;gripD=null;$("grip").classList.remove("drag");save()});
 $("grip").addEventListener("dblclick",()=>{if(isWide())delete store.kitL;else delete store.kitP;save();applyKit();renderGrid();toast("Taille normale de la batterie")});
+/* ---------- Diagnostic des frappes ----------
+   Chaque coup est rangé par case (instrument, position). À l'arrêt, on dit ce qui cloche précisément :
+   un membre décalé par rapport aux autres, une position manquée, un passage à isoler. */
+function dgCell(k,i){const D=run.dg||(run.dg={});return D[k+":"+i]||(D[k+":"+i]={k,i,n:0,sum:0,bad:0,miss:0})}
+function dgHit(k,i,d,good){const c=dgCell(k,i);c.n++;c.sum+=d;if(!good)c.bad++}
+function dgMiss(k,i){dgCell(k,i).miss++}
+function posName(i){
+  const n=cur.spb*4,s=i%n,b=Math.floor(s/cur.spb)+1,u=s%cur.spb,bars=cur.len/n;
+  const p=u===0?"le "+b:cur.spb===4?"le « "+["","e","et","a"][u]+" » du "+b:cur.spb===3?"la "+(u+1)+"e note du temps "+b:"après le "+b;
+  return p+(bars>1&&!cur.focus?" (mesure "+(Math.floor(i/n)+1)+")":"");
+}
+const LIMB=k=>k==="KK"?"ton pied droit (grosse caisse)":k==="HP"?"ton pied gauche (charley)":null;
+function diagnose(){
+  if(!run||!run.dg||store.kid||!sc)return null;
+  const C=Object.values(run.dg),N=C.reduce((a,c)=>a+c.n,0),E=C.reduce((a,c)=>a+c.n+c.miss,0);
+  if(N<12||E<16)return null;
+  const gm=sc.n?sc.sum/sc.n:0,ms=x=>Math.round(Math.abs(x)*1000),lines=[],marks={};
+  // 1. un instrument ou une main décalé par rapport au reste
+  const agg=(key)=>{const o={};C.forEach(c=>{const g=key(c);if(!g)return;const a=o[g]||(o[g]={n:0,sum:0,miss:0});a.n+=c.n;a.sum+=c.sum;a.miss+=c.miss});return o};
+  const byK=agg(c=>canon(c.k)),nk=Object.keys(byK).length;
+  let wk=null;
+  if(nk>1)for(const k in byK){const a=byK[k];if(a.n<4)continue;
+    const rest=(sc.sum-a.sum)/Math.max(1,sc.n-a.n),d=a.sum/a.n-rest;if(Math.abs(d)>.025&&(!wk||Math.abs(d)>Math.abs(wk.d)))wk={k,d}}
+  const hand=agg(c=>{const m=HM[c.i];return m&&m[c.k]||null}),D=hand.D,G=hand.G;
+  const hd=D&&G&&D.n>=4&&G.n>=4?G.sum/G.n-D.sum/D.n:0;
+  if(wk&&Math.abs(wk.d)>=Math.abs(hd))lines.push((LIMB(wk.k)?LIMB(wk.k)[0].toUpperCase()+LIMB(wk.k).slice(1):"Ta frappe sur "+(NAMES[wk.k]||wk.k).toLowerCase())+" arrive "+ms(wk.d)+" ms "+(wk.d>0?"après":"avant")+" le reste : "+(wk.d>0?"anticipe un peu.":"retiens un peu."));
+  else if(Math.abs(hd)>.025)lines.push("Ta main gauche frappe "+ms(hd)+" ms "+(hd>0?"plus tard":"plus tôt")+" que la droite : joue les deux mains seules, lentement, en écoutant l'écart entre les coups.");
+  // 2. les cases faibles
+  let worst=null;
+  C.forEach(c=>{const e=c.n+c.miss;if(e<2)return;const mr=c.miss/e,d=c.n?c.sum/c.n-gm:0;
+    let kind=null,sev=0;
+    if(mr>=.5){kind="m";sev=1+mr}else if(c.n>=2&&Math.abs(d)>OKW()){kind=d<0?"e":"l";sev=Math.min(1,Math.abs(d)/.1)}
+    if(kind){marks[c.k+":"+c.i]=kind;if(!worst||sev>worst.sev)worst={c,kind,sev,d,e}}});
+  if(worst){const c=worst.c,nm=(NAMES[c.k]||c.k).toLowerCase();
+    lines.push(worst.kind==="m"?"Sur "+posName(c.i)+", "+nm+" manque "+c.miss+" fois sur "+worst.e+"."
+      :"Sur "+posName(c.i)+", "+nm+" tombe "+ms(worst.d)+" ms trop "+(worst.kind==="e"?"tôt":"tard")+".")}
+  // 3. régularité
+  const spread=sc.n?sc.abs/sc.n:0,miss=C.reduce((a,c)=>a+c.miss,0);
+  if(Math.abs(gm)>.03&&spread<.06)lines.push("Tu es régulier, mais tout est "+ms(gm)+" ms trop "+(gm<0?"tôt : laisse venir le clic.":"tard : vise un peu avant le clic."));
+  else if(spread>.045)lines.push("Tes écarts varient beaucoup (± "+ms(spread)+" ms) : 10 bpm de moins et compte à voix haute.");
+  if(!lines.length)lines.push(miss/E<.1?"Rien à signaler : c'est régulier et en place.":"Les coups joués sont en place ; il en manque "+miss+" sur "+E+".");
+  // 4. le passage à isoler : deux temps consécutifs qui concentrent les erreurs
+  const spb=cur.spb,n=spb*4,nb=cur.len/spb,err=new Array(nb).fill(0),tot=new Array(nb).fill(0);
+  C.forEach(c=>{const b=Math.floor(c.i/spb);tot[b]+=c.n+c.miss;err[b]+=c.miss+c.bad});
+  let zone=null;
+  if(!cur.focus&&!cur.edit)for(let b=0;b<nb-1;b++){if((b+1)%4===0)continue;
+    const e=err[b]+err[b+1],t=tot[b]+tot[b+1];if(t<4||e<3||e/t<.3)continue;
+    if(!zone||e>zone.e)zone={e,i0:b*spb,bar:Math.floor(b/4),b1:b%4+1}}
+  const allE=err.reduce((a,x)=>a+x,0);
+  if(zone&&(cur.len<=n?zone.e<allE*.6&&allE-zone.e>=3:false))zone=null;   // une seule mesure et les erreurs sont partout : rien à isoler
+  if(zone)zone.label="temps "+zone.b1+"–"+(zone.b1+1)+(cur.len>n?" · mesure "+(zone.bar+1):"");
+  return {lines:lines.slice(0,3),marks,zone,id:cur.id};
+}
+let dgLast=null;
+function dgMarks(){
+  const g=$("grid");g.querySelectorAll(".dgm,.dge,.dgl").forEach(e=>e.classList.remove("dgm","dge","dgl"));
+  if(!dgLast||!cur||dgLast.id!==cur.id||cur.focus||playing)return;
+  for(const key in dgLast.marks){const [k,i]=key.split(":"),kk=k==="HO"&&cur.tr.HH?"HH":k;
+    const el=g.querySelector('.c[data-i="'+i+'"][data-k="'+kk+'"]');if(el)el.classList.add("dg"+dgLast.marks[key])}
+}
+function dgShow(d){
+  dgLast=d;const m=$("meter"),b=$("dgbtn");
+  m.classList.toggle("open",!!d&&!playing);
+  if(d&&!playing)$("verdict").innerHTML=esc($("verdict").textContent.split(". ")[0])+'.<br><b>Diagnostic</b> · '+d.lines.map(esc).join(" ")+(Object.keys(d.marks).length?' <span class="dgleg">Sur la grille : <i class="m"></i> manqué · <i class="e"></i> trop tôt · <i class="l"></i> trop tard.</span>':'');
+  b.hidden=!(cur&&cur.focus)&&!(d&&d.zone);
+  if(!b.hidden)b.textContent=cur.focus?"↩ Mesure entière":"🔁 Boucler "+d.zone.label;
+  dgMarks();fitGrid();
+}
+function dgClear(){dgLast=null;$("meter").classList.remove("open");$("dgbtn").hidden=!(cur&&cur.focus);dgMarks()}
+/* Boucler le passage difficile : les deux temps fautifs, joués deux fois par mesure, plus lentement.
+   Quatre boucles propres et on retrouve la mesure entière. */
+let focusS=null;
+function focusOn(z){
+  if(!z||cur.focus)return;stop();
+  const spb=cur.spb,w=2*spb,cut=s=>{const x=s.slice(z.i0,z.i0+w);return x+x},tr={};
+  for(const k in cur.tr)tr[k]=cut(cur.tr[k]);
+  focusS={cur,bpm:bpm,win:winB};
+  cur=Object.assign({},cur,{tr,len:spb*4,focus:z,st:cur.st?cut(cur.st):cur.st});
+  for(const k in tr)if(!/[^-]/.test(tr[k])&&!(k==="HH"&&tr.HO&&/[^-]/.test(tr.HO)))delete tr[k];
+  winB=0;dgLast=null;$("meter").classList.remove("open");
+  setBpm(Math.max(40,Math.round(bpm*.8/5)*5),true);renderGrid();
+  $("hint").hidden=false;$("hint").textContent="Passage isolé : "+z.label+", deux fois par mesure, plus lentement. "+NEED()+" boucles propres et tu retrouves la mesure entière.";
+  $("dgbtn").hidden=false;$("dgbtn").textContent="↩ Mesure entière";
+  $("verdict").textContent="";fitGrid();
+  setTimeout(()=>{if(cur.focus&&!playing&&!calS)start()},700);
+}
+function focusOff(ok){
+  if(!focusS)return;const was=playing;stop();
+  cur=focusS.cur;winB=focusS.win;const b=focusS.bpm;focusS=null;
+  setBpm(ok?Math.max(40,b-5):b,true);renderStages();renderGrid();$("dgbtn").hidden=true;
+  if(ok){toast("Passage en place · retour à la mesure entière",true);setTimeout(()=>{if(!playing&&!calS&&!cur.focus)start()},1200)}
+}
 function renderGrid(){
   applyKit();
   const L=cur,n=L.spb*4,bars=L.len/n,act=stage().act;let h="";
@@ -1650,7 +1753,7 @@ function renderGrid(){
   const count=store.kid?["","","+",""]:L.spb===4?["","e","+","a"]:["","·","·"];
   const per=perRow(),so=staffOn(),wr=winRows(),win=bars>per*wr;
   if(!win||winB>=bars)winB=0;const b0=win?winB:0,b1=win?Math.min(bars,winB+per*wr):bars;
-  $("grid").style.setProperty("--sh",staffH()+"px");$("oStaff").setAttribute("aria-pressed",so);
+  $("grid").style.setProperty("--sh",staffH()+"px");$("oStaff").setAttribute("aria-pressed",so);$("oStaff").textContent=VIEWS[VIEW()][0];$("oStaff").dataset.ic=VIEW()==="grid"?"▦":VIEW()==="staff"?"👁":"♩";$("grid").classList.toggle("read",readOn());
   for(let b=b0;b<b1;b++){
     if((b-b0)%per===0)h+=(b>b0?'</div>':'')+'<div class="barrow">';
     h+='<div class="bar'+(so?' hasst':'')+'" data-b="'+b+'" style="--n:'+n+'">'+(so?'<div class="staff"></div>':'')+'<div class="row">'+(win?'<span class="bno">'+(b+1)+'/'+bars+'</span>':'<span></span>');
@@ -1673,20 +1776,21 @@ function renderGrid(){
   veiled=stage().k==="recall"&&!peek;g.classList.toggle("veil",veiled);
   fitGrid();
   cols=[];g.querySelectorAll("[data-i]").forEach(el=>{(cols[el.dataset.i]=cols[el.dataset.i]||[]).push(el)});
+  dgMarks();
 }
 /* Hauteur des lignes de la grille : ce qu'il faut pour tout montrer sans défiler.
    En portrait, le kit garde au moins un petit tiers de la zone de jeu. */
 function fitGrid(){
   const g=$("grid"),st=$("stage");if(!g.firstChild)return;
   const wide=innerWidth>innerHeight,H=st.clientHeight;
-  let rows=0,stf=0;g.querySelectorAll(".barrow").forEach(r=>{const st=r.firstChild.querySelector(".staff");rows+=r.firstChild.children.length-(st?1:0);if(st)stf+=staffH()+2});
+  let rows=0,stf=0;g.querySelectorAll(".barrow").forEach(r=>{const st=r.firstChild.querySelector(".staff");rows+=readOn()?1:r.firstChild.children.length-(st?1:0);if(st)stf+=staffH()+2});
   const gapsIn=rows*2,gapsOut=(g.children.length-1)*parseFloat(getComputedStyle(g).rowGap||0);
   const gap=parseFloat(getComputedStyle(st).rowGap||0);
   let others=stf;["stages","hint","meter","songbar","pdfx"].forEach(id=>{const e=$(id);if(!e.hidden)others+=e.offsetHeight+gap});
   const kp=kitFrac();const keep=wide?0:(kp?Math.round(H*kp):Math.min(170,H*.3))+gap+18;
   const nst=stf?stf/(staffH()+2):0;
   if(nst){const free=H-(others-stf)-keep-gapsIn-gapsOut-rows*20-nst*2;
-    SSP=Math.max(4.5,Math.min(9,Math.floor(free/nst/12.7*2)/2));g.style.setProperty("--sh",staffH()+"px");others=others-stf+nst*(staffH()+2)}
+    SSP=Math.max(4.5,Math.min(readOn()?13:9,Math.floor(free/nst/12.7*2)/2));g.style.setProperty("--sh",staffH()+"px");others=others-stf+nst*(staffH()+2)}
   const rh=Math.max(10,Math.min(24,Math.floor((H-others-keep-gapsIn-gapsOut)/rows)));
   g.style.setProperty("--rh",rh+"px");
   renderStaff();
@@ -1696,7 +1800,9 @@ function fitGrid(){
    la note écrite tombe juste au-dessus de sa case. Mains en haut (hampes vers le haut), pieds en bas. */
 const STF={CR:-2,RD:0,HO:-1,HH:-1,T1:1,T2:2,SN:3,RM:3,FT:5,KK:7,HP:9};   // demi-interligne depuis la ligne du haut
 const STX={CR:1,RD:1,HO:1,HH:1,RM:1,HP:1};                                // têtes en croix
-const staffOn=()=>store.staff===undefined?!store.kid:!!store.staff;
+const VIEW=()=>store.view||((store.staff===undefined?!store.kid:!!store.staff)?"both":"grid");
+const staffOn=()=>VIEW()!=="grid",readOn=()=>VIEW()==="staff"&&!!cur&&!cur.edit;
+const VIEWS={both:["Partition","Partition et grille"],staff:["Lecture","Lecture : la partition seule, sans la grille"],grid:["Grille","Grille seule"]};
 let SSP=6;
 function staffSp(){return SSP}
 function staffH(){return Math.round(12.7*staffSp())}
@@ -1769,6 +1875,7 @@ function renderStaff(){
     o+='</g></svg>';box.innerHTML=o;
   });
   cols=[];g.querySelectorAll("[data-i]").forEach(el=>{(cols[el.dataset.i]=cols[el.dataset.i]||[]).push(el)});
+  dgMarks();
   if(lit>=0&&cols[lit])cols[lit].forEach(e=>e.classList.add("now"));
 }
 let lit=-1;
@@ -1814,7 +1921,7 @@ function renderLevel(){
 }
 function load(id,o){
   stop();
-  curBase=LESSONS.find(l=>l.id===id)||songById(id)||LESSONS[0];hideFix();winB=0;
+  curBase=LESSONS.find(l=>l.id===id)||songById(id)||LESSONS[0];hideFix();winB=0;focusS=null;dgLast=null;if($("meter"))$("meter").classList.remove("open");if($("dgbtn"))$("dgbtn").hidden=true;
   cur=derive(curBase,o&&o.lvl!==undefined?o.lvl:store.lvl[curBase.id]||0);muted={};peek=false;
   renderHead();
   $("goal").textContent=curBase.goal?"objectif "+GOAL(curBase):"tempo libre";
@@ -2068,7 +2175,18 @@ function endSession(){
   for(const id in sess.touch){const t=sess.touch[id];if(sess.rev.some(r=>r.id===id))continue;
     lines.push(TT(L(id))+" · "+starTxt(t.s1)+" · propre à "+t.bpm+" bpm"+(t.s1>t.s0?" · étoile gagnée":""))}
   for(const r of sess.rev)lines.push(TT(L(r.id))+" · "+({ok:(r.chk?"acquis confirmé":"rappel de mémoire réussi")+", revient dans "+r.n+" j",aided:"rappel aidé, revient demain",fail:"à reprendre, revient demain",gap:"pas encore acquis : ajouté à ton programme"})[r.res]);
-  store.last={d:today(),min:Math.max(1,Math.round(sess.played/60)),lines};
+  const up=[],stuck=[],same=[];let so=0,sn=0;
+  for(const id in sess.seen||{}){const x=sess.seen[id],l=L(id),t=sess.touch[id],b0=sess.d0[id]||0,b1=store.done[id]||0,pct=x.n?Math.round(x.ok/x.n*100):0;so+=x.ok;sn+=x.n;
+    if(sess.rev.some(r=>r.id===id))continue;
+    const star=t&&t.s1>t.s0;
+    if(star||b1>b0)up.push({t:TT(l),d:(b1>b0?(b0?b0+" → ":"propre à ")+b1+" bpm":"")+(star?(b1>b0?" · ":"")+starTxt(t.s1)+" étoile gagnée":"")});
+    else if(pct<70||x.dg)stuck.push({t:TT(l),d:pct+" % en place"+(x.dg?" · "+x.dg:"")});
+    else same.push({t:TT(l),d:pct+" % en place, tempo inchangé"})}
+  const nx=frontier();
+  store.last={d:today(),min:Math.max(1,Math.round(sess.played/60)),lines,
+    R:{acc:sn?Math.round(so/sn*100):null,st:totalStars()-sess.st0,nb:Object.keys(sess.seen||{}).length,up,stuck,same,
+      rev:sess.rev.map(r=>({t:TT(L(r.id)),ok:r.res==="ok",d:({ok:"réussi, revient dans "+r.n+" j",aided:"rappel aidé, revient demain",fail:"à reprendre, revient demain",gap:"pas encore acquis : ajouté à ton programme"})[r.res]})),
+      next:nx?TT(nx):""}};
   save();renderSess();renderStages();renderWho();tab="s";$("library").hidden=false;renderPanel();toast("Séance terminée !",true);
 }
 setInterval(()=>{
@@ -2107,6 +2225,7 @@ function progressHTML(){
     days.push({m,l:"DLMMJVS"[d.getDay()]})}
   let h='<div class="tiles"><div class="tile"><b>★ '+totalStars()+'</b><span>étoiles sur '+real.length*3+'</span></div><div class="tile"><b>'+dn(real)+"/"+real.length+'</b><span>leçons validées ★★★</span></div><div class="tile"><b>'+week+'</b><span>minutes sur 7 jours</span></div><div class="tile"><b>'+streak()+'</b><span>jours de séance d\'affilée</span></div></div>';
   h+='<h2><span>Minutes jouées par jour</span></h2><div class="week">'+days.map(d=>'<div class="day"><span>'+(d.m||"")+'</span><span class="col"><i style="height:'+Math.round(d.m/max*100)+'%"></i></span><span>'+d.l+'</span></div>').join("")+'</div>';
+  h+=curvesHTML();
   const srv=Object.values(store.sr),t1=today(),w1=plus(7);
   h+='<h2><span>Programme · '+LVN[PROG().lvl]+'</span><span>acquis</span></h2>'+domsHTML();
   h+='<p class="note">Révisions : '+srv.filter(x=>x.due<=t1).length+" à faire aujourd'hui · "+srv.filter(x=>x.due>t1&&x.due<=w1).length+' dans les 7 jours · '+srv.filter(x=>x.b>=3).length+' en mémoire longue (16 jours et plus).</p>';
@@ -2139,6 +2258,7 @@ function schedule(){
       const bar=loops*(L.len/n)+Math.floor(step/n);
       const click=silent?(S.k!=="gap"||bar%2===0):opt.click;
       if(click&&beat)hit("CL",nextT,step%n===0?1.3:1);
+      if(step%n===0&&bandOn()&&(S.k!=="gap"||bar%2===0))bandBar(nextT,bar);
       ev.need=new Set();ev.got={};ev.rk={};
       for(const k in L.tr){const ch=L.tr[k][step];
         if(ch!=="-"&&S.act.has(k)){ if(!muted[k]&&!silent)hit(k,nextT,VEL[ch]);ev.ins.push(k);const c=canon(k);ev.need.add(c);ev.rk[c]=k}}
@@ -2161,7 +2281,7 @@ function draw(){
   }
   const now=ac.currentTime-lat()-cal();
   while(exp.length&&exp[0].t<now-.3){const e=exp.shift();
-    e.need.forEach(c=>{if(!e.got[c]){if(anyIn())cellFx(e.rk[c],e.i,"miss");if(sc.used[c]!==undefined&&e.t>sc.used[c])sc.miss++}})}
+    e.need.forEach(c=>{if(!e.got[c]){if(anyIn()){cellFx(e.rk[c],e.i,"miss");dgMiss(e.rk[c],e.i)}if(sc.used[c]!==undefined&&e.t>sc.used[c])sc.miss++}})}
   while(pend.length&&pend[0].t<=ac.currentTime)evalLoop(pend.shift().loop);
   raf=requestAnimationFrame(draw);
 }
@@ -2186,6 +2306,7 @@ function input(inst,ts,sound,extra,isMidi){
     if(isMidi&&c==="HH"){const want=best.rk.HH;
       if(want==="HO"&&inst!=="HO"){sc.opMiss++;note="charley pas ouvert"}
       else if(want!=="HO"&&inst==="HO"){sc.opStuck++;note="charley resté ouvert"}}
+    dgHit(best.rk[c],best.i,bd,good);
     cellFx(best.rk[c],best.i,good?"good":"off");dot(bd);renderScore(bd,note);
   }
   else if(step>=0&&c!=="HP"){
@@ -2247,8 +2368,9 @@ function evalLoop(l){
   if(rev){const it=blk.items[blk.ri];if(it.res)return;if(played)it.tried=1}
   const acc=Math.max(0,s.ok/(s.exp+s.extra)),clean=acc>=CLEAN();
   run.pills.push(acc);if(run.pills.length>8)run.pills.shift();
-  run.streak=clean?run.streak+1:0;run.low=played&&(s.ok+s.near)/(s.exp+s.extra)<.6?run.low+1:0;
+  run.streak=clean?run.streak+1:0;if(clean&&played)run.cleanBpm=Math.max(run.cleanBpm||0,bpm);run.low=played&&(s.ok+s.near)/(s.exp+s.extra)<.6?run.low+1:0;
   renderLoops(acc,l);if(acc<.6&&lagFix())return;checkDrift();
+  if(!rev&&!cur.focus&&run.low>=2&&!drift){const d=diagnose();if(d&&d.zone){dgLast=d;const b=$("dgbtn");b.hidden=false;b.textContent="🔁 Boucler "+d.zone.label}}
   if(run.streak>=need()){progress();return}
   // Très propre sur une étape partielle : inutile d'attendre, on ajoute le membre suivant.
   if(!rev&&S.k==="layer"&&run.streak>=2&&run.pills.slice(-2).every(a=>a>=.95)){progress();return}
@@ -2311,6 +2433,7 @@ function progress(){
   const S=stage(),full=S.k!=="layer"&&S.k!=="listen",B=curBase,blk=curBlk();
   if(!full){gotoStage(stageIdx+1,"Bravo ! On ajoute : "+stageLabel(stages[stageIdx+1]).replace(/^\+ /,""));return}
   if(cur.edit)return toast("Bien en place !");
+  if(cur.focus){focusOff(true);return}
   const msgs=[],before=starsOf(B);let big=false,lvUp=false;
   if(bpm>(store.done[B.id]||0))store.done[B.id]=bpm;
   store.seen[B.id]=today();
@@ -2346,6 +2469,38 @@ function toast(msg,big){
   el.style.animation="none";void el.offsetWidth;el.style.animation="";
   clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},big?3200:2200);
   if(ac&&(big||msg.includes("★")))[660,880,1320].concat(big?[1760]:[]).forEach((f,i)=>tone(ac.currentTime+.03+i*.09,f,f,.4,.16,"sine"));
+}
+/* Historique : la précision de chaque jour et, par exercice, le tempo joué proprement. Sert aux courbes et au bilan. */
+function logRun(k,dg){
+  if(!sc||!run||cur.edit)return;const tot=sc.n+sc.miss+sc.extra;if(tot<12||!anyIn())return;
+  const H=store.hist||(store.hist={}),h=H[k]||(H[k]={ok:0,n:0});h.ok+=sc.ok;h.n+=tot;h.st=totalStars();
+  const ks=Object.keys(H).sort();while(ks.length>120)delete H[ks.shift()];
+  if(!cur.focus){const A=store.lh||(store.lh={}),a=A[curBase.id]||(A[curBase.id]=[]),pct=Math.round(sc.ok/tot*100);
+    let e=a[a.length-1];if(!e||e[0]!==k){e=[k,0,pct];a.push(e);if(a.length>24)a.shift()}
+    e[1]=Math.max(e[1],run.cleanBpm||0);e[2]=Math.max(e[2],pct)}
+  if(sess&&!sess.end&&sess.seen){const x=sess.seen[curBase.id]||(sess.seen[curBase.id]={ok:0,n:0,dg:""});x.ok+=sc.ok;x.n+=tot;
+    if(dg&&dg.lines[0]&&!/^Rien à signaler/.test(dg.lines[0]))x.dg=dg.lines[0]}
+  save();
+}
+function spark(v,w,h,col,lo,hi){
+  if(v.length<2)return "";lo=lo===undefined?Math.min(...v):lo;hi=hi===undefined?Math.max(...v):hi;if(hi===lo)hi=lo+1;
+  const X=i=>4+i*(w-8)/(v.length-1),Y=x=>h-4-(x-lo)/(hi-lo)*(h-8),pts=v.map((x,i)=>X(i).toFixed(1)+","+Y(x).toFixed(1));
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"><polyline points="'+pts.join(" ")+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="'+X(v.length-1).toFixed(1)+'" cy="'+Y(v[v.length-1]).toFixed(1)+'" r="3" fill="'+col+'"/></svg>';
+}
+function curvesHTML(){
+  const H=store.hist||{},ks=Object.keys(H).filter(k=>H[k].n>=12).sort().slice(-14),fr=k=>+k.slice(8)+"/"+ +k.slice(5,7);
+  let h='<h2><span>Ta précision, jour après jour</span>'+(ks.length?'<span>'+Math.round(H[ks[ks.length-1]].ok/H[ks[ks.length-1]].n*100)+' %</span>':'')+'</h2>';
+  if(ks.length<2)h+='<p class="note">La courbe se dessine à partir de deux jours joués, batterie branchée. Chaque jour, elle retient la part de tes coups tombés en place.</p>';
+  else{const v=ks.map(k=>Math.round(H[k].ok/H[k].n*100)),d=v[v.length-1]-v[0];
+    h+='<div class="curve">'+spark(v,600,110,"#e8b84a",Math.max(0,Math.min(...v)-10),100)+'<div class="cx"><span>'+fr(ks[0])+' · '+v[0]+' %</span><span>'+(d>0?"+"+d+" points":d<0?d+" points":"stable")+' sur '+ks.length+' jours joués</span><span>'+fr(ks[ks.length-1])+' · '+v[v.length-1]+' %</span></div></div>'}
+  const A=store.lh||{},rows=Object.keys(A).map(id=>({l:LESSONS.find(x=>x.id===id)||songById(id),a:A[id].filter(e=>e[1]>0)})).filter(x=>x.l&&x.a.length)
+    .sort((x,y)=>x.a[x.a.length-1][0]<y.a[y.a.length-1][0]?1:-1).slice(0,8);
+  h+='<h2><span>Tempo joué proprement</span><span>par exercice</span></h2>';
+  if(!rows.length)h+='<p class="note">Dès qu\'une boucle est propre, son tempo est noté ici : tu verras chaque exercice monter séance après séance.</p>';
+  else h+='<div class="list lcurves">'+rows.map(x=>{const v=x.a.map(e=>e[1]),g=GOAL(x.l)||0,a=v[0],b=v[v.length-1];
+    return '<button class="item" data-id="'+x.l.id+'" aria-current="false"><span><span class="t">'+TT(x.l)+'</span><br><span class="m">'+(v.length>1?a+" → "+b+" bpm en "+v.length+" jours":b+" bpm")+(g?" · objectif "+g:"")+'</span></span>'
+      +(v.length>1?spark(v,120,34,b>=a?"#5fd068":"#ff8a3d",Math.min(...v)-5,Math.max(g,...v)):'<span></span>')+'<span class="ok">'+starTxt(starsOf(x.l))+'</span></button>'}).join("")+'</div>';
+  return h;
 }
 function summary(){
   const tot=sc.n+sc.miss+sc.extra;if(tot<8)return;
@@ -2433,7 +2588,7 @@ $("calov").addEventListener("click",e=>{
 const startCal=(back)=>{openCal();calS.back=!!back};
 function start(){
   if(calS)return;
-  audio();playing=true;loops=0;queue=[];exp=[];newRun();
+  audio();playing=true;loops=0;queue=[];exp=[];newRun();dgClear();
   $("strip").innerHTML="";$("mlabel").textContent="en place";$("loops").innerHTML="";
   step=opt.count?-cur.spb*4:0;nextT=ac.currentTime+.08;t0=Date.now();
   $("play").textContent="Stop";$("play").setAttribute("aria-pressed","true");$("status").textContent="";
@@ -2450,8 +2605,10 @@ function stop(){
     setTimeout(()=>{try{old.disconnect()}catch(e){}},60)}
   light(-1);$("play").textContent="Jouer";$("play").setAttribute("aria-pressed","false");$("status").textContent="";
   const k=today(),secs=Math.round((Date.now()-t0)/1000);
-  store.days[k]=(store.days[k]||0)+secs;const rb=curBlk();if(!rb||rb.kind==="learn")store.bpm[cur.id]=bpm;if(secs>20)store.seen[cur.id]=k;save();
+  store.days[k]=(store.days[k]||0)+secs;const rb=curBlk();if((!rb||rb.kind==="learn")&&!cur.focus)store.bpm[cur.id]=bpm;if(secs>20)store.seen[cur.id]=k;save();
   summary();
+  const dg=diagnose();if(dg)dgShow(dg);else $("dgbtn").hidden=!cur.focus;
+  logRun(k,dg);
   if(tab==="p")renderPanel();
 }
 
@@ -2580,6 +2737,34 @@ function mNote(t,f,dur,vol,type,cut){
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.015);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);
   o.connect(fl).connect(gn).connect(out);o.start(t);o.stop(t+dur+.05);
 }
+/* Accompagnement : une basse et des accords joués par l'appli, à la place (ou en plus) du métronome.
+   Rock : quatre accords, basse en croches. Blues : grille de 12 mesures, basse qui marche. Funk : un accord, basse syncopée. */
+const BANDS={auto:"Auto",rock:"Rock",blues:"Blues",funk:"Funk"};
+const bandOn=()=>!!store.band&&store.band!=="off";
+function bandStyle(){
+  const b=store.band;if(!cur||cur.edit&&0)return null;
+  if(cur.spb===3)return "blues";
+  if(b!=="auto")return b;
+  return /funk|fant[oô]me|doubles/i.test(cur.g+" "+cur.t)?"funk":/blues|shuffle/i.test(cur.g+" "+cur.t)?"blues":"rock";
+}
+function bandBar(t,bar){
+  const st=bandStyle(),B=60/bpm,v=store.bandVol===undefined?.7:store.bandVol,tern=cur.spb===3;
+  if(st==="blues"){
+    const r=[45,45,45,45,50,50,45,45,52,50,45,52][bar%12],walk=bar%2?[12,9,7,4]:[0,4,7,9];
+    for(let b=0;b<4;b++){mNote(t+b*B,m2f(r-12+walk[b]),B*.8,.55*v,"triangle",480);
+      mNote(t+b*B+B*(tern?2/3:.5),m2f(r-12+walk[b]),B*.28,.3*v,"triangle",480)}
+    [1,3].forEach(b=>[4,7,10].forEach(m=>mNote(t+b*B,m2f(r+12+m),B*.35,.05*v,"sawtooth",1800)));
+  }else if(st==="funk"){
+    const r=bar%4===3?45:40,q=B/4;
+    [[0,0],[3,0],[6,12],[10,0],[12,10],[14,7]].forEach(([p,m])=>mNote(t+p*q,m2f(r-12+m+12),q*1.5,.55*v,"triangle",600));
+    [4,11].forEach(p=>[15,19,22].forEach(m=>mNote(t+p*q,m2f(r+12+m),q*.9,.05*v,"sawtooth",2400)));
+  }else{
+    const [r,tri]=CHD[["C","G","Am","F"][bar%4]];
+    for(let e=0;e<8;e++)mNote(t+e*B/2,m2f(r-12+(e===6?12:0)),B*.42,.5*v,"triangle",450);
+    [0,2].forEach(b=>tri.forEach(m=>mNote(t+b*B,m2f(m),B*1.7,.055*v,"sawtooth",1900)));
+  }
+}
+function renderBand(){const b=$("oBand");if(!b)return;b.setAttribute("aria-pressed",bandOn());b.textContent=bandOn()?(store.band==="auto"?"Musique":BANDS[store.band]):"Musique"}
 function gBar(t,B,g,vol){
   if(!vol)return;const [root,tri]=CHD[B.chord],sd=g.sd,st=g.ch.music.style;
   if(B.end){mNote(t,m2f(root),2,.55*vol,"triangle",500);tri.forEach(m=>mNote(t,m2f(m),2.2,.1*vol,"sawtooth",1400));return}
@@ -3208,13 +3393,23 @@ function altHTML(P){
     +'<button class="chip" data-alt="mix">🔀 Autres exercices</button>'
     +(altO?'<button class="chip" data-alt="reset">↺ Mon programme ('+FOCUS[base]+')</button>':'')+'</div></div>';
 }
+function recapHTML(R){
+  const sec=(ic,t,a,cls)=>a.length?'<div class="rsec '+cls+'"><div class="rh">'+ic+' '+t+'</div>'+a.map(x=>'<div class="rl"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></div>').join("")+'</div>':'';
+  let h='<div class="rtiles">'+(R.acc===null?'':'<div><b>'+R.acc+' %</b><span>en place</span></div>')+'<div><b>'+(R.st>0?"+"+R.st:"0")+' ★</b><span>étoile'+(R.st>1?"s":"")+' gagnée'+(R.st>1?"s":"")+'</span></div><div><b>'+R.nb+'</b><span>exercice'+(R.nb>1?"s":"")+' joué'+(R.nb>1?"s":"")+'</span></div></div>';
+  h+=sec("✅","Ce qui a progressé",R.up,"up")+sec("🔧","Ce qui coince",R.stuck,"st")+sec("🧠","Révisions",R.rev,"rv")+sec("➖","Stable",R.same,"sm");
+  if(!R.up.length&&!R.stuck.length&&!R.rev.length&&!R.same.length)h+='<p>Rien de mesuré cette fois : branche la batterie pour que tes coups soient notés.</p>';
+  else if(!R.up.length&&R.stuck.length)h+='<p class="nx">Pas d\'étoile aujourd\'hui, c\'est normal sur du neuf : le geste se fixe en dormant. Reprends au même tempo demain.</p>';
+  if(R.stuck.length)h+='<p class="nx">Conseil : sur « '+esc(R.stuck[0].t)+' », lance l\'exercice, puis utilise le bouton « 🔁 Boucler » qui apparaît quand un passage résiste.</p>';
+  if(R.next)h+='<p class="nx">À suivre dans ton programme : '+esc(R.next)+'.</p>';
+  return h;
+}
 function sessionHTML(){
   const P=Object.assign(PROG(),todayOver()||{}),b=planSession(todayOver()),tot=b.reduce((a,x)=>a+x.sec,0),st=streak(),fl=favList();
   let h="";
   if(store.last&&store.last.d===today()){
     const L=store.last,n=Object.values(store.sr).filter(x=>x.due<=plus(1)).length;
     h+='<div class="card recap"><h3>Bilan de la séance · '+L.min+' min jouées</h3>'
-      +(L.lines.length?'<ul>'+L.lines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>Rien de validé cette fois : c\'est normal sur du neuf. Reprends au même tempo demain.</p>')
+      +(L.R?recapHTML(L.R):L.lines.length?'<ul>'+L.lines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>Rien de validé cette fois : c\'est normal sur du neuf. Reprends au même tempo demain.</p>')
       +'<p class="nx">Demain : '+n+' révision'+(n>1?"s":"")+' prévue'+(n>1?"s":"")+'. C\'est en dormant que le geste se fixe.</p></div>';
   }
   const open=progOpen||(!store.prog&&!store.kid);
@@ -3276,7 +3471,12 @@ function settingsHTML(){
       +'<p class="mute">Jusqu\'où</p><p class="btns">'+c("lim",true,"Jusqu\'à l\'objectif")+c("lim",false,"Sans limite")+'</p>'
       +'<p class="btns">'+c("clean",false,"Toutes les boucles comptent")+c("clean",true,"Seulement les boucles propres")+'</p>'
       +'<p class="mute">Aussi sur l\'écran de jeu : le bouton « ⏩ Accélère ».</p></div>'}
-  if(setSec==="play")d+='<div class="card"><div class="lab">Pendant le jeu</div><p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p><p class="mute">Le décompte joue une mesure de clics avant de commencer. Les mots changent les noms des éléments (charley / hi-hat…).</p></div>';
+  if(setSec==="play")d+='<div class="card"><div class="lab">Pendant le jeu</div><p class="btns"><button class="chip" data-set="click"'+on(opt.click)+'>Métronome : '+(opt.click?"oui":"non")+'</button><button class="chip" data-set="count"'+on(opt.count)+'>Décompte : '+(opt.count?"oui":"non")+'</button><button class="chip" data-set="lang">Mots : '+(lang==="fr"?"français":"anglais")+'</button></p><p class="mute">Le décompte joue une mesure de clics avant de commencer. Les mots changent les noms des éléments (charley / hi-hat…).</p></div>'
+    +'<div class="card"><div class="lab">🎸 Accompagnement</div><p>Une basse et des accords joués par l\'appli, pour jouer comme dans un groupe. Tu peux garder le métronome ou le couper.</p>'
+    +'<p class="btns"><button class="chip" data-band="off"'+on(!bandOn())+'>Sans</button>'+Object.keys(BANDS).map(k=>'<button class="chip" data-band="'+k+'"'+on(store.band===k)+'>'+BANDS[k]+'</button>').join("")+'</p>'
+    +'<p class="btns">'+[[.4,"Doux"],[.7,"Normal"],[1,"Fort"]].map(x=>'<button class="chip" data-bvol="'+x[0]+'"'+on((store.bandVol===undefined?.7:store.bandVol)===x[0])+'>Volume : '+x[1]+'</button>').join("")+'</p>'
+    +'<p class="mute">Auto choisit selon le rythme : blues pour le ternaire et les shuffles, funk pour les rythmes en doubles croches, rock sinon.</p></div>'
+    +'<div class="card"><div class="lab">Affichage</div><p class="btns">'+Object.keys(VIEWS).map(k=>'<button class="chip" data-view="'+k+'"'+on(VIEW()===k)+'>'+VIEWS[k][1]+'</button>').join("")+'</p><p class="mute">En lecture, la grille disparaît : tu joues en lisant la portée, comme sur une vraie partition. Le bouton ♩ en bas de l\'écran d\'exercice fait la même chose.</p></div>';
   if(setSec==="voice")d+='<div class="card"><div class="lab">Commande vocale</div><p class="btns"><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button></p><p>Activée d\'office au début d\'une séance. Tu peux dire :</p><div class="vgrid">'
     +[["accélère · ralentis","± 5 bpm (« beaucoup » : ± 10)"],["tempo 90","tempo précis"],["pause · joue","arrêter, reprendre"],["suivant","bloc suivant"],["je le sais déjà","passer un exercice trop facile"],["favori","ajouter aux favoris"],["séance favoris","lancer tes favoris"],["mode rythmes","séance élément par élément"],["pluie de notes","le jeu"],["stop","retour au menu"],["éteins la tablette","éteindre l'écran"]].map(x=>'<div><b>« '+x[0]+' »</b><span>'+x[1]+'</span></div>').join("")+'</div></div>';
   if(setSec==="prof")d+='<div class="card"><div class="lab">Profils</div><p>Chaque personne a son profil : ses étoiles, son programme, ses favoris. Un profil « enfant » s\'ouvre sur l\'aventure de Boum.</p><p class="btns"><button class="chip gold" data-set="prof">Gérer les profils</button></p></div>';
@@ -3285,6 +3485,7 @@ function settingsHTML(){
 
 /* ---------- Commandes ---------- */
 $("play").onclick=()=>playing?stop():start();
+$("dgbtn").onclick=()=>{if(cur.focus)focusOff(false);else if(dgLast&&dgLast.zone)focusOn(dgLast.zone)};
 $("tempo").oninput=e=>setBpm(+e.target.value);
 /* − et + : un appui, 5 bpm ; maintenu, ça défile, de plus en plus vite. */
 function holdStep(id,d){
@@ -3489,7 +3690,7 @@ function planChain(min){
 function startSession(express,chain,fav){
   keepProg();if(sess&&!sess.end)quitSession();
   if(fav&&!favList().length){toast("Pas encore de favori : touche le cœur ♡ à côté d'un titre");return}
-  sess={blocks:fav?planFav(PROG().min):chain?planChain(PROG().min):planSession(express?Object.assign(todayOver()||{},{min:5}):todayOver()),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain,fav};
+  sess={blocks:fav?planFav(PROG().min):chain?planChain(PROG().min):planSession(express?Object.assign(todayOver()||{},{min:5}):todayOver()),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain,fav,seen:{},d0:Object.assign({},store.done),st0:totalStars()};
   $("profiles").hidden=true;$("library").hidden=true;
   if(store.voice!==false&&!voiceOn)voiceStart();
   sessBlock(0,true);
@@ -3499,7 +3700,9 @@ $("express").onclick=()=>startSession(true);
 $("fav").onclick=()=>setFav();
 $("oRamp").onclick=()=>{const R=RAMP();R.on=!R.on;store.ramp=R;save();renderRamp();if(run)run.rampN=0;
   toast(R.on?"⏩ Accélération : +"+R.step+" bpm toutes les "+R.every+" boucles"+(R.clean?" propres":"")+(R.lim?", jusqu'à l'objectif":"")+" · réglable dans Réglages → Tempo":"Accélération coupée");if(!$("library").hidden)renderPanel()};
-$("oStaff").onclick=()=>{store.staff=!staffOn();save();renderGrid();toast(staffOn()?"Partition affichée au-dessus de la grille":"Partition masquée")};
+$("oBand").onclick=()=>{store.band=bandOn()?"off":store.bandSt||"auto";save();renderBand();if(!$("library").hidden)renderPanel();
+  toast(bandOn()?"🎸 Accompagnement "+(store.band==="auto"?"("+BANDS[bandStyle()]+")":BANDS[store.band])+" · tu peux couper le métronome":"Accompagnement coupé")};
+$("oStaff").onclick=()=>{const o=["both","staff","grid"];store.view=o[(o.indexOf(VIEW())+1)%3];save();renderGrid();toast(VIEWS[VIEW()][1])};
 $("grid").addEventListener("click",()=>{if(cur&&cur.edit)setTimeout(renderStaff)});
 $("gamebtn").onclick=()=>store.kid?kOpen():openGame();
 $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=false;renderPanel()};
@@ -3541,7 +3744,7 @@ $("panel").addEventListener("click",e=>{
     renderPanel();toast(v==="reset"?"Retour à ton programme":v==="max"?(altO&&altO.pace==="max"?"Séance très variée : des blocs courts, tous les domaines":"Séance au rythme habituel"):v==="mix"?"Autres exercices tirés":"Séance axée "+FOCUS[v]);return}
   if(e.target.id==="unskip"){store.skip={};save();renderPanel();toast("Les exercices passés reviennent dans le programme");return}
   const it=e.target.closest(".item");
-  if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
+  if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id)||songById(it.dataset.id);if(!l)return;if(tab==="p")tab=l.c||"m";load(l.id);$("library").hidden=true;return}
   const bid=(e.target.closest("button")||{}).id;
   if(bid==="sstart"){startSession(false);return}
   if(bid==="sexpress"){startSession(true);return}
@@ -3558,6 +3761,9 @@ $("panel").addEventListener("click",e=>{
   const gt=e.target.closest("[data-gotab]");if(gt){tab=gt.dataset.gotab;renderPanel();return}
   const rp=e.target.closest("[data-ramp]");if(rp){const [k,v]=rp.dataset.ramp.split(":"),R=RAMP();R[k]=v==="true"?true:v==="false"?false:+v;store.ramp=R;save();renderRamp();if(run)run.rampN=0;renderPanel();return}
   const au=e.target.closest("[data-auto]");if(au){setAuto(+au.dataset.auto);renderPanel();return}
+  const bd=e.target.closest("[data-band],[data-bvol],[data-view]");
+  if(bd){if(bd.dataset.band){store.band=bd.dataset.band;if(bandOn())store.bandSt=store.band}else if(bd.dataset.bvol)store.bandVol=+bd.dataset.bvol;else store.view=bd.dataset.view;
+    save();renderBand();if(cur)renderGrid();renderPanel();return}
   const so=e.target.closest("[data-set]");if(so){const k=so.dataset.set;
     if(k==="click"||k==="count")$(k==="click"?"oClick":"oCount").click();
     else if(k==="voice")$("voice").click();else if(k==="midi")$("midi").click();else if(k==="lang")$("lang").click();
@@ -3576,7 +3782,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();if(
 
 /* ---------- Démarrage ---------- */
 function boot(s){
-  renderRamp();
+  renderRamp();renderBand();
   const a=store.auto;opt.auto=a===false||a===0?0:a===2&&store.autoV===2?2:1;renderAuto();
   lang=store.lang==="en"?"en":"fr";applyLang();
   // acquis d'une version précédente : ils entrent dans les révisions espacées
