@@ -425,6 +425,9 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .splan .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 .splan .thumb{flex:none;position:relative;background:#fff;border-radius:6px;overflow:hidden;line-height:0;min-width:70px;min-height:96px}
 .splan .thumb canvas{width:70px;height:auto}.splan .thumb span{position:absolute;right:4px;bottom:4px;line-height:1;font-size:11px;font-weight:700;color:#141211;background:#fffc;padding:1px 4px;border-radius:4px}
+.tline{display:flex;gap:3px;height:8px;margin:0 0 10px}.tline i{border-radius:4px;min-width:4px}
+.hero .list.tight{gap:5px}.hero .list.tight .item{padding-top:7px;padding-bottom:7px}.hero .list.tight .item .m,.hero .list.tight .item br{display:none}
+#sess .dots{flex:1 1 100%;display:flex;gap:3px;height:5px}#sess .dots i{border-radius:3px;background:#14121133;min-width:3px}#sess .dots i.d{background:#141211}#sess .dots i.c{background:#141211;opacity:.6}
 .altp{margin-top:12px}.altp .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .barrow{display:flex;gap:14px}
 .bar{flex:1 1 0;min-width:0;display:grid;gap:2px;grid-auto-rows:var(--rh)}
@@ -1892,7 +1895,9 @@ function reviewItems(n){
   return a.concat(b).slice(0,n);
 }
 let altO=null;const todayOver=()=>altO?Object.assign({},altO):null;
-const BLKMAX=420;
+const PACE={norm:["Posée",420,"≈ 7 min par exercice"],var:["Variée",240,"≈ 4 min par exercice"],max:["Très variée",180,"≈ 3 min, tous les domaines"]};
+const DCOL={ry:"#ff4f1f",te:"#5aa9ff",co:"#5fd068",br:"#c58bff",review:"#e8b84a",warm:"#8a8178",sync:"#e8b84a",fun:"#ff8fb0"};
+const blkCol=x=>DCOL[x.kind==="learn"||x.kind==="mix"?x.d||x.l.d:x.kind]||"#8a8178";
 function learnBlk(x,sec,alt){
   const d=x.l.d,ch=x.goal==="chal";
   return {kind:"learn",d,l:x.l,sec,goal:x.goal,lvl:x.lvl,stage:null,
@@ -1904,6 +1909,7 @@ function learnBlk(x,sec,alt){
 }
 function planSession(over){
   const P=Object.assign(PROG(),over||{}),k=store.kid,tot=P.min*60,f=P.focus,dn=dayN()+(P.vary||0),tech=!!DOMS[f]&&f!=="ry";
+  const pace=tot<=300||!PACE[P.pace]?"norm":P.pace,BLKMAX=PACE[pace][1];
   const lvOf=d=>{const x=frontierOf(d);return x?x.lv:9};
   const reach=Math.max(P.lvl,Math.min(lvOf("ry"),lvOf("te")));
   let techs=["te","co","br"].filter(d=>learnOf(d));
@@ -1916,6 +1922,13 @@ function planSession(over){
   if(P.min>=15&&!off("te")){const c=track("te").filter(l=>known(l)&&!l.tr.KK&&(!te||l!==te.l));if(c.length){warm=c[dn%c.length];avail-=90}}
   const cs={k:"cs",w:W[2]};
   let parts=[{k:"ry",w:W[0],x:ry},{k:"te",w:W[1],x:te},cs].filter(p=>p===cs||p.x);
+  // très variée : tous les domaines techniques ont leur part, celui du jour un peu plus
+  if(pace==="max"&&te&&techs.length>1){const o=techs.filter(d=>d!==tdom);
+    parts=parts.filter(p=>p.k!=="te").concat([{k:"te",w:W[1]*.5,x:te}],o.map(d=>({k:"te",w:W[1]*.5/o.length,x:learnOf(d)})))}
+  // finir sur un rythme qu'on maîtrise : on quitte la batterie sur une réussite
+  let fun=null;
+  if(pace!=="norm"&&tot>=900){const c=track("ry").filter(l=>starsOf(l)===3&&(!ry||l!==ry.l)&&l!==warm),fv=c.filter(isFav);
+    if(c.length){const o=fv.length?fv:c.slice(-3);fun=o[dn%o.length];avail-=120}}
   if(tot<=300){
     const main=f==="ry"?"ry":tech||basics?"te":dn%2?"te":"ry",m=parts.find(p=>p.k===main)||parts.find(p=>p!==cs);
     cs.w=f==="cs"?.5:.3;if(m)m.w=1-cs.w;parts=m?[cs,m]:[cs];
@@ -1950,13 +1963,14 @@ function planSession(over){
     if(k>1){
       const more=x.goal==="chal"?track(d).filter(l=>maxLvl(l)>(store.top[l.id]||0)).map(l=>({l,goal:"chal",lvl:(store.top[l.id]||0)+1}))
         :track(d).filter(l=>!known(l)).map(l=>({l,goal:"front"}));
-      more.filter(y=>!taken.has(y.l.id)).slice(0,2).forEach(y=>{pool.push(y);taken.add(y.l.id)});
+      more.filter(y=>!taken.has(y.l.id)).slice(0,pace==="max"?3:2).forEach(y=>{pool.push(y);taken.add(y.l.id)});
       if(pool.length<2)["co","br","te","ry"].filter(o=>!used.has(o)).some(o=>{const y=learnOf(o);if(y&&!taken.has(y.l.id)){pool.push(y);taken.add(y.l.id);used.add(o);return true}});
     }
     const sec=Math.round(p.sec/k/5)*5;
     return Array.from({length:k},(_,i)=>{const y=i%2===0||pool.length<2?pool[0]:pool[1+((i-1)>>1)%(pool.length-1)];return learnBlk(y,sec,y!==pool[0])});
   });
   for(let i=0;lists.some(a=>a[i]);i++)lists.forEach(a=>{if(a[i])b.push(a[i])});
+  if(fun&&b.length)b.push({kind:"fun",l:fun,sec:120,n:"Pour finir",goal:"clean",stage:"all",why:"Un rythme que tu maîtrises, pour le plaisir : on quitte la batterie sur une réussite."});
   if(!b.length){const l=frontier();b.push({kind:"learn",d:l.d,l,sec:tot,goal:"front",stage:null,n:"Jouer",why:"Tout le programme est validé. Rejoue, plus vite, ou écris tes rythmes."})}
   return b;
 }
@@ -1974,7 +1988,7 @@ function renderSess(){
   if(sess.end){el.innerHTML='<span>Séance terminée. À demain !</span><button id="squit">Fermer</button>';return}
   const x=sess.blocks[sess.idx];
   const sub=x.kind==="review"?" "+(x.ri+1)+"/"+x.items.length+(x.items[x.ri].mode==="recall"?" · de mémoire":" · à vue"):"";
-  el.innerHTML='<span>'+(sess.fav?"Favoris · ":sess.chain?"Mode rythmes · ":sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&(x.goal==="front"||x.goal==="build")?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
+  el.innerHTML='<span class="dots">'+sess.blocks.map((y,i)=>'<i class="'+(i<sess.idx?"d":i===sess.idx?"c":"")+'" style="flex:'+y.sec+'"></i>').join("")+'</span><span>'+(sess.fav?"Favoris · ":sess.chain?"Mode rythmes · ":sess.express?"Express · ":"")+(sess.idx+1)+"/"+sess.blocks.length+" · "+x.n+sub+'</span><span class="left">'+mmss(Math.max(0,sess.left))+'</span>'+(x.kind==="learn"&&(x.goal==="front"||x.goal==="build")?'<button id="sskip">Je le sais déjà</button>':'')+'<button id="snext">Bloc suivant</button><button id="squit">Quitter</button>';
 }
 let blkT=0,restT=0,restI=0;
 /* « Je le sais déjà » : l'exercice sort du programme, le suivant du même domaine prend sa place. */
@@ -2043,7 +2057,7 @@ function rest(i){
   clearTimeout(blkT);clearInterval(restT);stop();
   if(i>=sess.blocks.length){sessBlock(i,true);return}
   let s=store.kid?5:10;const el=$("rest"),nx=sess.blocks[i];restI=i;
-  el.innerHTML='<div><b>'+s+'</b><p>Micro-pause. Pose les baguettes, relâche les épaules. C\'est pendant ces quelques secondes que le cerveau rejoue ce que tu viens de travailler.</p><p class="nx">Ensuite : '+nx.n+(nx.kind==="review"?"":" · "+esc(TT(nx.l)))+'</p><button id="rskip">Passer</button></div>';
+  el.innerHTML='<div><b>'+s+'</b><p>Micro-pause. Pose les baguettes, relâche les épaules. C\'est pendant ces quelques secondes que le cerveau rejoue ce que tu viens de travailler.</p><p class="nx">Bloc '+(i+1)+' sur '+sess.blocks.length+' · ensuite : '+nx.n+(nx.kind==="review"?"":" · "+esc(TT(nx.l)))+'</p><button id="rskip">Passer</button></div>';
   el.hidden=false;
   restT=setInterval(()=>{s--;if(s<=0)endRest();else el.querySelector("b").textContent=s},1000);
 }
@@ -3179,6 +3193,7 @@ function progEditHTML(){
   h+='<div class="pgrid">';
   if(!store.kid)h+='<div><div class="plab">Niveau</div>'+chips("lvl",[1,2,3,4].map(i=>[i,LVN[i]]),P.lvl)+'<p class="lvd">'+LVD[P.lvl]+'</p></div>';
   h+='<div><div class="plab">Durée</div>'+chips("min",(store.kid?[5,10,15]:[5,10,15,20,30]).map(m=>[m,m+" min"]),P.min)+'</div>';
+  if(!store.kid)h+='<div><div class="plab">Variété</div>'+chips("pace",Object.keys(PACE).map(x=>[x,PACE[x][0]]),P.pace||"norm")+'<p class="lvd">'+PACE[PACE[P.pace]?P.pace:"norm"][2]+(P.pace==="max"?". Les exercices tournent vite, puis reviennent.":P.pace==="var"?". L\'exercice en cours alterne avec d\'autres.":". Le temps de s\'installer dans chaque exercice.")+'</p></div>';
   if(!store.kid){h+='<div><div class="plab">Priorité</div>'+chips("focus",Object.keys(FOCUS).filter(x=>!off(x)).map(x=>[x,FOCUS[x]]),P.focus)+'</div>';
     h+='<div><div class="plab">Au programme</div><div class="sub">'+Object.keys(DOMS).map(d=>'<button class="chip" data-prog="off:'+d+'" aria-pressed="'+!off(d)+'">'+DOMS[d]+(off(d)?" : retiré":"")+'</button>').join("")+'</div>'
       +'<p class="lvd">Touche un domaine pour le retirer de tes séances ou l\'y remettre.'+(Object.keys(store.skip||{}).length?' <button class="chip" id="unskip">Remettre les '+Object.keys(store.skip).length+' exercices passés</button>':'')+'</p></div>'}
@@ -3189,6 +3204,7 @@ function altHTML(P){
   const ds=["ry","te","co","br","cs"].filter(d=>d==="cs"||!off(d)),base=PROG().focus;
   return '<div class="altp"><span class="lab">Envie d\'autre chose ?</span><div class="btns">'
     +ds.map(d=>'<button class="chip'+(P.focus===d?" gold":"")+'" data-alt="'+d+'" aria-pressed="'+(P.focus===d)+'">'+FOCUS[d]+'</button>').join("")
+    +'<button class="chip'+(P.pace==="max"?" gold":"")+'" data-alt="max" aria-pressed="'+(P.pace==="max")+'">🎲 Très variée</button>'
     +'<button class="chip" data-alt="mix">🔀 Autres exercices</button>'
     +(altO?'<button class="chip" data-alt="reset">↺ Mon programme ('+FOCUS[base]+')</button>':'')+'</div></div>';
 }
@@ -3205,9 +3221,10 @@ function sessionHTML(){
   h+='<div class="today"><div class="tmain">';
   if(open)h+=progEditHTML();
   h+='<div class="card hero"><div class="hh"><div><div class="lab">'+(store.sess[today()]?"Séance faite · en refaire une":"Séance du jour · "+WD[new Date().getDay()])+'</div><div class="ht">'+Math.round(tot/60)+' minutes pour toi</div></div>'
-    +'<div class="hchips">'+(store.kid?'':'<span class="chip">'+LVN[P.lvl]+'</span>')+'<span class="chip">'+P.min+' min</span>'+(store.kid?'':'<span class="chip">'+FOCUS[P.focus]+'</span>')
+    +'<div class="hchips">'+(store.kid?'':'<span class="chip">'+LVN[P.lvl]+'</span>')+'<span class="chip">'+P.min+' min</span>'+(store.kid?'':'<span class="chip">'+FOCUS[P.focus]+'</span>')+(!store.kid&&PACE[P.pace]&&P.pace!=="norm"&&P.min>5?'<span class="chip">'+PACE[P.pace][0]+'</span>':'')
     +'<button class="chip pen" data-progopen="'+(open?0:1)+'">✎ Mon programme</button></div></div>'
-    +'<div class="list">'+b.map(x=>'<button class="item" data-id="'+x.l.id+'" aria-current="false"><span class="num">'+mmss(x.sec)+'</span><span><span class="k">'+esc(x.n)+'</span><span class="t">'+(x.kind==="review"?esc(x.items.map(i=>TT(i.l)).join(", ")):TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>').join("")+'</div>'
+    +'<div class="tline" aria-hidden="true">'+b.map(x=>'<i style="flex:'+x.sec+';background:'+blkCol(x)+'"></i>').join("")+'</div>'
+    +'<div class="list'+(b.length>6?" tight":"")+'">'+b.map(x=>'<button class="item" data-id="'+x.l.id+'" aria-current="false" style="box-shadow:inset 4px 0 '+blkCol(x)+'"><span class="num">'+mmss(x.sec)+'</span><span><span class="k">'+esc(x.n)+'</span><span class="t">'+(x.kind==="review"?esc(x.items.map(i=>TT(i.l)).join(", ")):TT(x.l))+'</span><br><span class="m">'+x.why+'</span></span>'+(x.kind==="review"?'<span class="todo rev">'+x.items.length+'</span>':'<span class="ok">'+starTxt(starsOf(x.l))+'</span>')+'</button>').join("")+'</div>'
     +(store.kid?'':altHTML(P))
     +'<button class="go" id="sstart">▶ Commencer la séance</button></div>';
   const tile=(id,ic,t,d,cls,dis)=>'<button class="tile4'+(cls?" "+cls:"")+'" id="'+id+'"'+(dis?' disabled':'')+'><span class="ic">'+ic+'</span><span class="tt">'+t+'</span><span class="td">'+d+'</span></button>';
@@ -3512,14 +3529,16 @@ $("panel").addEventListener("click",e=>{
     if(kv[0]==="off"){const d=kv[1],o=p.off.filter(x=>x!==d);
       if(o.length===p.off.length){if(o.length>=3){toast("Il faut garder au moins un domaine");return}o.push(d)}
       p.off=o;if(o.includes(p.focus))p.focus="eq"}
-    else p[kv[0]]=kv[0]==="focus"?kv[1]:+kv[1];
+    else p[kv[0]]=kv[0]==="focus"||kv[0]==="pace"?kv[1]:+kv[1];
     store.prog=p;save();renderPanel();return}
   if(tab==="m"&&songClick(e))return;
   const al=e.target.closest("[data-alt]");
   if(al){const v=al.dataset.alt;
     if(v==="reset")altO=null;
-    else{altO=altO||{};if(v==="mix")altO.vary=(altO.vary||0)+1;else{altO.focus=v;if(v===PROG().focus&&!altO.vary)altO=null}}
-    renderPanel();toast(v==="reset"?"Retour à ton programme":v==="mix"?"Autres exercices tirés":"Séance axée "+FOCUS[v]);return}
+    else if(v==="max"){const on=Object.assign(PROG(),altO||{}).pace==="max";altO=altO||{};altO.pace=on?"norm":"max";
+      if(altO.pace===(PROG().pace||"norm"))delete altO.pace;if(!Object.keys(altO).length)altO=null}
+    else{altO=altO||{};if(v==="mix")altO.vary=(altO.vary||0)+1;else{altO.focus=v;if(v===PROG().focus&&!altO.vary&&!altO.pace)altO=null}}
+    renderPanel();toast(v==="reset"?"Retour à ton programme":v==="max"?(altO&&altO.pace==="max"?"Séance très variée : des blocs courts, tous les domaines":"Séance au rythme habituel"):v==="mix"?"Autres exercices tirés":"Séance axée "+FOCUS[v]);return}
   if(e.target.id==="unskip"){store.skip={};save();renderPanel();toast("Les exercices passés reviennent dans le programme");return}
   const it=e.target.closest(".item");
   if(it){keepProg();const l=LESSONS.find(x=>x.id===it.dataset.id);if(tab==="p")tab=l.c;load(l.id);$("library").hidden=true;return}
