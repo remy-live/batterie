@@ -1892,6 +1892,16 @@ function reviewItems(n){
   return a.concat(b).slice(0,n);
 }
 let altO=null;const todayOver=()=>altO?Object.assign({},altO):null;
+const BLKMAX=420;
+function learnBlk(x,sec,alt){
+  const d=x.l.d,ch=x.goal==="chal";
+  return {kind:"learn",d,l:x.l,sec,goal:x.goal,lvl:x.lvl,stage:null,
+    n:ch?"Corser":d==="ry"?(alt?"Autre rythme":"Apprendre un rythme"):(alt?"Autre exercice":"Technique")+(d==="te"?"":" · "+DOMS[d]),
+    why:ch?"Piste terminée : une variante plus dure d'un acquis (niveau "+x.lvl+")."
+      :alt?"Pour varier : un autre exercice, puis on revient au précédent. Alterner aide à retenir."
+      :d==="ry"?"Le rythme en cours, étape par étape. Trois étoiles et le suivant arrive tout seul."
+      :"Le geste en cours, étape par étape. C'est lui qui débloque les rythmes suivants."};
+}
 function planSession(over){
   const P=Object.assign(PROG(),over||{}),k=store.kid,tot=P.min*60,f=P.focus,dn=dayN()+(P.vary||0),tech=!!DOMS[f]&&f!=="ry";
   const lvOf=d=>{const x=frontierOf(d);return x?x.lv:9};
@@ -1932,14 +1942,21 @@ function planSession(over){
   }else if(parts.includes(cs)&&sync)
     b.push({kind:"sync",l:sync,sec:cs.sec,n:"Défi synchro",goal:"clean",stage:k?"solo":"gap",why:k?"Le jouer tout seul, sans l'appli.":"Aucune révision à échéance aujourd'hui. Le métronome disparaît une mesure sur deux : garde le tempo dans ta tête."});
   const first=tech||(basics&&f!=="ry")?"te":"ry";
-  parts.filter(p=>p!==cs).sort((x,y)=>(y.k===first)-(x.k===first)).forEach(p=>{
-    const x=p.x,d=x.l.d,ch=x.goal==="chal";
-    b.push({kind:"learn",d,l:x.l,sec:p.sec,goal:x.goal,lvl:x.lvl,stage:null,
-      n:ch?"Corser":d==="ry"?"Apprendre un rythme":"Technique"+(d==="te"?"":" · "+DOMS[d]),
-      why:ch?"Piste terminée : une variante plus dure d'un acquis (niveau "+x.lvl+")."
-        :d==="ry"?"Le rythme en cours, étape par étape. Trois étoiles et le suivant arrive tout seul."
-        :"Le geste en cours, étape par étape. C'est lui qui débloque les rythmes suivants."});
+  /* Pas plus de ~7 min sur le même exercice : une longue part est découpée en blocs,
+     l'exercice en cours alterne avec un ou deux autres (A, B, A, C…), et les domaines s'entrelacent. */
+  const lp=parts.filter(p=>p!==cs).sort((x,y)=>(y.k===first)-(x.k===first)),used=new Set(lp.map(p=>p.x.l.d)),taken=new Set(lp.map(p=>p.x.l.id));
+  const lists=lp.map(p=>{
+    const x=p.x,d=x.l.d,k=Math.max(1,Math.ceil(p.sec/BLKMAX)),pool=[x];
+    if(k>1){
+      const more=x.goal==="chal"?track(d).filter(l=>maxLvl(l)>(store.top[l.id]||0)).map(l=>({l,goal:"chal",lvl:(store.top[l.id]||0)+1}))
+        :track(d).filter(l=>!known(l)).map(l=>({l,goal:"front"}));
+      more.filter(y=>!taken.has(y.l.id)).slice(0,2).forEach(y=>{pool.push(y);taken.add(y.l.id)});
+      if(pool.length<2)["co","br","te","ry"].filter(o=>!used.has(o)).some(o=>{const y=learnOf(o);if(y&&!taken.has(y.l.id)){pool.push(y);taken.add(y.l.id);used.add(o);return true}});
+    }
+    const sec=Math.round(p.sec/k/5)*5;
+    return Array.from({length:k},(_,i)=>{const y=i%2===0||pool.length<2?pool[0]:pool[1+((i-1)>>1)%(pool.length-1)];return learnBlk(y,sec,y!==pool[0])});
   });
+  for(let i=0;lists.some(a=>a[i]);i++)lists.forEach(a=>{if(a[i])b.push(a[i])});
   if(!b.length){const l=frontier();b.push({kind:"learn",d:l.d,l,sec:tot,goal:"front",stage:null,n:"Jouer",why:"Tout le programme est validé. Rejoue, plus vite, ou écris tes rythmes."})}
   return b;
 }
@@ -1979,7 +1996,9 @@ function openBlock(x,auto){
   if(x.kind==="review"){openReview(x,auto);return}
   const t=thresholds(x.l);
   if(x.kind==="mix"){load(x.l.id,{lvl:0});setBpm(x.l.bpm,true)}
-  else if(x.kind==="learn"){load(x.l.id);if(x.goal==="chal"){setLevel(x.lvl,true);setBpm(t[1],true)}
+  else if(x.kind==="learn"){
+    if(x.goal==="front"&&known(x.l)&&sess&&!sess.fav){const nx=learnOf(x.d);if(nx&&nx.l!==x.l){x.l=nx.l;x.goal=nx.goal;x.lvl=nx.lvl}}
+    load(x.l.id);if(x.goal==="chal"){setLevel(x.lvl,true);setBpm(t[1],true)}
     if(x.goal==="build"){stageIdx=x.stage==="listen"?0:Math.max(0,stages.findIndex(s=>s.k!=="listen"));setBpm(Math.max(B0(x.l),Math.min(t[2],store.bpm[x.l.id]||B0(x.l))),true)}}
   else{load(x.l.id,{lvl:0});setBpm(x.kind==="warm"?t[1]:Math.max(t[0],Math.min(t[2],store.done[x.l.id]||t[0])),true)}
   if(x.stage){const j=stages.findIndex(s=>s.k===x.stage);if(j>=0)stageIdx=j}
