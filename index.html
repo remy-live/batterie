@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Batterie Pas à Pas</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141211"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -666,6 +667,30 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
   #verdict{-webkit-line-clamp:1;height:1.35em}.vrow{height:30px}#fixcal{max-height:28px}
   #play{width:46px;height:46px;font-size:13px}#bpm{font-size:36px}
 }
+
+a.chip{text-decoration:none;display:inline-flex;align-items:center}
+/* ---------- Téléphone ---------- */
+@media (max-width:480px){
+  .opts{gap:4px}.opts .chip{font-size:0;padding:6px 0;min-height:38px;justify-content:center}.opts .chip::before{font-size:16px;line-height:1.1}
+  #library .brand{display:none}.libtop{gap:6px}.libtop .chip{padding:6px 10px}
+  .hq b{font-size:24px}.hero .ht{font-size:26px}.today .card{padding:13px 14px;border-radius:16px}
+  .prow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.prow button{padding:6px 8px}.prow span{font-size:13px}
+  .envies{grid-template-columns:1fr}.rtiles b{font-size:20px}
+  #panel[data-tab="p"],#panel[data-tab="g"],#panel[data-tab="m"],#panel[data-tab="s"]{columns:auto;column-count:1}
+  #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px}
+  .tab{font-size:11.5px;padding:6px 0 8px}
+  #toast{max-width:86vw;font-size:17px}
+  .setnav{flex-wrap:wrap;overflow:visible}.setnav button{flex:1 1 30%;font-size:13px;padding:8px 6px}
+  .subtabs{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;margin-bottom:6px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .transport{flex-wrap:nowrap;gap:8px}#play{width:44px;height:44px;font-size:12px}
+  .slide{flex:1 1 120px}.opts{flex:0 1 360px;gap:4px}
+  .opts .chip{font-size:0;padding:5px 0;min-height:36px;justify-content:center}.opts .chip::before{font-size:15px;line-height:1.1}
+  #hint{display:none}
+  .libhead{margin-bottom:-8px}.tab{flex-direction:row;justify-content:center;gap:7px;padding:5px 2px 6px}.tab::before{font-size:16px}
+  .hq b{font-size:22px}.hero .ht{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -764,6 +789,7 @@ h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
     </div>
   </div>
   <input type="file" id="songfile" hidden>
+  <input type="file" id="bkfile" accept=".json,application/json" hidden>
 </section>
 
 <script>
@@ -1291,10 +1317,14 @@ const KITN={KK:"Grosse caisse",RM:"Cercle de caisse claire",SN:"Caisse claire",F
 const SONGFILE=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.musicxml,.xml,.mxl,.mid,.midi,.pdf";
 
 let atP=null;
+/* Version « un seul fichier » : les bibliothèques sont incluses dans la page, en base64. */
+function libURL(n){const e=document.getElementById("emb-"+n);if(!e)return n;
+  const b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u],{type:"text/javascript"}))}
 function loadAT(){
   if(window.alphaTab&&window.alphaTab.importer)return Promise.resolve(window.alphaTab);
   const ld=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window.alphaTab&&window.alphaTab.importer?ok(window.alphaTab):ko(new Error("alphaTab"));s.onerror=ko;document.head.appendChild(s)});
-  return atP||(atP=ld("alphaTab.min.js").catch(()=>ld("https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/alphaTab.min.js")).catch(e=>{atP=null;throw new Error("La bibliothèque de lecture n'a pas pu se charger.")}));
+  return atP||(atP=ld(libURL("alphaTab.min.js")).catch(()=>ld("https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/alphaTab.min.js")).catch(e=>{atP=null;throw new Error("La bibliothèque de lecture n'a pas pu se charger.")}));
 }
 /* Guitar Pro / MusicXML : alphaTab génère le MIDI dans l'ordre de lecture (reprises, fins alternatives, D.S.). */
 function scoreCore(at,buf,name){
@@ -1543,7 +1573,7 @@ function loadPDFJS(){
   if(window.pdfjsLib&&window.pdfjsWorker)return Promise.resolve(window.pdfjsLib);
   const ld=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
   // le « worker » est chargé dans la page : pas de Worker séparé, ça marche aussi depuis l'appli Android
-  return pjsP||(pjsP=ld("pdf.worker.min.js").then(()=>ld("pdf.min.js")).then(()=>window.pdfjsLib)
+  return pjsP||(pjsP=ld(libURL("pdf.worker.min.js")).then(()=>ld(libURL("pdf.min.js"))).then(()=>window.pdfjsLib)
     .catch(()=>{pjsP=null;throw new Error("Le lecteur de PDF n'a pas pu se charger.")}));
 }
 const pdfDocs={},pdfCan={};
@@ -1653,7 +1683,8 @@ const isWide=()=>innerWidth>innerHeight;
 const kitFrac=()=>{const v=isWide()?store.kitL:store.kitP;return typeof v==="number"?v:0};
 const kitBig=()=>{const f=kitFrac();return isWide()?f>.5:f>.42};
 const perRow=()=>isWide()&&!kitBig()&&!(typeof readOn==="function"&&readOn())?2:1;
-const winRows=()=>kitBig()?1:2;
+const isPhoneP=()=>innerWidth<=480&&innerHeight>innerWidth;
+const winRows=()=>kitBig()||isPhoneP()?1:2;
 function applyKit(){
   const k=document.querySelector(".kitbox"),f=kitFrac(),st=$("stage");
   if(!f){k.style.flex="";return}
@@ -3379,7 +3410,32 @@ $("pads").addEventListener("click",e=>{
 });
 
 /* ---------- Aujourd'hui : séance du jour, autres façons de jouer, favoris, semaine ---------- */
-let progOpen=false,setSec="midi",progPick=null,planOpen=false;
+let progOpen=false,setSec="midi",progPick=null,planOpen=false,bkPend=null;
+/* Installation en appli (version en ligne) : le navigateur propose, on garde la proposition pour le bouton. */
+const SITE="https://remy-live.github.io/batterie/";const ONSITE=location.protocol==="https:"&&/\.github\.io$/.test(location.hostname);let instEv=null,instHelp=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e});
+addEventListener("appinstalled",()=>{instEv=null;toast("Appli installée",true);if(tab==="g")renderPanel()});
+if(ONSITE&&"serviceWorker" in navigator&&!window.AndroidMidi)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* Sauvegarde : tout l'état local dans un fichier JSON, à réimporter ici ou sur un autre appareil. */
+function bkExport(){
+  const t=today();root.bkAt=t;save();
+  const txt=JSON.stringify({app:KEY,v:1,at:new Date().toISOString(),data:root}),name="batterie-progression-"+t+".json";
+  if(window.AndroidFile){AndroidFile.save(name,txt);return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Progression exportée : "+name,true);
+}
+function bkRead(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app===KEY?o.data:o;
+      if(!d||!d.profiles||!Object.keys(d.profiles).length)throw 0;bkPend={at:o.at||"",data:d};tab="g";setSec="save";$("library").hidden=false;renderPanel()}
+    catch(e){toast("Ce fichier n'est pas une sauvegarde de Batterie pas à pas")}};
+  r.onerror=()=>toast("Fichier illisible");r.readAsText(f);
+}
+function bkApply(){
+  if(!bkPend)return;stop();if(sess)quitSession();
+  root=bkPend.data;bkPend=null;if(!root.profiles[root.cur])root.cur=Object.keys(root.profiles)[0];
+  save();bind();boot({});tab="g";setSec="save";$("library").hidden=false;renderPanel();toast("Progression importée · profil "+store.name,true);
+}
 const WD=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 function favList(){const f=store.fav||{};return Object.keys(f).sort((a,b)=>f[b]-f[a]).map(id=>LESSONS.find(l=>l.id===id)).filter(l=>l&&!l.hide)}
 function planFav(min){
@@ -3477,7 +3533,7 @@ function sessionHTML(){
 /* ---------- Réglages : un menu à gauche, le détail à droite ---------- */
 function settingsHTML(){
   const on=v=>' aria-pressed="'+!!v+'"';
-  const SEC=[["midi","🥁","Ma batterie"],["cal","🎧","Décalage du son"],["tempo","⏱️","Tempo"],["play","🔊","Pendant le jeu"],["voice","🎙️","Voix"],["prof","👤","Profils"]];
+  const SEC=[["midi","🥁","Ma batterie"],["cal","🎧","Décalage du son"],["tempo","⏱️","Tempo"],["play","🔊","Pendant le jeu"],["voice","🎙️","Voix"],["prof","👤","Profils"],["save","💾","Sauvegarde"],["inst","📲","Installer"]];
   let d="";
   if(setSec==="midi"){
     const last=MON.find(m=>m.kind==="on"),hc=root.hhCal,mm=Object.keys(root.mmap||{});
@@ -3515,6 +3571,26 @@ function settingsHTML(){
   if(setSec==="voice")d+='<div class="card"><div class="lab">Commande vocale</div><p class="btns"><button class="chip" data-set="voice"'+on(voiceOn)+'>Commande vocale : '+(voiceOn?"oui":"non")+'</button></p><p>Activée d\'office au début d\'une séance. Tu peux dire :</p><div class="vgrid">'
     +[["accélère · ralentis","± 5 bpm (« beaucoup » : ± 10)"],["tempo 90","tempo précis"],["pause · joue","arrêter, reprendre"],["suivant","bloc suivant"],["je le sais déjà","passer un exercice trop facile"],["favori","ajouter aux favoris"],["séance favoris","lancer tes favoris"],["mode rythmes","séance élément par élément"],["pluie de notes","le jeu"],["stop","retour au menu"],["éteins la tablette","éteindre l'écran"]].map(x=>'<div><b>« '+x[0]+' »</b><span>'+x[1]+'</span></div>').join("")+'</div></div>';
   if(setSec==="prof")d+='<div class="card"><div class="lab">Profils</div><p>Chaque personne a son profil : ses étoiles, son programme, ses favoris. Un profil « enfant » s\'ouvre sur l\'aventure de Boum.</p><p class="btns"><button class="chip gold" data-set="prof">Gérer les profils</button></p></div>';
+  if(setSec==="inst"){
+    const web=ONSITE,B=web?"":SITE,alone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+    if(window.AndroidMidi)d+='<div class="card"><div class="lab">📲 Installer</div><p>Tu utilises l\'appli Android : elle est installée et fonctionne hors connexion.</p><p class="mute">Pour l\'avoir sur un autre appareil : '+SITE+' (version en ligne, installable), ou les fichiers batterie.apk et batterie.html à la même adresse.</p></div>';
+    else{
+      d+='<div class="card"><div class="lab">📲 Installer en appli</div>'+(alone?'<p>L\'appli est installée sur cet appareil : elle s\'ouvre en plein écran et fonctionne hors connexion.</p>'
+        :web?'<p>L\'appli s\'ajoute à l\'écran d\'accueil, s\'ouvre en plein écran et fonctionne hors connexion.</p><p class="btns"><button class="chip gold" data-inst="go">📲 Installer en appli</button></p>'
+          +(instHelp?'<p>Si rien ne se passe : sur Android (Chrome), menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ». Sur iPhone ou iPad (Safari), bouton Partager puis « Sur l\'écran d\'accueil ». Sur ordinateur, l\'icône d\'installation à droite de la barre d\'adresse.</p>':'')
+        :'<p>L\'installation en appli se fait depuis la version en ligne : ouvre-la, puis reviens dans Réglages → Installer.</p><p class="btns"><a class="chip gold" href="'+SITE+'" target="_blank" rel="noopener">Ouvrir la version en ligne</a></p>')+'</div>';
+      d+='<div class="card"><div class="lab">⬇ Télécharger</div><p>Pour garder l\'appli sur l\'appareil ou la passer à quelqu\'un.</p>'
+        +'<p class="btns"><a class="chip gold" href="'+B+'batterie.html" download="batterie.html"'+(web?'':' target="_blank" rel="noopener"')+'>⬇ Un seul fichier (batterie.html)</a><a class="chip" href="'+B+'batterie.apk" download="batterie.apk"'+(web?'':' target="_blank" rel="noopener"')+'>⬇ Appli Android (APK)</a></p>'
+        +'<p class="mute">Le fichier unique s\'ouvre dans n\'importe quel navigateur, sans connexion (4 Mo). L\'APK lit en plus la batterie branchée en USB sur Android. La progression reste sur chaque appareil : pour la transporter, Réglages → Sauvegarde.</p></div>'}}
+  if(setSec==="save"){const ids=Object.keys(root.profiles);
+    d+='<div class="card"><div class="lab">💾 Sauvegarde</div><p>Tout est enregistré sur cet appareil, à chaque coup : étoiles, tempos, programme, favoris, réglages, pour '+(ids.length>1?"les "+ids.length+" profils":"ton profil")+' ('+ids.map(i=>esc(root.profiles[i].name)).join(", ")+').</p>'
+      +'<p>Exporte un fichier pour garder une copie, ou pour reprendre ta progression sur un autre appareil (téléphone, tablette, ordinateur).</p>'
+      +'<p class="btns"><button class="chip gold" data-bk="exp">⬇ Exporter ma progression</button><button class="chip" data-bk="imp">⬆ Importer une sauvegarde</button></p>'
+      +'<p class="mute">'+(root.bkAt?"Dernier export : "+root.bkAt.split("-").reverse().join("/")+". ":"Pas encore d\'export. ")+'Le fichier contient les morceaux importés, mais pas les partitions PDF, trop lourdes : il faudra les rattacher.</p></div>';
+    if(bkPend){const P=bkPend.data.profiles,k=Object.keys(P);
+      d+='<div class="card" style="border:1px solid var(--brass)"><div class="lab">Sauvegarde à importer</div><p>Fichier du '+esc(String(bkPend.at||"").slice(0,10).split("-").reverse().join("/"))+' · '+k.length+' profil'+(k.length>1?"s":"")+' : '+k.map(i=>esc(P[i].name||"?")+" ("+Object.keys(P[i].done||{}).length+" leçons travaillées)").join(", ")+'.</p>'
+        +'<p><b>Elle remplacera tout ce qui est sur cet appareil.</b> Exporte d\'abord si tu veux garder l\'état actuel.</p>'
+        +'<p class="btns"><button class="chip gold" data-bk="ok">Remplacer</button><button class="chip" data-bk="no">Annuler</button></p></div>'}}
   return '<div class="setw"><nav class="setnav">'+SEC.map(s=>'<button data-sec="'+s[0]+'"'+(setSec===s[0]?' class="on"':'')+'><span>'+s[1]+'</span>'+s[2]+'</button>').join("")+'</nav><div class="setd">'+d+'</div></div>';
 }
 
@@ -3744,6 +3820,7 @@ $("gear").onclick=()=>{$("profiles").hidden=true;tab="g";$("library").hidden=fal
 $("today").onclick=()=>{$("profiles").hidden=true;tab="s";$("library").hidden=false;renderPanel()};
 const keepProg=()=>{if(!store.prog){store.prog=PROG();save()}};
 $("songfile").setAttribute("accept",SONGFILE);
+$("bkfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";bkRead(f)});
 $("songfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";songImport(f)});
 $("pdfv").addEventListener("click",pdfVClick);
 $("pdfx").addEventListener("click",e=>{const S=songOf(cur),b=e.target.closest("button");if(!S||!b)return;stop();
@@ -3806,6 +3883,9 @@ $("panel").addEventListener("click",e=>{
   const bd=e.target.closest("[data-band],[data-bvol],[data-view]");
   if(bd){if(bd.dataset.band){store.band=bd.dataset.band;if(bandOn())store.bandSt=store.band}else if(bd.dataset.bvol)store.bandVol=+bd.dataset.bvol;else store.view=bd.dataset.view;
     save();renderBand();if(cur)renderGrid();renderPanel();return}
+  if(e.target.closest("[data-inst]")){if(instEv){instEv.prompt();instEv=null}else{instHelp=true;renderPanel()}return}
+  const bk=e.target.closest("[data-bk]");
+  if(bk){const k=bk.dataset.bk;if(k==="exp")bkExport();else if(k==="imp")$("bkfile").click();else if(k==="ok"){bkApply();return}else bkPend=null;renderPanel();return}
   const so=e.target.closest("[data-set]");if(so){const k=so.dataset.set;
     if(k==="click"||k==="count")$(k==="click"?"oClick":"oCount").click();
     else if(k==="voice")$("voice").click();else if(k==="midi")$("midi").click();else if(k==="lang")$("lang").click();

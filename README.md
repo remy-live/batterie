@@ -16,6 +16,8 @@ révisions espacées, acquis entrelacés, tempo qui s'ajuste à la réussite, mi
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Toute l'appli : page, styles, sons synthétisés et leçons |
+| `batterie.html` | La même appli en **un seul fichier**, bibliothèques et polices incluses : à copier sur n'importe quel appareil et à ouvrir dans le navigateur, sans connexion |
+| `tools/onefile.py` | Fabrique `batterie.html` à partir de `index.html` (`python3 tools/onefile.py`) |
 | `android/` | Enveloppe Android : WebView et pont MIDI USB |
 | `batterie.apk` | L'APK construite et signée |
 

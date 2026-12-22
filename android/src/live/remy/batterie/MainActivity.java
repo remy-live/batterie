@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Voice(), "AndroidVoice");
         web.addJavascriptInterface(new Power(), "AndroidPower");
         web.addJavascriptInterface(new Say(), "AndroidSay");
+        web.addJavascriptInterface(new Files(), "AndroidFile");
         try {
             tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
                 @Override public void onInit(int st) {
@@ -194,6 +195,18 @@ public class MainActivity extends Activity {
         @Override public void run() { if (midi != null) scan(); report(); }
     }
 
+    /** Export de la progression : Android demande où enregistrer le fichier, sans autorisation particulière. */
+    private String pendingSave;
+    private class Files {
+        @JavascriptInterface public void save(final String name, final String text) {
+            main.post(new Runnable() { public void run() {
+                pendingSave = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/json"); i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, 10); } catch (Exception e) { pendingSave = null; }
+            } });
+        }
+    }
     private class Bridge {
         @JavascriptInterface public void rescan() { main.post(new Rescan()); }
         /** Horloge des coups MIDI (System.nanoTime, en ms), pour que la page cale la sienne dessus. */
@@ -371,6 +384,15 @@ public class MainActivity extends Activity {
         if (code == 9) {
             if (fileCb != null) fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             fileCb = null;
+            return;
+        }
+        if (code == 10) {
+            String txt = pendingSave; pendingSave = null; boolean ok = false;
+            if (result == RESULT_OK && data != null && data.getData() != null && txt != null) {
+                try { java.io.OutputStream os = getContentResolver().openOutputStream(data.getData());
+                    os.write(txt.getBytes("UTF-8")); os.close(); ok = true; } catch (Exception ignored) { }
+            }
+            if (result == RESULT_OK) web.evaluateJavascript(ok ? "toast('Progression exportée',true)" : "toast('L\\'export a échoué')", null);
             return;
         }
         if (code != 8) return;
