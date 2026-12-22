@@ -430,7 +430,9 @@ h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margi
 .hero .list.tight{gap:5px}.hero .list.tight .item{padding-top:7px;padding-bottom:7px}.hero .list.tight .item .m,.hero .list.tight .item br{display:none}
 #sess .dots{flex:1 1 100%;display:flex;gap:3px;height:5px}#sess .dots i{border-radius:3px;background:#14121133;min-width:3px}#sess .dots i.d{background:#141211}#sess .dots i.c{background:#141211;opacity:.6}
 .altp{margin-top:12px}.altp .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.barrow{display:flex;gap:14px}
+.barrow{display:flex;gap:6px}
+.bar.cont .row{grid-template-columns:0 repeat(var(--n),minmax(0,1fr))}.bar.cont .row>:first-child{visibility:hidden;padding:0;overflow:hidden;min-width:0}
+.bar.cont{border-left:2px solid #4a423c;padding-left:4px}
 .bar{flex:1 1 0;min-width:0;display:grid;gap:2px;grid-auto-rows:var(--rh)}
 .row{display:grid;grid-template-columns:58px repeat(var(--n),minmax(0,1fr));gap:2px;align-items:stretch}
 .lab{font-size:12px;font-weight:600;text-align:left;color:var(--ink);padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1}
@@ -1805,7 +1807,7 @@ function renderGrid(){
   $("grid").style.setProperty("--sh",staffH()+"px");$("oStaff").setAttribute("aria-pressed",so);$("oStaff").textContent=VIEWS[VIEW()][0];$("oStaff").dataset.ic=VIEW()==="grid"?"▦":VIEW()==="staff"?"👁":"♩";$("grid").classList.toggle("read",readOn());
   for(let b=b0;b<b1;b++){
     if((b-b0)%per===0)h+=(b>b0?'</div>':'')+'<div class="barrow">';
-    h+='<div class="bar'+(so?' hasst':'')+'" data-b="'+b+'" style="--n:'+n+'">'+(so?'<div class="staff"></div>':'')+'<div class="row">'+(win?'<span class="bno">'+(b+1)+'/'+bars+'</span>':'<span></span>');
+    h+='<div class="bar'+(so?' hasst':'')+((b-b0)%per?' cont':'')+'" data-b="'+b+'" style="--n:'+n+'">'+(so?'<div class="staff"></div>':'')+'<div class="row">'+(win?'<span class="bno">'+(b+1)+'/'+bars+'</span>':'<span></span>');
     for(let s=0;s<n;s++){const i=b*n+s,bt=s%L.spb===0;
       h+='<span class="cnt'+(bt?" beat":"")+'" data-i="'+i+'">'+(bt?(s/L.spb+1):count[s%L.spb])+'</span>'}
     h+='</div>';
@@ -1868,7 +1870,7 @@ function renderStaff(){
     let o='<svg width="'+f(W)+'" height="'+H+'" viewBox="0 0 '+f(W)+' '+H+'" aria-hidden="true">';
     for(let l=0;l<5;l++)o+='<line class="sl" x1="'+f(x0)+'" x2="'+f(W)+'" y1="'+f(y0+l*sp)+'" y2="'+f(y0+l*sp)+'"/>';
     o+='<line class="sb" x1="'+f(W-.5)+'" x2="'+f(W-.5)+'" y1="'+f(y0)+'" y2="'+f(y0+4*sp)+'"/>';
-    o+='<rect class="sc" x="'+f(x0+5)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/><rect class="sc" x="'+f(x0+5+1.1*sp)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/>';
+    if(!bar.classList.contains("cont"))o+='<rect class="sc" x="'+f(x0+5)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/><rect class="sc" x="'+f(x0+5+1.1*sp)+'" y="'+f(y0+sp)+'" width="'+f(.55*sp)+'" height="'+f(2*sp)+'"/>';
     if(b===0)o+='<text class="ts" x="'+f(x0+5+3.6*sp)+'" y="'+f(y0+2*sp-1)+'" font-size="'+f(2.4*sp)+'">4</text><text class="ts" x="'+f(x0+5+3.6*sp)+'" y="'+f(y0+4*sp-1)+'" font-size="'+f(2.4*sp)+'">4</text>';
     o+='<g class="mus">';
     for(const up of [true,false]){
@@ -2295,6 +2297,15 @@ const CANON={HO:"HH",RM:"SN",C2:"CR"},canon=k=>CANON[k]||k;
 let exp=[],sc=null,lst={},pend=[],run=null,midiOn=false;
 const lat=()=>ac.outputLatency||ac.baseLatency||0;
 const cal=()=>root.cal||0;
+/* L'horloge du son (ac.currentTime) n'avance pas en continu : elle saute d'un tampon à l'autre, et ces tampons
+   sont gros en Bluetooth. Lue telle quelle au moment d'un coup, elle le date trop tôt, d'une quantité qui change
+   à chaque coup. On garde donc l'écart entre les deux horloges sur 1,5 s, et on date les coups avec le plus grand. */
+const CK=[];let ckStep=0;
+function ckTick(){if(!ac)return;const p=performance.now(),o=ac.currentTime-p/1000;
+  while(CK.length&&p-CK[0].p>1500)CK.shift();CK.push({p,o});
+  let mx=-1e9,mn=1e9;for(const c of CK){if(c.o>mx)mx=c.o;if(c.o<mn)mn=c.o}ckStep=mx-mn;return mx}
+function acAt(ts){const mx=ckTick(),p=performance.now();return (CK.length>=20?mx+p/1000:ac.currentTime)-Math.max(0,(p-ts)/1000)}
+setInterval(()=>{if(ac&&ac.state==="running"&&(playing||calS||(typeof gameS!=="undefined"&&gameS&&gameS.on)))ckTick()},25);
 const NEED=()=>store.kid?3:4, CLEAN=()=>store.kid?.7:.85;
 const anyIn=()=>midiOn||(sc&&sc.n+sc.extra>0);
 const LS=l=>lst[l]||(lst[l]={exp:0,ok:0,near:0,extra:0,abs:0,n:0});
@@ -2342,7 +2353,7 @@ function input(inst,ts,sound,extra,isMidi){
   audio();if(sound)hit(inst,ac.currentTime,1);flash(inst);
   if(!playing||!sc)return;
   const c=canon(inst);
-  const t=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-lat()-(extra||0)-cal();
+  const t=acAt(ts)-lat()-(extra||0)-cal();
   const win=Math.min(OKW()*3,60/bpm/cur.spb*.5);
   let best=null,bd=9;
   for(const e of exp)if(e.need.has(c)&&!e.got[c]){const d=t-e.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=e}}
@@ -2597,7 +2608,7 @@ function calMedian(d){
 function calHit(ts,extra){
   const s=calS;if(!s)return;s.got++;
   if(s.res){renderCal();return}
-  const h=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-(extra||0);
+  const h=acAt(ts)-(extra||0);
   if(h-s.last<.3)return;s.last=h;   // double déclenchement d'un pad
   if(h<s.t0+CALMIN)return;
   const x=h-s.t0;s.d.push(((x-CALMIN)%1+1)%1+CALMIN);
@@ -2893,7 +2904,7 @@ function gHud(){const g=gameS;$("gscore").textContent=g.score.toLocaleString("fr
   const u=$("gmul");if(u){u.textContent=m>1?"×"+m:"";u.className="m"+m}}
 function gameHit(inst,ts,extra){
   const g=gameS;if(!g||!g.on)return;const ln=GLANE[inst];if(!ln)return;
-  const t=ac.currentTime-Math.max(0,(performance.now()-ts)/1000)-lat()-(extra||0)-cal(),win=Math.min(.17,g.sd*.55);
+  const t=acAt(ts)-lat()-(extra||0)-cal(),win=Math.min(.17,g.sd*.55);
   let best=null,bd=9;for(const nt of g.notes){if(nt.ln!==ln||nt.res)continue;const d=t-nt.t;if(d<-win)break;if(Math.abs(d)<Math.abs(bd)){bd=d;best=nt}}
   g.fx[ln]={t:performance.now(),c:GL[ln].c};
   GL[ln].pads.forEach(p=>{const e=document.querySelector('#gkit [data-inst="'+p+'"] .glow');if(e&&e.animate)e.animate([{opacity:.95},{opacity:0}],{duration:260,easing:"ease-out"})});
@@ -3358,7 +3369,7 @@ function padsMonHTML(){
     +(MON.length?'':'<p class="mute">Frappe un pad : tout ce que le module envoie s\'affiche ici.</p>')+'</div>';
 }
 function padsMon(){const e=$("pmon");if(e)e.innerHTML=padsMonHTML();const s=$("pstat");if(s)s.textContent=padsStat()}
-const padsStat=()=>"reçus "+MST.rx+" · reconnus "+(MST.rx-MST.unk)+" · inconnus "+MST.unk+" · doubles filtrés "+MST.dbl;
+const padsStat=()=>"reçus "+MST.rx+" · reconnus "+(MST.rx-MST.unk)+" · inconnus "+MST.unk+" · doubles filtrés "+MST.dbl+" · horloge du son par pas de "+Math.round(ckStep*1000)+" ms";
 function padsPed(){const g=$("pped");if(g)g.style.width=Math.round((hhPed||0)/127*100)+"%";const t=$("ppedt");if(t)t.textContent=hhPed===null?"pas de signal":hhPed+"/127"}
 function padsRender(){
   const el=$("pads");if(!PS){el.hidden=true;return}
