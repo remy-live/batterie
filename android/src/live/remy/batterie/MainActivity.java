@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 try { startActivityForResult(Intent.createChooser(i, "Choisir un morceau"), 9); }
-                catch (Exception e) { fileCb = null; cb.onReceiveValue(null); return false; }
+                catch (Exception e) { fileCb = null; cb.onReceiveValue(null); return true; }
                 return true;
             }
         });
@@ -389,10 +389,10 @@ public class MainActivity extends Activity {
         if (code == 10) {
             String txt = pendingSave; pendingSave = null; boolean ok = false;
             if (result == RESULT_OK && data != null && data.getData() != null && txt != null) {
-                try { java.io.OutputStream os = getContentResolver().openOutputStream(data.getData());
+                try { java.io.OutputStream os = getContentResolver().openOutputStream(data.getData(), "wt");
                     os.write(txt.getBytes("UTF-8")); os.close(); ok = true; } catch (Exception ignored) { }
             }
-            if (result == RESULT_OK) web.evaluateJavascript(ok ? "toast('Progression exportée',true)" : "toast('L\\'export a échoué')", null);
+            if (result == RESULT_OK) web.evaluateJavascript(ok ? "bkDone()" : "toast('L\\'export a échoué')", null);
             return;
         }
         if (code != 8) return;
