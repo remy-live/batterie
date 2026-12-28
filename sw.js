@@ -1,6 +1,6 @@
 /* Hors connexion : la page et ses bibliothèques sont gardées en cache. La page elle-même est toujours
    redemandée au réseau d'abord, pour que les mises à jour arrivent ; le cache ne sert que sans réseau. */
-const C="batterie-4.2",CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","alphaTab.min.js","pdf.min.js","pdf.worker.min.js"];
+const C="batterie-4.3",CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","alphaTab.min.js","pdf.min.js","pdf.worker.min.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

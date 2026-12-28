@@ -803,6 +803,20 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
   #game .gh{padding-top:4px;padding-bottom:4px;min-height:0}
 }
 @media (max-width:480px){#pads .ptitle{font-size:20px}#pads .pnn{white-space:nowrap}#pname{flex-basis:100%}}
+
+.xpick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;background:var(--panel);border-radius:14px;padding:10px;box-shadow:inset 4px 0 #e8b84a}
+.xpick .chip{flex:1 1 130px;flex-direction:column;align-items:flex-start;border-radius:12px;padding:8px 12px;color:var(--ink);white-space:normal;text-align:left;min-height:48px}
+.xpick .chip b{font-weight:600;font-size:14.5px}.xpick .chip small{font-size:11.5px;color:var(--mute);line-height:1.2}
+.xpick .chip.gold{justify-content:center;font-weight:700}
+.recap.mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 14px;margin-bottom:10px;color:var(--ink)}
+.recap.mini .rk{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--brass);font-size:16px;white-space:nowrap}
+.recap.mini .rv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.recap.mini .ro{color:var(--mute);font-size:13px;white-space:nowrap}
+.recap h3{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.recap h3 small{font:500 12.5px var(--body,inherit);color:var(--mute);text-transform:none;letter-spacing:0}
+.tab[data-tab="f"][aria-selected="true"]::before{color:#ff5a6e}
+#panel[data-tab="f"]{columns:auto!important;max-width:760px}
+.favact{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0 0}.favact .go{flex:0 1 320px}.favact .mute{color:var(--mute);font-size:13px}
+@media (max-width:480px){.tab{font-size:10.5px}.recap.mini .ro{display:none}}
 </style>
 </head>
 <body>
@@ -896,6 +910,7 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
       <button class="tab" role="tab" data-ic="📚" data-tab="r" aria-selected="false"></button>
       <button class="tab" role="tab" data-tab="e" aria-selected="false"></button>
       <button class="tab" role="tab" data-tab="b" aria-selected="false"></button>
+      <button class="tab" role="tab" data-ic="♥" data-tab="f" aria-selected="false"></button>
       <button class="tab" role="tab" data-ic="🎵" data-tab="m" aria-selected="false"></button>
       <button class="tab" role="tab" data-ic="📈" data-tab="p" aria-selected="false"></button>
       <button class="tab" role="tab" data-ic="⚙" data-tab="g" aria-selected="false"></button>
@@ -1136,9 +1151,9 @@ const NAMES_ALL={
  en:{CR:"Crash",RD:"Ride",HO:"Open HH",HH:"Hi-hat",T1:"Tom 1",T2:"Tom 2",SN:"Snare",RM:"Rim",FT:"Floor tom",KK:"Kick",HP:"HH foot",C2:"Crash 2"}};
 const WORDS={
  fr:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Charley",t1:"Tom 1",t2:"Tom 2",sn1:"Caisse",sn2:"claire",ft1:"Tom",ft2:"basse",kk1:"Grosse caisse",kk2:"pad + pédale",hp1:"Pédale",hp2:"de charley",st:"Toi",
-     s:"Aujourd'hui",m:"Morceaux",b:"Bases",r:"Rythmes",e:"Exercices",p:"Progrès",g:"Réglages",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
+     s:"Aujourd'hui",f:"Favoris",m:"Morceaux",b:"Bases",r:"Rythmes",e:"Exercices",p:"Progrès",g:"Réglages",beat:"Rythme",ex:"Exercice",hands:"D = main droite, G = main gauche",main:"Main"},
  en:{cr:"Crash",c2:"Crash 2",rd:"Ride",hh:"Hi-hat",t1:"Tom 1",t2:"Tom 2",sn1:"Snare",sn2:"drum",ft1:"Floor",ft2:"tom",kk1:"Kick / bass drum",kk2:"pad + pedal",hp1:"Hi-hat",hp2:"pedal",st:"You",
-     s:"Today",m:"Songs",b:"Basics",r:"Beats",e:"Exercises",p:"Progress",g:"Settings",beat:"Beat",ex:"Exercise",hands:"R = right hand (droite), L = left hand (gauche)",main:"Hand"}};
+     s:"Today",f:"Favourites",m:"Songs",b:"Basics",r:"Beats",e:"Exercises",p:"Progress",g:"Settings",beat:"Beat",ex:"Exercise",hands:"R = right hand (droite), L = left hand (gauche)",main:"Hand"}};
 const EN_T={p1:"Quarter notes on the snare",p2:"Eighth notes on the hi-hat",p3:"Kick on the beat",p4:"Hand and foot together",p5:"Kick, snare, kick, snare",r1:"The pulse",r2:"Basic rock beat",r3:"Double kick",r4:"Pushed kick",r5:"Four on the floor",r6:"Rock on the ride",r7:"Half-time",r8:"Sixteenth-note hi-hat",r9:"Open hi-hat at the end of the bar",r10:"Crash, groove and fill",r11:"Shuffle",r12:"Slow blues",r13:"Reggae one drop",r14:"Bossa nova",r15:"Syncopated kick",r16:"Funk with ghost notes",libre:"My beat",
  e1:"Single stroke roll",e2:"Double stroke roll",e3:"Paradiddle",e4:"Alternating triplets",e5:"Moving accent",e6:"Eighths then sixteenths",e7:"Singles over a steady kick",e8:"Four-limb coordination",e9:"Travelling kick",e10:"Syncopated snare",e11:"Eighth-note fill",e12:"Tom run",e13:"Two-beat fill",e14:"Triplet fill",
  r17:"One-handed sixteenths",r18:"Sixteenth-note kick",r19:"Syncopated open hi-hat",r20:"Train beat",r21:"Displaced snare",r22:"Half-time shuffle",r23:"Linear groove",r24:"Paradiddle groove",r25:"Samba",
@@ -2148,6 +2163,8 @@ function renderPanel(){
   if(tab==="s"){p.innerHTML=sessionHTML();return}
   if(tab==="b"){p.innerHTML=sub+basesHTML();return}
   if(tab==="g"){p.innerHTML=settingsHTML();return}
+  if(tab==="f"){const fl=favList().filter(l=>!l.edit);
+    p.innerHTML=favHTML()+(fl.length?'<p class="favact"><button class="go alt" id="sfav2">♥ Séance favoris · '+PROG().min+' min</button><span class="mute">Pour retirer un favori, ouvre l\'exercice et touche son cœur.</span></p>':'');return}
   if(tab==="m"){p.innerHTML=songsHTML();if(songSel)pdfThumbs(SONGS()[songSel]);return}
   let h="",grp="",n=0;
   const items=LL().filter(l=>l.c===tab);
@@ -2356,7 +2373,7 @@ function rest(i){
 }
 function endRest(){clearInterval(restT);$("rest").hidden=true;if(sess&&!sess.end)sessBlock(restI,true)}
 function endSession(){
-  clearTimeout(blkT);clearInterval(restT);$("rest").hidden=true;sess.end=true;if(sess.played>=60)store.sess[today()]=1;altO=null;
+  clearTimeout(blkT);clearInterval(restT);$("rest").hidden=true;sess.end=true;recapOpen=true;if(sess.played>=60)store.sess[today()]=1;altO=null;
   const L=id=>LESSONS.find(l=>l.id===id)||SONGL[id]||songById(id)||{t:id},lines=[];
   for(const id in sess.touch){const t=sess.touch[id];if(sess.rev.some(r=>r.id===id))continue;
     lines.push(TT(L(id))+" · "+starTxt(t.s1)+" · propre à "+t.bpm+" bpm"+(t.s1>t.s0?" · étoile gagnée":""))}
@@ -3580,7 +3597,7 @@ $("pads").addEventListener("click",e=>{
 });
 
 /* ---------- Aujourd'hui : séance du jour, autres façons de jouer, favoris, semaine ---------- */
-let progOpen=false,setSec="midi",progPick=null,planOpen=false,bkPend=null;
+let progOpen=false,setSec="midi",progPick=null,planOpen=false,bkPend=null,xPick=false,recapOpen=false;
 /* Installation en appli (version en ligne) : le navigateur propose, on garde la proposition pour le bouton. */
 const SITE="https://remy-live.github.io/batterie/";const ONSITE=location.protocol==="https:"&&/\.github\.io$/.test(location.hostname);let instEv=null,instHelp=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e});
@@ -3674,7 +3691,9 @@ function sessionHTML(){
   let h="";
   if(store.last&&store.last.d===today()){
     const L=store.last,n=Object.values(store.sr).filter(x=>x.due<=plus(1)).length;
-    h+='<div class="card recap"><h3>Bilan de la séance · '+L.min+' min jouées</h3>'
+    const R=L.R,sum=R?(R.acc===null?"":R.acc+" % en place · ")+(R.st>0?"+"+R.st+" ★ · ":"")+R.nb+" exercice"+(R.nb>1?"s":""):L.lines.length+" progrès";
+    if(!recapOpen)h+='<button class="card recap mini" data-recap="1"><span class="rk">Bilan · '+L.min+' min</span><span class="rv">'+sum+'</span><span class="ro">détail ▾</span></button>';
+    else h+='<div class="card recap"><h3 data-recap="1">Bilan de la séance · '+L.min+' min jouées <small>replier ▴</small></h3>'
       +(L.R?recapHTML(L.R):L.lines.length?'<ul>'+L.lines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>Rien de validé cette fois : c\'est normal sur du neuf. Reprends au même tempo demain.</p>')
       +'<p class="nx">Demain : '+n+' révision'+(n>1?"s":"")+' prévue'+(n>1?"s":"")+'. C\'est en dormant que le geste se fixe.</p></div>';
   }
@@ -3703,7 +3722,12 @@ function sessionHTML(){
   const env=(id,ic,t,d,c,dis)=>'<button class="envie" id="'+id+'" style="--ec:'+c+'"'+(dis?' disabled':'')+'><span class="ic">'+ic+'</span><span><span class="tt">'+t+'</span><span class="td">'+d+'</span></span></button>';
   const ch=pickChain(P.min<=5?2:P.min<=10?3:4),lo=d=>{const x=!off(d)&&learnOf(d);return x?TT(x.l):"Domaine retiré du programme"},ns=Object.keys(SONGS()).length;
   h+='<div class="lab tl">Ou bien, selon l\'envie</div><div class="envies">'
-    +env("sexpress","⏱","J'ai 5 minutes","Express : tout de suite, sans réfléchir.","#e8b84a")
+    +env("sexpress","⏱","J'ai 5 minutes",xPick?"Choisis ce que tu joues :":"Express : choisis ce que tu joues.","#e8b84a")
+    +(xPick?'<div class="xpick"><button class="chip gold" data-x="prog">▶ Mon programme</button>'
+      +["ry","te","co","br"].filter(d=>!off(d)).map(d=>{const x=learnOf(d);return '<button class="chip" data-x="'+d+'"><b>'+FOCUS[d]+'</b>'+(x?'<small>'+esc(TT(x.l))+'</small>':'')+'</button>'}).join("")
+      +'<button class="chip" data-x="cs"><b>Réviser</b><small>ce que je sais déjà</small></button>'
+      +(fl.length?'<button class="chip" data-x="fav"><b>♥ Favoris</b><small>'+fl.length+' exercice'+(fl.length>1?"s":"")+'</small></button>':'')
+      +'<button class="chip" data-x="max"><b>🎲 Surprise</b><small>un peu de tout</small></button></div>':'')
     +env("schain","🥁","Apprendre un rythme","Mode rythmes : "+ch.map(TT).join(", ")+".","#ff4f1f",!ch.length)
     +env("sgo-te","✋","Ma technique","Séance axée technique · "+lo("te")+".","#5aa9ff",off("te"))
     +env("sgo-br","💥","Des breaks","Séance axée breaks · "+lo("br")+".","#c58bff",off("br"))
@@ -3997,11 +4021,11 @@ function planChain(min){
     b.push({kind:"mix",l:mx,sec:mixSec,goal:"clean",stage:"all",n:"Enchaînement",why:"Les rythmes à la suite, une mesure chacun. Puis sans l'appli, puis à trous."})}
   return b;
 }
-function startSession(express,chain,fav){
+function startSession(express,chain,fav,over){
   keepProg();if(sess&&!sess.end)quitSession();
   if(fav&&!favList().length){toast("Pas encore de favori : touche le cœur ♡ à côté d'un titre");return}
   if(chain&&!pickChain(1).length){toast("Tous les rythmes de ton niveau sont acquis");return}
-  sess={blocks:fav?planFav(PROG().min):chain?planChain(PROG().min):planSession(express?Object.assign(todayOver()||{},{min:5}):todayOver()),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain,fav,seen:{},d0:Object.assign({},store.done),st0:totalStars()};
+  sess={blocks:fav?planFav(express?5:PROG().min):chain?planChain(PROG().min):planSession(express?Object.assign(todayOver()||{},over||{},{min:5}):todayOver()),idx:0,left:0,carry:0,played:0,touch:{},rev:[],express,chain,fav,seen:{},d0:Object.assign({},store.done),st0:totalStars()};
   $("profiles").hidden=true;$("library").hidden=true;
   if(store.voice!==false&&!voiceOn)voiceStart();
   sessBlock(0,true);
@@ -4037,7 +4061,7 @@ const layK=()=>(innerWidth>innerHeight)+"/"+perRow()+"/"+winRows();let wasLay=la
 addEventListener("resize",()=>{const w=layK();if(w!==wasLay){wasLay=w;renderGrid()}else fitGrid()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitGrid);
 document.querySelector(".tabs").addEventListener("click",e=>{
-  const t=e.target.closest(".tab");if(t){tab=t.dataset.tab;renderPanel()}
+  const t=e.target.closest(".tab");if(t){tab=t.dataset.tab;recapOpen=false;xPick=false;renderPanel()}
 });
 let armed=false;
 $("panel").addEventListener("click",e=>{
@@ -4051,6 +4075,10 @@ $("panel").addEventListener("click",e=>{
   if(tab==="m"&&songClick(e))return;
   const sb=e.target.closest("[data-sub]");if(sb){tab=sb.dataset.sub;renderPanel();return}
   const pkb=e.target.closest("[data-pick]");if(pkb){progPick=progPick===pkb.dataset.pick?null:pkb.dataset.pick;renderPanel();return}
+  const xb=e.target.closest("[data-x]");
+  if(xb){const k=xb.dataset.x;xPick=false;
+    if(k==="fav")startSession(true,false,true);else startSession(true,false,false,k==="prog"?null:k==="max"?{vary:1+Math.floor(Math.random()*6)}:{focus:k});return}
+  if(e.target.closest("[data-recap]")){recapOpen=!recapOpen;renderPanel();return}
   const plo=e.target.closest("[data-planopen]");if(plo){planOpen=plo.dataset.planopen==="1";renderPanel();return}
   const al=e.target.closest("[data-alt]");
   if(al){const v=al.dataset.alt;
@@ -4068,7 +4096,7 @@ $("panel").addEventListener("click",e=>{
   if(bid==="sgo-te"||bid==="sgo-br"){altO=Object.assign(altO||{},{focus:bid.slice(4)});startSession(false);return}
   if(bid==="smorc"){tab="m";renderPanel();return}
   if(bid==="sread"){store.view="staff";save();keepProg();$("library").hidden=true;renderGrid();toast("Lecture : la partition seule. Le bouton 👁 en bas remet la grille.");return}
-  if(bid==="sexpress"){startSession(true);return}
+  if(bid==="sexpress"){xPick=!xPick;renderPanel();return}
   if(bid==="schain"){startSession(false,true);return}
   if(bid==="sfav"||bid==="sfav2"){startSession(false,false,true);return}
   if(bid==="sgame"){openGame();return}
